@@ -475,6 +475,7 @@ attributes (<code class="docutils literal notranslate"><span class="pre">timeser
 <li><p><strong>setup_reservoirs_simple_control</strong>: log a warning that JRC time series retrieved via
 hydroengine do not include the most recent years (2022-2024) of the dataset.</p></li>
 <li><p><strong>setup_temp_pet_forcing</strong>: use xarray’s rename method to rename DataArrays instead of setting the name attribute to prevent errors.</p></li>
+<li><p>Remove the trailing space from the Wflow standard name for <code class="docutils literal notranslate"><span class="pre">pits</span></code> (<code class="docutils literal notranslate"><span class="pre">basin_pit_location__mask</span></code>), in the naming table and in the v0 to v1 upgrade. Issue #872</p></li>
 <li><p>Map <code class="docutils literal notranslate"><span class="pre">river_bed_infiltration_conductance</span></code> to <code class="docutils literal notranslate"><span class="pre">river_water__infiltration_conductance</span></code> and <code class="docutils literal notranslate"><span class="pre">river_bed_exfiltration_conductance</span></code> to <code class="docutils literal notranslate"><span class="pre">river_water__exfiltration_conductance</span></code>; the two were swapped. Issue #873</p></li>
 </ul>
 </section>
