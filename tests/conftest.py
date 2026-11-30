@@ -255,8 +255,7 @@ def globcover_gdf() -> gpd.GeoDataFrame:
     cat = DataCatalog("artifact_data")
     globcover = cat.get_rasterdataset("globcover_2009")
     globcover_gdf = globcover.raster.vectorize()
-    globcover_gdf.rename(columns={"value": "landuse"}, inplace=True)
-    return globcover_gdf
+    return globcover_gdf.rename(columns={"value": "landuse"})
 
 
 @pytest.fixture
