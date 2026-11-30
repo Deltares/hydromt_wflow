@@ -115,7 +115,7 @@ def _configure_logging():
 
 
 @pytest.fixture(scope="session", autouse=True)
-def _configure_pandas_v3():
+def _configure_pandas():
     """
     Configure pandas to use copy-on-write mode for pandas versions < 3.0.
 
@@ -128,6 +128,8 @@ def _configure_pandas_v3():
     """
     if Version(pd.__version__) < Version("3.0.0"):
         pd.options.mode.copy_on_write = True
+    if Version(pd.__version__) >= Version("3.1.0"):
+        pd.set_option("future.infer_freq_returns_offset", True)
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -255,8 +257,7 @@ def globcover_gdf() -> gpd.GeoDataFrame:
     cat = DataCatalog("artifact_data")
     globcover = cat.get_rasterdataset("globcover_2009")
     globcover_gdf = globcover.raster.vectorize()
-    globcover_gdf.rename(columns={"value": "landuse"}, inplace=True)
-    return globcover_gdf
+    return globcover_gdf.rename(columns={"value": "landuse"})
 
 
 @pytest.fixture
