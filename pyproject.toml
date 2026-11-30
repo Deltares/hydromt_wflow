@@ -42,7 +42,7 @@ classifiers = [
 ]
 
 # Core dependencies
-requires-python = ">=3.11,<3.14"
+requires-python = ">=3.11,<3.15"
 dependencies = [
   "affine<3.0",
   "dask",
@@ -70,7 +70,6 @@ docs = [
   "sphinx",
   "sphinx_design",
   "sphinx_autosummary_accessors",
-  "sbom4python",
 ]
 examples = ["cartopy", "jupyterlab", "nbconvert", "notebook"]
 extra = ["hydroengine", "pyet", "wradlib"]
@@ -246,6 +245,9 @@ clean-docs-build = { cmd = ["rm", "-rf", "docs/_build"] }
 clean-docs-example = { cmd = ["rm", "-rf", "docs/examples"] }
 clean-docs-gen = { cmd = ["rm", "-rf", "docs/**/_generated", "||", "true"] }
 
+[tool.pixi.feature.sbom.tasks]
+generate-sbom = { cmd = "sbom4python --module hydromt_wflow --output-file hydromt-wflow-sbom.json --sbom spdx --format json" }
+
 [tool.pixi.feature.julia.tasks]
 install-wflow-julia = { cmd = ["julia", "--project={{ WFLOW_JULIA_REPO }}", "-e", 'using Pkg; Pkg.instantiate(); Pkg.precompile()'], args=["WFLOW_JULIA_REPO"] }
 run-wflow-julia = { cmd = [ "julia", "--project={{ WFLOW_JULIA_REPO }}", "-e", 'using Wflow; Wflow.run(raw"{{ CONFIG_TOML }}")' ], args = ["CONFIG_TOML", "WFLOW_JULIA_REPO"] }
@@ -268,7 +270,6 @@ create-artifacts = { depends-on="check-artifacts" }
 
 # Documentation generation
 [tool.pixi.feature.docs.tasks]
-generate-sbom = { cmd = "sbom4python --module hydromt_wflow --output-file hydromt-wflow-sbom.json --sbom spdx --format json" }
 docs-check-links = { cmd = "sphinx-build ./docs ./docs/_build -b linkcheck -W" }
 docs-generate = { cmd = "sphinx-autogen docs/**/*.rst", depends-on = ["clean-docs-gen"] }
 docs-build-html = { cmd = "sphinx-build -M html docs docs/_build -W -w docs/_build/warnings.txt", depends-on = ["docs-generate"] }
@@ -295,7 +296,19 @@ pandoc = "*"
 [tool.pixi.feature.extra.dependencies]
 gdal = ">=3.5"
 
+# SBOM
+[tool.pixi.feature.sbom.dependencies]
+# See installation instructions for why this is here: https://pypi.org/project/sbom4python/
+python-magic = "*"
+libmagic = "*"
+
+[tool.pixi.feature.sbom.pypi-dependencies]
+sbom4python = "*"
+
 # Extra python environments
+[tool.pixi.feature.py314.dependencies]
+python = "3.14.*"
+
 [tool.pixi.feature.py313.dependencies]
 python = "3.13.*"
 
@@ -310,25 +323,28 @@ pip = "*"
 
 ## Define the environments
 [tool.pixi.environments]
-default         = { features = ["editable", "py313", "dist", "lint", "extra", "examples", "docs", "test", "julia"], solve-group="py313" }
+default         = { features = ["editable", "py313", "dist", "lint", "extra", "examples", "docs", "test", "sbom", "julia"], solve-group="py313" }
 docs            = { features = ["editable", "py313", "docs", "examples", "extra"], solve-group="py313" }
 full            = { features = ["editable", "py313", "extra"], solve-group="py313" }
 slim            = { features = ["editable", "py313"], solve-group="py313" }
+test-slim-py314 = { features = ["editable", "py314", "test"], solve-group="py314" }
 test-slim-py313 = { features = ["editable", "py313", "test"], solve-group="py313" }
 test-slim-py312 = { features = ["editable", "py312", "test"], solve-group="py312" }
 test-slim-py311 = { features = ["editable", "py311", "test"], solve-group="py311" }
 
+test-full-py314 = { features = ["editable", "py314", "extra", "test", "julia"], solve-group="py314" }
 test-full-py313 = { features = ["editable", "py313", "extra", "test", "julia"], solve-group="py313" }
 test-full-py312 = { features = ["editable", "py312", "extra", "test", "julia"], solve-group="py312" }
 test-full-py311 = { features = ["editable", "py311", "extra", "test", "julia"], solve-group="py311" }
 
 # Empty test environments for release validation. pip install *.whl[all] into these to test the whl
-test-wheel-py313 = { features = ["py313", "pip", "julia", "test"], solve-group="py313", no-default-feature=true }
-test-wheel-py312 = { features = ["py312", "pip", "julia", "test"], solve-group="py312", no-default-feature=true }
-test-wheel-py311 = { features = ["py311", "pip", "julia", "test"], solve-group="py311", no-default-feature=true }
+test-wheel-py314 = { features = ["py314", "pip", "julia", "test"], no-default-feature=true }
+test-wheel-py313 = { features = ["py313", "pip", "julia", "test"], no-default-feature=true }
+test-wheel-py312 = { features = ["py312", "pip", "julia", "test"], no-default-feature=true }
+test-wheel-py311 = { features = ["py311", "pip", "julia", "test"], no-default-feature=true }
 
 [tool.pixi.feature.examples.tasks]
-build-example-model-full = { cmd = "hydromt build wflow_sbm ./wflow_test_full -i wflow_build.yml -d artifact_data -vv",  cwd = "examples" }
+build-example-model-full = { cmd = "hydromt build wflow_sbm ./wflow_test_cli_full -i wflow_build.yml -d artifact_data -vv",  cwd = "examples" }
 build-example-model-sbm = { cmd = "python scripts/generate_example_models.py sbm" }
 build-example-model-sediment = { cmd = "python scripts/generate_example_models.py sediment" }
 build-example-model-clipped = { cmd = "python scripts/generate_example_models.py clip" }
@@ -378,4 +394,13 @@ cmd = "python tests/regression/generate_metrics.py --root {{ ROOT }} --profile {
 args = [
   { arg = "PROFILE", default = "pr" },
   { arg = "ROOT", default = "$PIXI_PROJECT_ROOT/tests/regression/.runs" },
+]
+
+[tool.codespell]
+skip = "*.lock,*.geojson,hydromt-wflow-sbom.json"
+ignore-words-list = [
+    "bunds",
+    "fallow",
+    "Puls",
+    "wth",
 ]
