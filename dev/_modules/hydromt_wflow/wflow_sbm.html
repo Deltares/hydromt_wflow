@@ -2406,7 +2406,7 @@
 <span class="sd">        Currently only directly cyclic LAI data is supported.</span>
 
 <span class="sd">        If `lulc_fn` is provided, mapping tables from landuse classes to LAI values</span>
-<span class="sd">        will be derived from the LULC data. These tables can then be re-used later if</span>
+<span class="sd">        will be derived from the LULC data. These tables can then be reused later if</span>
 <span class="sd">        you would like to add new LAI maps derived from this mapping table and new</span>
 <span class="sd">        landuse scenarios. We advise to use a larger `buffer` to ensure that LAI values</span>
 <span class="sd">        can be assigned for all landuse classes and based on a large enough sample of</span>
@@ -2838,7 +2838,7 @@
 <span class="sd">'oc_sl*' [%], pH 'ph_sl*' [-], sand content 'sndppt_sl*' [%] and soil thickness \</span>
 <span class="sd">'soilthickness' [cm].</span>
 
-<span class="sd">        A ``soil_mapping_fn`` can optionnally be provided to derive parameters based</span>
+<span class="sd">        A ``soil_mapping_fn`` can optionally be provided to derive parameters based</span>
 <span class="sd">        on soil texture classes. A default table *soil_mapping_default* is available</span>
 <span class="sd">        to derive the infiltration capacity of the soil.</span>
 
@@ -4374,7 +4374,7 @@
                 <span class="k">if</span> <span class="n">index_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                     <span class="n">gdf_stations</span> <span class="o">=</span> <span class="n">gdf_stations</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="n">index_col</span><span class="p">)</span>
 
-            <span class="c1"># Index is required to contruct GeoDataArray</span>
+            <span class="c1"># Index is required to construct GeoDataArray</span>
             <span class="k">if</span> <span class="n">gdf_stations</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">gdf_stations</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"stations"</span>
 

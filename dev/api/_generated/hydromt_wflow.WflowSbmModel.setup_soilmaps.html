@@ -692,7 +692,7 @@ This leads to small changes in the workflow:
 (2) weighted average of soil properties over soil thickness is done with the trapezoidal rule in soilgrids versus simple block weighted average in soilgrids_2020,
 (3) the soil_brooks_corey_c parameter is computed as weighted average over wflow_sbm soil layers defined in <code class="docutils literal notranslate"><span class="pre">wflow_thicknesslayers</span></code>.</p>
 <p>The required data from soilgrids are soil bulk density ‘bd_sl*’ [g/cm3], clay content ‘clyppt_sl*’ [%], silt content ‘sltppt_sl*’ [%], organic carbon content ‘oc_sl*’ [%], pH ‘ph_sl*’ [-], sand content ‘sndppt_sl*’ [%] and soil thickness ‘soilthickness’ [cm].</p>
-<p>A <code class="docutils literal notranslate"><span class="pre">soil_mapping_fn</span></code> can optionnally be provided to derive parameters based
+<p>A <code class="docutils literal notranslate"><span class="pre">soil_mapping_fn</span></code> can optionally be provided to derive parameters based
 on soil texture classes. A default table <em>soil_mapping_default</em> is available
 to derive the infiltration capacity of the soil.</p>
 <p>The following maps are added to grid:</p>

@@ -480,7 +480,7 @@
 </div></div>
 <section id="Build-a-Wflow-Sediment-model">
 <h1>Build a Wflow Sediment model<a class="headerlink" href="#Build-a-Wflow-Sediment-model" title="Link to this heading">#</a></h1>
-<p>This notebook demonstrates how to prepare a <strong>Wflow Sediment</strong> model using the command line interace (CLI).</p>
+<p>This notebook demonstrates how to prepare a <strong>Wflow Sediment</strong> model using the command line interface (CLI).</p>
 <p>All lines in this notebook which start with <code class="docutils literal notranslate"><span class="pre">!</span></code> are executed from the command line. Within the notebook environment the logging messages are shown after completion. You can also copy these lines and paste these in your shell to get more direct feedback.</p>
 <section id="HydroMT-CLI-build-interface">
 <h2>HydroMT CLI build interface<a class="headerlink" href="#HydroMT-CLI-build-interface" title="Link to this heading">#</a></h2>
@@ -668,180 +668,180 @@ steps:
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-2026-11-30 10:47:52,306 - hydromt - log - INFO - HydroMT version: 1.4.1
-2026-11-30 10:47:52,380 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Reading data catalog artifact_data latest
-2026-11-30 10:47:52,381 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/.hydromt/artifact_data/v1.0.0/data_catalog.yml
-2026-11-30 10:47:52,910 - hydromt.model.model - model - INFO - Initializing wflow_sediment model from hydromt_wflow (v1.0.3.dev0).
-2026-11-30 10:47:52,911 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/parameters_data.yml
-2026-11-30 10:47:52,922 - hydromt.hydromt_wflow.components.config - config - INFO - Reading default config file from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/wflow_sediment/wflow_sediment.toml.
-2026-11-30 10:47:52,923 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Supported Wflow.jl version v1.1.
-2026-11-30 10:47:52,924 - hydromt - log - INFO - HydroMT version: 1.4.1
-2026-11-30 10:47:52,924 - hydromt.model.model - model - INFO - build: setup_config
-2026-11-30 10:47:52,925 - hydromt.model.model - model - INFO - setup_config.data={&#39;time.starttime&#39;: &#39;2010-02-02T00:00:00&#39;, &#39;time.endtime&#39;: &#39;2010-02-10T00:00:00&#39;, &#39;time.timestepsecs&#39;: 86400, &#39;output.netcdf_grid.path&#39;: &#39;output.nc&#39;, &#39;output.netcdf_grid.compressionlevel&#39;: 1, &#39;output.netcdf_grid.variables.soil_erosion__mass_flow_rate&#39;: &#39;soil_loss&#39;, &#39;output.netcdf_grid.variables.river_water_sediment__suspended_mass_concentration&#39;: &#39;suspended_solids&#39;}
-2026-11-30 10:47:52,925 - hydromt.model.model - model - INFO - build: setup_basemaps
-2026-11-30 10:47:52,925 - hydromt.model.model - model - INFO - setup_basemaps.basin_index_fn=merit_hydro_index
-2026-11-30 10:47:52,926 - hydromt.model.model - model - INFO - setup_basemaps.res=0.00833
-2026-11-30 10:47:52,926 - hydromt.model.model - model - INFO - setup_basemaps.upscale_method=ihu
-2026-11-30 10:47:52,926 - hydromt.model.model - model - INFO - setup_basemaps.output_names={&#39;basin__local_drain_direction&#39;: &#39;local_drain_direction&#39;, &#39;subbasin_location__count&#39;: &#39;subcatchment&#39;, &#39;land_surface__slope&#39;: &#39;land_slope&#39;, &#39;land_surface__elevation&#39;: &#39;land_elevation&#39;}
-2026-11-30 10:47:52,926 - hydromt.model.model - model - INFO - setup_basemaps.hydrography_fn=merit_hydro
-2026-11-30 10:47:52,927 - hydromt.model.model - model - INFO - setup_basemaps.region={&#39;subbasin&#39;: [12.2051, 45.8331], &#39;strord&#39;: 4, &#39;bounds&#39;: [11.7, 45.35, 12.95, 46.7]}
-2026-11-30 10:47:52,927 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing base hydrography basemaps.
-2026-11-30 10:47:52,927 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading merit_hydro RasterDataset data from /home/runner/.hydromt/artifact_data/latest/merit_hydro/{variable}.tif
-2026-11-30 10:47:52,986 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading merit_hydro_index GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/merit_hydro_index.gpkg
-2026-11-30 10:47:53,230 - hydromt.model.processes.basin_mask - basin_mask - INFO - subbasin bbox: [11.7750, 45.8042, 12.7450, 46.6900]
-2026-11-30 10:47:53,277 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - (Sub)basin at original resolution has 664756 cells.
-2026-11-30 10:47:53,344 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - Upscale flow direction data: 10x, ihu method.
-2026-11-30 10:47:53,509 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - Derive stream order.
-2026-11-30 10:47:53,515 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - Map shape: (106, 116); active cells: 6637.
-2026-11-30 10:47:53,515 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - Outlet coordinates (1/1): (12.20750,45.83583).
-2026-11-30 10:47:53,529 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding basin shape to staticgeoms.
-2026-11-30 10:47:53,537 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - Derive elevation and slope.
-2026-11-30 10:47:53,594 - hydromt.model.model - model - INFO - build: setup_rivers
-2026-11-30 10:47:53,595 - hydromt.model.model - model - INFO - setup_rivers.river_geom_fn=hydro_rivers_lin
-2026-11-30 10:47:53,595 - hydromt.model.model - model - INFO - setup_rivers.river_upa=30
-2026-11-30 10:47:53,595 - hydromt.model.model - model - INFO - setup_rivers.slope_len=2000
-2026-11-30 10:47:53,596 - hydromt.model.model - model - INFO - setup_rivers.min_rivlen_ratio=0.0
-2026-11-30 10:47:53,596 - hydromt.model.model - model - INFO - setup_rivers.min_rivwth=30
-2026-11-30 10:47:53,596 - hydromt.model.model - model - INFO - setup_rivers.smooth_len=5000
-2026-11-30 10:47:53,597 - hydromt.model.model - model - INFO - setup_rivers.output_names={&#39;river_location__mask&#39;: &#39;river_mask&#39;, &#39;river__length&#39;: &#39;river_length&#39;, &#39;river__width&#39;: &#39;river_width&#39;, &#39;river__slope&#39;: &#39;river_slope&#39;}
-2026-11-30 10:47:53,597 - hydromt.model.model - model - INFO - setup_rivers.river_depth_kwargs=None
-2026-11-30 10:47:53,598 - hydromt.model.model - model - INFO - setup_rivers.hydrography_fn=merit_hydro
-2026-11-30 10:47:53,598 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing river maps.
-2026-11-30 10:47:53,600 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading merit_hydro RasterDataset data from /home/runner/.hydromt/artifact_data/latest/merit_hydro/{variable}.tif
-2026-11-30 10:47:53,647 - hydromt.hydromt_wflow.workflows.river - river - INFO - Set river mask (min uparea: 30 km2) and prepare flow dirs.
-2026-11-30 10:47:53,722 - hydromt.hydromt_wflow.workflows.river - river - INFO - Derive river length.
-2026-11-30 10:47:53,785 - hydromt.hydromt_wflow.workflows.river - river - INFO - Derive river slope.
-2026-11-30 10:47:53,823 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_rivers_lin GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/rivers_lin2019_v1.gpkg
-2026-11-30 10:47:53,835 - hydromt.hydromt_wflow.workflows.river - river - INFO - Derive [&#39;rivwth&#39;] from shapefile.
-2026-11-30 10:47:53,869 - hydromt.hydromt_wflow.workflows.river - river - INFO - Valid for 381/655 river cells (max dist: 392 m).
-2026-11-30 10:47:53,893 - hydromt.model.model - model - INFO - build: setup_reservoirs
-2026-11-30 10:47:53,894 - hydromt.model.model - model - INFO - setup_reservoirs.overwrite_existing=False
-2026-11-30 10:47:53,894 - hydromt.model.model - model - INFO - setup_reservoirs.duplicate_id=error
-2026-11-30 10:47:53,894 - hydromt.model.model - model - INFO - setup_reservoirs.min_area=1.0
-2026-11-30 10:47:53,895 - hydromt.model.model - model - INFO - setup_reservoirs.trapping_default=1.0
-2026-11-30 10:47:53,895 - hydromt.model.model - model - INFO - setup_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
-2026-11-30 10:47:53,895 - hydromt.model.model - model - INFO - setup_reservoirs.geom_name=meta_reservoirs
-2026-11-30 10:47:53,895 - hydromt.model.model - model - INFO - setup_reservoirs.exclude_outside_reservoirs=False
-2026-11-30 10:47:53,895 - hydromt.model.model - model - INFO - setup_reservoirs.fraction=0.1
-2026-11-30 10:47:53,896 - hydromt.model.model - model - INFO - setup_reservoirs.reservoirs_fn=hydro_reservoirs
-2026-11-30 10:47:53,896 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
-2026-11-30 10:47:53,896 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_reservoirs GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_reservoirs.gpkg
-2026-11-30 10:47:53,908 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 0 reservoir(s) of sufficient size found within region.
-2026-11-30 10:47:53,909 - hydromt.model.model - model - INFO - build: setup_natural_reservoirs
-2026-11-30 10:47:53,909 - hydromt.model.model - model - INFO - setup_natural_reservoirs.overwrite_existing=False
-2026-11-30 10:47:53,909 - hydromt.model.model - model - INFO - setup_natural_reservoirs.duplicate_id=error
-2026-11-30 10:47:53,910 - hydromt.model.model - model - INFO - setup_natural_reservoirs.min_area=1.0
-2026-11-30 10:47:53,910 - hydromt.model.model - model - INFO - setup_natural_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
-2026-11-30 10:47:53,910 - hydromt.model.model - model - INFO - setup_natural_reservoirs.geom_name=meta_natural_reservoirs
-2026-11-30 10:47:53,910 - hydromt.model.model - model - INFO - setup_natural_reservoirs.reservoirs_fn=hydro_lakes
-2026-11-30 10:47:53,910 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
-2026-11-30 10:47:53,911 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_lakes GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_lakes.gpkg
-2026-11-30 10:47:53,918 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 1 reservoir(s) of sufficient size found within region.
-2026-11-30 10:47:54,049 - hydromt.model.model - model - INFO - build: setup_riverbedsed
-2026-11-30 10:47:54,050 - hydromt.model.model - model - INFO - setup_riverbedsed.bedsed_mapping_fn=None
-2026-11-30 10:47:54,050 - hydromt.model.model - model - INFO - setup_riverbedsed.strord_name=meta_streamorder
-2026-11-30 10:47:54,051 - hydromt.model.model - model - INFO - setup_riverbedsed.output_names={&#39;river_bottom_and_bank_sediment__median_diameter&#39;: &#39;river_bed_sediment_d50&#39;, &#39;river_bottom_and_bank_clay__mass_fraction&#39;: &#39;river_bed_clay_fraction&#39;, &#39;river_bottom_and_bank_silt__mass_fraction&#39;: &#39;river_bed_silt_fraction&#39;, &#39;river_bottom_and_bank_sand__mass_fraction&#39;: &#39;river_bed_sand_fraction&#39;, &#39;river_bottom_and_bank_gravel__mass_fraction&#39;: &#39;river_bed_gravel_fraction&#39;, &#39;river_water_sediment__kodatie_transport_capacity_a_coefficient&#39;: &#39;river_kodatie_a&#39;, &#39;river_water_sediment__kodatie_transport_capacity_b_coefficient&#39;: &#39;river_kodatie_b&#39;, &#39;river_water_sediment__kodatie_transport_capacity_c_coefficient&#39;: &#39;river_kodatie_c&#39;, &#39;river_water_sediment__kodatie_transport_capacity_d_coefficient&#39;: &#39;river_kodatie_d&#39;}
-2026-11-30 10:47:54,051 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing riverbedsed parameter maps.
-2026-11-30 10:47:54,051 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading riverbedsed_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/wflow_sediment/riverbedsed_mapping.csv
-2026-11-30 10:47:54,057 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sediment_d50 using average resampling (nodata=-999.0).
-2026-11-30 10:47:54,060 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_clay_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:54,063 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_silt_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:54,066 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sand_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:54,070 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_gravel_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:54,073 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_a using average resampling (nodata=nan).
-2026-11-30 10:47:54,077 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_b using average resampling (nodata=nan).
-2026-11-30 10:47:54,080 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_c using average resampling (nodata=nan).
-2026-11-30 10:47:54,083 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_d using average resampling (nodata=nan).
-2026-11-30 10:47:54,098 - hydromt.model.model - model - INFO - build: setup_lulcmaps
-2026-11-30 10:47:54,099 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_mapping_fn=globcover_mapping_default
-2026-11-30 10:47:54,099 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_fn=None
-2026-11-30 10:47:54,099 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_vars=[&#39;landuse&#39;, &#39;soil_compacted_fraction&#39;, &#39;erosion_usle_c&#39;, &#39;land_water_fraction&#39;]
-2026-11-30 10:47:54,099 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_c=0.0881
-2026-11-30 10:47:54,100 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_name=Orchard
-2026-11-30 10:47:54,100 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_c=0.2188
-2026-11-30 10:47:54,100 - hydromt.model.model - model - INFO - setup_lulcmaps.output_names_suffix=None
-2026-11-30 10:47:54,100 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_fn=globcover_2009
-2026-11-30 10:47:54,100 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing LULC parameter maps.
-2026-11-30 10:47:54,103 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_2009 RasterDataset data from /home/runner/.hydromt/artifact_data/latest/globcover.tif
-2026-11-30 10:47:54,109 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/lulc/v1.0/globcover_mapping.csv
-2026-11-30 10:47:54,114 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving landuse using mode resampling (nodata=230).
-2026-11-30 10:47:54,161 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving soil_compacted_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:54,175 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving erosion_usle_c using average resampling (nodata=-999.0).
-2026-11-30 10:47:54,189 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving land_water_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:54,208 - hydromt.model.model - model - INFO - build: setup_canopymaps
-2026-11-30 10:47:54,208 - hydromt.model.model - model - INFO - setup_canopymaps.output_name=vegetation_height
-2026-11-30 10:47:54,209 - hydromt.model.model - model - INFO - setup_canopymaps.canopy_fn=simard
-2026-11-30 10:47:54,209 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing canopy height map.
-2026-11-30 10:47:54,211 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading simard RasterDataset data from /home/runner/.hydromt/artifact_data/latest/simard.tif
-2026-11-30 10:47:54,230 - hydromt.model.model - model - INFO - build: setup_soilmaps
-2026-11-30 10:47:54,230 - hydromt.model.model - model - INFO - setup_soilmaps.soil_fn=soilgrids
-2026-11-30 10:47:54,230 - hydromt.model.model - model - INFO - setup_soilmaps.usle_k_method=renard
-2026-11-30 10:47:54,231 - hydromt.model.model - model - INFO - setup_soilmaps.add_aggregates=True
-2026-11-30 10:47:54,231 - hydromt.model.model - model - INFO - setup_soilmaps.output_names={&#39;soil_clay__mass_fraction&#39;: &#39;soil_clay_fraction&#39;, &#39;soil_silt__mass_fraction&#39;: &#39;soil_silt_fraction&#39;, &#39;soil_sand__mass_fraction&#39;: &#39;soil_sand_fraction&#39;, &#39;soil_small_aggregates__mass_fraction&#39;: &#39;soil_sagg_fraction&#39;, &#39;soil_large_aggregates__mass_fraction&#39;: &#39;soil_lagg_fraction&#39;, &#39;soil_erosion__rainfall_soil_detachability_factor&#39;: &#39;erosion_soil_detachability&#39;, &#39;soil_erosion__usle_k_factor&#39;: &#39;erosion_usle_k&#39;, &#39;land_surface_sediment__median_diameter&#39;: &#39;soil_sediment_d50&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_coefficient&#39;: &#39;land_govers_c&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_exponent&#39;: &#39;land_govers_n&#39;}
-2026-11-30 10:47:54,231 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing soil parameter maps.
-2026-11-30 10:47:54,233 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading soilgrids RasterDataset data from /home/runner/.hydromt/artifact_data/latest/soilgrids/{variable}.tif
-2026-11-30 10:47:54,622 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for erosion_soil_detachability
-2026-11-30 10:47:54,626 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for usle_k
-2026-11-30 10:47:54,629 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sediment_d50
-2026-11-30 10:47:54,632 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_c
-2026-11-30 10:47:54,635 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_n
-2026-11-30 10:47:54,639 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_clay_fraction
-2026-11-30 10:47:54,642 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_silt_fraction
-2026-11-30 10:47:54,645 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sagg_fraction
-2026-11-30 10:47:54,648 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sand_fraction
-2026-11-30 10:47:54,651 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_lagg_fraction
-2026-11-30 10:47:54,665 - hydromt.model.model - model - INFO - build: setup_outlets
-2026-11-30 10:47:54,665 - hydromt.model.model - model - INFO - setup_outlets.river_only=True
-2026-11-30 10:47:54,666 - hydromt.model.model - model - INFO - setup_outlets.toml_output=csv
-2026-11-30 10:47:54,666 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_header=[&#39;suspended_solids&#39;]
-2026-11-30 10:47:54,666 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_param=[&#39;river_water_sediment__suspended_mass_concentration&#39;]
-2026-11-30 10:47:54,666 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges locations set based on river outlets.
-2026-11-30 10:47:54,675 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges map based on catchment river outlets added.
-2026-11-30 10:47:54,676 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
-2026-11-30 10:47:54,676 - hydromt.model.model - model - INFO - build: setup_gauges
-2026-11-30 10:47:54,676 - hydromt.model.model - model - INFO - setup_gauges.index_col=None
-2026-11-30 10:47:54,676 - hydromt.model.model - model - INFO - setup_gauges.snap_to_river=True
-2026-11-30 10:47:54,677 - hydromt.model.model - model - INFO - setup_gauges.mask=None
-2026-11-30 10:47:54,677 - hydromt.model.model - model - INFO - setup_gauges.snap_uparea=False
-2026-11-30 10:47:54,677 - hydromt.model.model - model - INFO - setup_gauges.max_dist=10000.0
-2026-11-30 10:47:54,677 - hydromt.model.model - model - INFO - setup_gauges.wdw=3
-2026-11-30 10:47:54,678 - hydromt.model.model - model - INFO - setup_gauges.rel_error=0.05
-2026-11-30 10:47:54,678 - hydromt.model.model - model - INFO - setup_gauges.abs_error=50.0
-2026-11-30 10:47:54,678 - hydromt.model.model - model - INFO - setup_gauges.fillna=False
-2026-11-30 10:47:54,678 - hydromt.model.model - model - INFO - setup_gauges.derive_subcatch=False
-2026-11-30 10:47:54,679 - hydromt.model.model - model - INFO - setup_gauges.basename=None
-2026-11-30 10:47:54,679 - hydromt.model.model - model - INFO - setup_gauges.toml_output=csv
-2026-11-30 10:47:54,679 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_header=[&#39;river_q&#39;, &#39;suspended_solids&#39;]
-2026-11-30 10:47:54,679 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_param=[&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;]
-2026-11-30 10:47:54,679 - hydromt.model.model - model - INFO - setup_gauges.gauges_fn=grdc
-2026-11-30 10:47:54,681 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading grdc GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/grdc.csv
-2026-11-30 10:47:54,685 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - 3 grdc gauge locations found within domain
-2026-11-30 10:47:54,702 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
-2026-11-30 10:47:54,703 - hydromt.model.model - model - INFO - build: setup_constant_pars
-2026-11-30 10:47:54,703 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_coefficient=1.75e-05
-2026-11-30 10:47:54,703 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_exponent=1.4
-2026-11-30 10:47:54,704 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__answers_overland_flow_factor=0.9
-2026-11-30 10:47:54,704 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__eurosem_exponent=2.0
-2026-11-30 10:47:54,704 - hydromt.model.model - model - INFO - setup_constant_pars.sediment__particle_density=2650
-2026-11-30 10:47:54,705 - hydromt.model.model - model - INFO - setup_constant_pars.clay__mean_diameter=2
-2026-11-30 10:47:54,705 - hydromt.model.model - model - INFO - setup_constant_pars.silt__mean_diameter=10
-2026-11-30 10:47:54,705 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_small_aggregates__mean_diameter=30
-2026-11-30 10:47:54,706 - hydromt.model.model - model - INFO - setup_constant_pars.sand__mean_diameter=200
-2026-11-30 10:47:54,706 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_large_aggregates__mean_diameter=500
-2026-11-30 10:47:54,706 - hydromt.model.model - model - INFO - setup_constant_pars.gravel__mean_diameter=2000
-2026-11-30 10:47:54,707 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Write model data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment
-2026-11-30 10:47:54,715 - hydromt.model.components.grid - grid - INFO - wflow_sediment.staticmaps: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticmaps.nc.
-2026-11-30 10:47:54,754 - hydromt.model.components.spatial - spatial - INFO - wflow_sediment.staticmaps: Writing region to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/region.geojson.
-2026-11-30 10:47:54,759 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/meta_basins_highres.geojson.
-2026-11-30 10:47:54,772 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/basins.geojson.
-2026-11-30 10:47:54,774 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/rivers.geojson.
-2026-11-30 10:47:54,778 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/meta_natural_reservoirs.geojson.
-2026-11-30 10:47:54,780 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/reservoirs.geojson.
-2026-11-30 10:47:54,782 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/outlets.geojson.
-2026-11-30 10:47:54,783 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/gauges_grdc.geojson.
-2026-11-30 10:47:54,785 - hydromt.model.components.tables - tables - INFO - wflow_sediment.tables: No tables found, skip writing.
-2026-11-30 10:47:54,786 - hydromt.model.components.grid - grid - INFO - wflow_sediment.states: No grid data found, skip writing.
-2026-11-30 10:47:54,786 - hydromt.hydromt_wflow.components.config - config - INFO - Writing model config to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/wflow_sediment.toml.
+2026-11-30 11:03:47,285 - hydromt - log - INFO - HydroMT version: 1.4.1
+2026-11-30 11:03:47,381 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Reading data catalog artifact_data latest
+2026-11-30 11:03:47,381 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/.hydromt/artifact_data/v1.0.0/data_catalog.yml
+2026-11-30 11:03:48,027 - hydromt.model.model - model - INFO - Initializing wflow_sediment model from hydromt_wflow (v1.0.3.dev0).
+2026-11-30 11:03:48,027 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/parameters_data.yml
+2026-11-30 11:03:48,045 - hydromt.hydromt_wflow.components.config - config - INFO - Reading default config file from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/wflow_sediment/wflow_sediment.toml.
+2026-11-30 11:03:48,045 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Supported Wflow.jl version v1.1.
+2026-11-30 11:03:48,046 - hydromt - log - INFO - HydroMT version: 1.4.1
+2026-11-30 11:03:48,047 - hydromt.model.model - model - INFO - build: setup_config
+2026-11-30 11:03:48,048 - hydromt.model.model - model - INFO - setup_config.data={&#39;time.starttime&#39;: &#39;2010-02-02T00:00:00&#39;, &#39;time.endtime&#39;: &#39;2010-02-10T00:00:00&#39;, &#39;time.timestepsecs&#39;: 86400, &#39;output.netcdf_grid.path&#39;: &#39;output.nc&#39;, &#39;output.netcdf_grid.compressionlevel&#39;: 1, &#39;output.netcdf_grid.variables.soil_erosion__mass_flow_rate&#39;: &#39;soil_loss&#39;, &#39;output.netcdf_grid.variables.river_water_sediment__suspended_mass_concentration&#39;: &#39;suspended_solids&#39;}
+2026-11-30 11:03:48,048 - hydromt.model.model - model - INFO - build: setup_basemaps
+2026-11-30 11:03:48,049 - hydromt.model.model - model - INFO - setup_basemaps.basin_index_fn=merit_hydro_index
+2026-11-30 11:03:48,049 - hydromt.model.model - model - INFO - setup_basemaps.res=0.00833
+2026-11-30 11:03:48,049 - hydromt.model.model - model - INFO - setup_basemaps.upscale_method=ihu
+2026-11-30 11:03:48,050 - hydromt.model.model - model - INFO - setup_basemaps.output_names={&#39;basin__local_drain_direction&#39;: &#39;local_drain_direction&#39;, &#39;subbasin_location__count&#39;: &#39;subcatchment&#39;, &#39;land_surface__slope&#39;: &#39;land_slope&#39;, &#39;land_surface__elevation&#39;: &#39;land_elevation&#39;}
+2026-11-30 11:03:48,050 - hydromt.model.model - model - INFO - setup_basemaps.hydrography_fn=merit_hydro
+2026-11-30 11:03:48,051 - hydromt.model.model - model - INFO - setup_basemaps.region={&#39;subbasin&#39;: [12.2051, 45.8331], &#39;strord&#39;: 4, &#39;bounds&#39;: [11.7, 45.35, 12.95, 46.7]}
+2026-11-30 11:03:48,051 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing base hydrography basemaps.
+2026-11-30 11:03:48,051 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading merit_hydro RasterDataset data from /home/runner/.hydromt/artifact_data/latest/merit_hydro/{variable}.tif
+2026-11-30 11:03:48,132 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading merit_hydro_index GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/merit_hydro_index.gpkg
+2026-11-30 11:03:48,436 - hydromt.model.processes.basin_mask - basin_mask - INFO - subbasin bbox: [11.7750, 45.8042, 12.7450, 46.6900]
+2026-11-30 11:03:48,492 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - (Sub)basin at original resolution has 664756 cells.
+2026-11-30 11:03:48,575 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - Upscale flow direction data: 10x, ihu method.
+2026-11-30 11:03:48,780 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - Derive stream order.
+2026-11-30 11:03:48,788 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - Map shape: (106, 116); active cells: 6637.
+2026-11-30 11:03:48,789 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - Outlet coordinates (1/1): (12.20750,45.83583).
+2026-11-30 11:03:48,808 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding basin shape to staticgeoms.
+2026-11-30 11:03:48,820 - hydromt.hydromt_wflow.workflows.basemaps - basemaps - INFO - Derive elevation and slope.
+2026-11-30 11:03:48,891 - hydromt.model.model - model - INFO - build: setup_rivers
+2026-11-30 11:03:48,892 - hydromt.model.model - model - INFO - setup_rivers.river_geom_fn=hydro_rivers_lin
+2026-11-30 11:03:48,892 - hydromt.model.model - model - INFO - setup_rivers.river_upa=30
+2026-11-30 11:03:48,893 - hydromt.model.model - model - INFO - setup_rivers.slope_len=2000
+2026-11-30 11:03:48,893 - hydromt.model.model - model - INFO - setup_rivers.min_rivlen_ratio=0.0
+2026-11-30 11:03:48,894 - hydromt.model.model - model - INFO - setup_rivers.min_rivwth=30
+2026-11-30 11:03:48,894 - hydromt.model.model - model - INFO - setup_rivers.smooth_len=5000
+2026-11-30 11:03:48,895 - hydromt.model.model - model - INFO - setup_rivers.output_names={&#39;river_location__mask&#39;: &#39;river_mask&#39;, &#39;river__length&#39;: &#39;river_length&#39;, &#39;river__width&#39;: &#39;river_width&#39;, &#39;river__slope&#39;: &#39;river_slope&#39;}
+2026-11-30 11:03:48,895 - hydromt.model.model - model - INFO - setup_rivers.river_depth_kwargs=None
+2026-11-30 11:03:48,895 - hydromt.model.model - model - INFO - setup_rivers.hydrography_fn=merit_hydro
+2026-11-30 11:03:48,896 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing river maps.
+2026-11-30 11:03:48,900 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading merit_hydro RasterDataset data from /home/runner/.hydromt/artifact_data/latest/merit_hydro/{variable}.tif
+2026-11-30 11:03:48,966 - hydromt.hydromt_wflow.workflows.river - river - INFO - Set river mask (min uparea: 30 km2) and prepare flow dirs.
+2026-11-30 11:03:49,058 - hydromt.hydromt_wflow.workflows.river - river - INFO - Derive river length.
+2026-11-30 11:03:49,135 - hydromt.hydromt_wflow.workflows.river - river - INFO - Derive river slope.
+2026-11-30 11:03:49,180 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_rivers_lin GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/rivers_lin2019_v1.gpkg
+2026-11-30 11:03:49,196 - hydromt.hydromt_wflow.workflows.river - river - INFO - Derive [&#39;rivwth&#39;] from shapefile.
+2026-11-30 11:03:49,241 - hydromt.hydromt_wflow.workflows.river - river - INFO - Valid for 381/655 river cells (max dist: 392 m).
+2026-11-30 11:03:49,274 - hydromt.model.model - model - INFO - build: setup_reservoirs
+2026-11-30 11:03:49,275 - hydromt.model.model - model - INFO - setup_reservoirs.overwrite_existing=False
+2026-11-30 11:03:49,275 - hydromt.model.model - model - INFO - setup_reservoirs.duplicate_id=error
+2026-11-30 11:03:49,276 - hydromt.model.model - model - INFO - setup_reservoirs.min_area=1.0
+2026-11-30 11:03:49,276 - hydromt.model.model - model - INFO - setup_reservoirs.trapping_default=1.0
+2026-11-30 11:03:49,277 - hydromt.model.model - model - INFO - setup_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
+2026-11-30 11:03:49,277 - hydromt.model.model - model - INFO - setup_reservoirs.geom_name=meta_reservoirs
+2026-11-30 11:03:49,278 - hydromt.model.model - model - INFO - setup_reservoirs.exclude_outside_reservoirs=False
+2026-11-30 11:03:49,278 - hydromt.model.model - model - INFO - setup_reservoirs.fraction=0.1
+2026-11-30 11:03:49,279 - hydromt.model.model - model - INFO - setup_reservoirs.reservoirs_fn=hydro_reservoirs
+2026-11-30 11:03:49,279 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
+2026-11-30 11:03:49,280 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_reservoirs GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_reservoirs.gpkg
+2026-11-30 11:03:49,297 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 0 reservoir(s) of sufficient size found within region.
+2026-11-30 11:03:49,298 - hydromt.model.model - model - INFO - build: setup_natural_reservoirs
+2026-11-30 11:03:49,298 - hydromt.model.model - model - INFO - setup_natural_reservoirs.overwrite_existing=False
+2026-11-30 11:03:49,299 - hydromt.model.model - model - INFO - setup_natural_reservoirs.duplicate_id=error
+2026-11-30 11:03:49,299 - hydromt.model.model - model - INFO - setup_natural_reservoirs.min_area=1.0
+2026-11-30 11:03:49,299 - hydromt.model.model - model - INFO - setup_natural_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
+2026-11-30 11:03:49,300 - hydromt.model.model - model - INFO - setup_natural_reservoirs.geom_name=meta_natural_reservoirs
+2026-11-30 11:03:49,300 - hydromt.model.model - model - INFO - setup_natural_reservoirs.reservoirs_fn=hydro_lakes
+2026-11-30 11:03:49,300 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
+2026-11-30 11:03:49,301 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_lakes GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_lakes.gpkg
+2026-11-30 11:03:49,312 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 1 reservoir(s) of sufficient size found within region.
+2026-11-30 11:03:49,501 - hydromt.model.model - model - INFO - build: setup_riverbedsed
+2026-11-30 11:03:49,502 - hydromt.model.model - model - INFO - setup_riverbedsed.bedsed_mapping_fn=None
+2026-11-30 11:03:49,503 - hydromt.model.model - model - INFO - setup_riverbedsed.strord_name=meta_streamorder
+2026-11-30 11:03:49,503 - hydromt.model.model - model - INFO - setup_riverbedsed.output_names={&#39;river_bottom_and_bank_sediment__median_diameter&#39;: &#39;river_bed_sediment_d50&#39;, &#39;river_bottom_and_bank_clay__mass_fraction&#39;: &#39;river_bed_clay_fraction&#39;, &#39;river_bottom_and_bank_silt__mass_fraction&#39;: &#39;river_bed_silt_fraction&#39;, &#39;river_bottom_and_bank_sand__mass_fraction&#39;: &#39;river_bed_sand_fraction&#39;, &#39;river_bottom_and_bank_gravel__mass_fraction&#39;: &#39;river_bed_gravel_fraction&#39;, &#39;river_water_sediment__kodatie_transport_capacity_a_coefficient&#39;: &#39;river_kodatie_a&#39;, &#39;river_water_sediment__kodatie_transport_capacity_b_coefficient&#39;: &#39;river_kodatie_b&#39;, &#39;river_water_sediment__kodatie_transport_capacity_c_coefficient&#39;: &#39;river_kodatie_c&#39;, &#39;river_water_sediment__kodatie_transport_capacity_d_coefficient&#39;: &#39;river_kodatie_d&#39;}
+2026-11-30 11:03:49,503 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing riverbedsed parameter maps.
+2026-11-30 11:03:49,504 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading riverbedsed_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/wflow_sediment/riverbedsed_mapping.csv
+2026-11-30 11:03:49,511 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sediment_d50 using average resampling (nodata=-999.0).
+2026-11-30 11:03:49,516 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_clay_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:49,521 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_silt_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:49,526 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sand_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:49,530 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_gravel_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:49,535 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_a using average resampling (nodata=nan).
+2026-11-30 11:03:49,540 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_b using average resampling (nodata=nan).
+2026-11-30 11:03:49,545 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_c using average resampling (nodata=nan).
+2026-11-30 11:03:49,550 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_d using average resampling (nodata=nan).
+2026-11-30 11:03:49,571 - hydromt.model.model - model - INFO - build: setup_lulcmaps
+2026-11-30 11:03:49,571 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_mapping_fn=globcover_mapping_default
+2026-11-30 11:03:49,572 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_fn=None
+2026-11-30 11:03:49,572 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_vars=[&#39;landuse&#39;, &#39;soil_compacted_fraction&#39;, &#39;erosion_usle_c&#39;, &#39;land_water_fraction&#39;]
+2026-11-30 11:03:49,572 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_c=0.0881
+2026-11-30 11:03:49,573 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_name=Orchard
+2026-11-30 11:03:49,573 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_c=0.2188
+2026-11-30 11:03:49,573 - hydromt.model.model - model - INFO - setup_lulcmaps.output_names_suffix=None
+2026-11-30 11:03:49,574 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_fn=globcover_2009
+2026-11-30 11:03:49,574 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing LULC parameter maps.
+2026-11-30 11:03:49,577 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_2009 RasterDataset data from /home/runner/.hydromt/artifact_data/latest/globcover.tif
+2026-11-30 11:03:49,587 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/lulc/v1.0/globcover_mapping.csv
+2026-11-30 11:03:49,593 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving landuse using mode resampling (nodata=230).
+2026-11-30 11:03:49,651 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving soil_compacted_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:49,670 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving erosion_usle_c using average resampling (nodata=-999.0).
+2026-11-30 11:03:49,689 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving land_water_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:49,715 - hydromt.model.model - model - INFO - build: setup_canopymaps
+2026-11-30 11:03:49,716 - hydromt.model.model - model - INFO - setup_canopymaps.output_name=vegetation_height
+2026-11-30 11:03:49,717 - hydromt.model.model - model - INFO - setup_canopymaps.canopy_fn=simard
+2026-11-30 11:03:49,717 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing canopy height map.
+2026-11-30 11:03:49,719 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading simard RasterDataset data from /home/runner/.hydromt/artifact_data/latest/simard.tif
+2026-11-30 11:03:49,747 - hydromt.model.model - model - INFO - build: setup_soilmaps
+2026-11-30 11:03:49,747 - hydromt.model.model - model - INFO - setup_soilmaps.soil_fn=soilgrids
+2026-11-30 11:03:49,748 - hydromt.model.model - model - INFO - setup_soilmaps.usle_k_method=renard
+2026-11-30 11:03:49,748 - hydromt.model.model - model - INFO - setup_soilmaps.add_aggregates=True
+2026-11-30 11:03:49,749 - hydromt.model.model - model - INFO - setup_soilmaps.output_names={&#39;soil_clay__mass_fraction&#39;: &#39;soil_clay_fraction&#39;, &#39;soil_silt__mass_fraction&#39;: &#39;soil_silt_fraction&#39;, &#39;soil_sand__mass_fraction&#39;: &#39;soil_sand_fraction&#39;, &#39;soil_small_aggregates__mass_fraction&#39;: &#39;soil_sagg_fraction&#39;, &#39;soil_large_aggregates__mass_fraction&#39;: &#39;soil_lagg_fraction&#39;, &#39;soil_erosion__rainfall_soil_detachability_factor&#39;: &#39;erosion_soil_detachability&#39;, &#39;soil_erosion__usle_k_factor&#39;: &#39;erosion_usle_k&#39;, &#39;land_surface_sediment__median_diameter&#39;: &#39;soil_sediment_d50&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_coefficient&#39;: &#39;land_govers_c&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_exponent&#39;: &#39;land_govers_n&#39;}
+2026-11-30 11:03:49,749 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing soil parameter maps.
+2026-11-30 11:03:49,752 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading soilgrids RasterDataset data from /home/runner/.hydromt/artifact_data/latest/soilgrids/{variable}.tif
+2026-11-30 11:03:50,323 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for erosion_soil_detachability
+2026-11-30 11:03:50,328 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for usle_k
+2026-11-30 11:03:50,333 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sediment_d50
+2026-11-30 11:03:50,338 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_c
+2026-11-30 11:03:50,342 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_n
+2026-11-30 11:03:50,347 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_clay_fraction
+2026-11-30 11:03:50,352 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_silt_fraction
+2026-11-30 11:03:50,357 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sagg_fraction
+2026-11-30 11:03:50,361 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sand_fraction
+2026-11-30 11:03:50,366 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_lagg_fraction
+2026-11-30 11:03:50,386 - hydromt.model.model - model - INFO - build: setup_outlets
+2026-11-30 11:03:50,386 - hydromt.model.model - model - INFO - setup_outlets.river_only=True
+2026-11-30 11:03:50,387 - hydromt.model.model - model - INFO - setup_outlets.toml_output=csv
+2026-11-30 11:03:50,387 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_header=[&#39;suspended_solids&#39;]
+2026-11-30 11:03:50,387 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_param=[&#39;river_water_sediment__suspended_mass_concentration&#39;]
+2026-11-30 11:03:50,388 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges locations set based on river outlets.
+2026-11-30 11:03:50,401 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges map based on catchment river outlets added.
+2026-11-30 11:03:50,401 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
+2026-11-30 11:03:50,402 - hydromt.model.model - model - INFO - build: setup_gauges
+2026-11-30 11:03:50,402 - hydromt.model.model - model - INFO - setup_gauges.index_col=None
+2026-11-30 11:03:50,402 - hydromt.model.model - model - INFO - setup_gauges.snap_to_river=True
+2026-11-30 11:03:50,403 - hydromt.model.model - model - INFO - setup_gauges.mask=None
+2026-11-30 11:03:50,403 - hydromt.model.model - model - INFO - setup_gauges.snap_uparea=False
+2026-11-30 11:03:50,403 - hydromt.model.model - model - INFO - setup_gauges.max_dist=10000.0
+2026-11-30 11:03:50,404 - hydromt.model.model - model - INFO - setup_gauges.wdw=3
+2026-11-30 11:03:50,404 - hydromt.model.model - model - INFO - setup_gauges.rel_error=0.05
+2026-11-30 11:03:50,404 - hydromt.model.model - model - INFO - setup_gauges.abs_error=50.0
+2026-11-30 11:03:50,405 - hydromt.model.model - model - INFO - setup_gauges.fillna=False
+2026-11-30 11:03:50,405 - hydromt.model.model - model - INFO - setup_gauges.derive_subcatch=False
+2026-11-30 11:03:50,405 - hydromt.model.model - model - INFO - setup_gauges.basename=None
+2026-11-30 11:03:50,406 - hydromt.model.model - model - INFO - setup_gauges.toml_output=csv
+2026-11-30 11:03:50,406 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_header=[&#39;river_q&#39;, &#39;suspended_solids&#39;]
+2026-11-30 11:03:50,406 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_param=[&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;]
+2026-11-30 11:03:50,407 - hydromt.model.model - model - INFO - setup_gauges.gauges_fn=grdc
+2026-11-30 11:03:50,407 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading grdc GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/grdc.csv
+2026-11-30 11:03:50,415 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - 3 grdc gauge locations found within domain
+2026-11-30 11:03:50,439 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
+2026-11-30 11:03:50,439 - hydromt.model.model - model - INFO - build: setup_constant_pars
+2026-11-30 11:03:50,440 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_coefficient=1.75e-05
+2026-11-30 11:03:50,440 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_exponent=1.4
+2026-11-30 11:03:50,441 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__answers_overland_flow_factor=0.9
+2026-11-30 11:03:50,441 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__eurosem_exponent=2.0
+2026-11-30 11:03:50,442 - hydromt.model.model - model - INFO - setup_constant_pars.sediment__particle_density=2650
+2026-11-30 11:03:50,442 - hydromt.model.model - model - INFO - setup_constant_pars.clay__mean_diameter=2
+2026-11-30 11:03:50,442 - hydromt.model.model - model - INFO - setup_constant_pars.silt__mean_diameter=10
+2026-11-30 11:03:50,443 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_small_aggregates__mean_diameter=30
+2026-11-30 11:03:50,443 - hydromt.model.model - model - INFO - setup_constant_pars.sand__mean_diameter=200
+2026-11-30 11:03:50,443 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_large_aggregates__mean_diameter=500
+2026-11-30 11:03:50,443 - hydromt.model.model - model - INFO - setup_constant_pars.gravel__mean_diameter=2000
+2026-11-30 11:03:50,444 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Write model data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment
+2026-11-30 11:03:50,455 - hydromt.model.components.grid - grid - INFO - wflow_sediment.staticmaps: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticmaps.nc.
+2026-11-30 11:03:50,505 - hydromt.model.components.spatial - spatial - INFO - wflow_sediment.staticmaps: Writing region to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/region.geojson.
+2026-11-30 11:03:50,513 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/meta_basins_highres.geojson.
+2026-11-30 11:03:50,531 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/basins.geojson.
+2026-11-30 11:03:50,535 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/rivers.geojson.
+2026-11-30 11:03:50,540 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/meta_natural_reservoirs.geojson.
+2026-11-30 11:03:50,544 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/reservoirs.geojson.
+2026-11-30 11:03:50,547 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/outlets.geojson.
+2026-11-30 11:03:50,549 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/staticgeoms/gauges_grdc.geojson.
+2026-11-30 11:03:50,552 - hydromt.model.components.tables - tables - INFO - wflow_sediment.tables: No tables found, skip writing.
+2026-11-30 11:03:50,553 - hydromt.model.components.grid - grid - INFO - wflow_sediment.states: No grid data found, skip writing.
+2026-11-30 11:03:50,553 - hydromt.hydromt_wflow.components.config - config - INFO - Writing model config to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_sediment/wflow_sediment.toml.
 </pre></div></div>
 </div>
 <p>The example above means the following: run <strong>hydromt build</strong> with:</p>
@@ -1001,314 +1001,314 @@ steps:
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-2026-11-30 10:47:54,800 - hydromt - log - INFO - HydroMT version: 1.4.1
-2026-11-30 10:47:54,800 - hydromt - log - INFO - HydroMT version: 1.4.1
-2026-11-30 10:47:54,817 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Reading data catalog artifact_data latest
-2026-11-30 10:47:54,817 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Reading data catalog artifact_data latest
-2026-11-30 10:47:54,818 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/.hydromt/artifact_data/v1.0.0/data_catalog.yml
-2026-11-30 10:47:54,818 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/.hydromt/artifact_data/v1.0.0/data_catalog.yml
-2026-11-30 10:47:55,314 - hydromt.model.model - model - INFO - Initializing wflow_sediment model from hydromt_wflow (v1.0.3.dev0).
-2026-11-30 10:47:55,314 - hydromt.model.model - model - INFO - Initializing wflow_sediment model from hydromt_wflow (v1.0.3.dev0).
-2026-11-30 10:47:55,314 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/parameters_data.yml
-2026-11-30 10:47:55,314 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/parameters_data.yml
-2026-11-30 10:47:55,326 - hydromt.hydromt_wflow.components.config - config - WARNING - No config was found at /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sediment.toml. It wil be initialized as empty dict
-2026-11-30 10:47:55,326 - hydromt.hydromt_wflow.components.config - config - WARNING - No config was found at /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sediment.toml. It wil be initialized as empty dict
-2026-11-30 10:47:55,326 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Supported Wflow.jl version v1+.
-2026-11-30 10:47:55,326 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Supported Wflow.jl version v1+.
-2026-11-30 10:47:55,327 - hydromt - log - INFO - HydroMT version: 1.4.1
-2026-11-30 10:47:55,327 - hydromt - log - INFO - HydroMT version: 1.4.1
-2026-11-30 10:47:55,329 - hydromt.hydromt_wflow.components.config - config - WARNING - No config was found at /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sediment.toml. It wil be initialized as empty dict
-2026-11-30 10:47:55,329 - hydromt.hydromt_wflow.components.config - config - WARNING - No config was found at /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sediment.toml. It wil be initialized as empty dict
-2026-11-30 10:47:55,913 - hydromt.hydromt_wflow.components.tables - tables - INFO - Reading model table files.
-2026-11-30 10:47:55,913 - hydromt.hydromt_wflow.components.tables - tables - INFO - Reading model table files.
-2026-11-30 10:47:55,916 - hydromt.model.model - model - INFO - update: config.read
-2026-11-30 10:47:55,916 - hydromt.model.model - model - INFO - update: config.read
-2026-11-30 10:47:55,916 - hydromt.model.model - model - INFO - config.read.filename=/home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/data/wflow_sediment.toml
-2026-11-30 10:47:55,916 - hydromt.model.model - model - INFO - config.read.filename=/home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/data/wflow_sediment.toml
-2026-11-30 10:47:55,917 - hydromt.hydromt_wflow.components.config - config - INFO - Reading user defined config file from /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/data/wflow_sediment.toml.
-2026-11-30 10:47:55,917 - hydromt.hydromt_wflow.components.config - config - INFO - Reading user defined config file from /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/data/wflow_sediment.toml.
-2026-11-30 10:47:55,918 - hydromt.model.model - model - INFO - update: setup_config
-2026-11-30 10:47:55,918 - hydromt.model.model - model - INFO - update: setup_config
-2026-11-30 10:47:55,919 - hydromt.model.model - model - INFO - setup_config.data={&#39;time.starttime&#39;: datetime.datetime(2010, 1, 1, 0, 0), &#39;time.endtime&#39;: datetime.datetime(2010, 3, 31, 0, 0), &#39;time.timestepsecs&#39;: 86400, &#39;output.netcdf_grid.path&#39;: &#39;output.nc&#39;, &#39;output.netcdf_grid.compressionlevel&#39;: 1, &#39;output.netcdf_grid.variables.soil_erosion__mass_flow_rate&#39;: &#39;soil_loss&#39;, &#39;output.netcdf_grid.variables.river_water_sediment__suspended_mass_concentration&#39;: &#39;suspended_solids&#39;}
-2026-11-30 10:47:55,919 - hydromt.model.model - model - INFO - setup_config.data={&#39;time.starttime&#39;: datetime.datetime(2010, 1, 1, 0, 0), &#39;time.endtime&#39;: datetime.datetime(2010, 3, 31, 0, 0), &#39;time.timestepsecs&#39;: 86400, &#39;output.netcdf_grid.path&#39;: &#39;output.nc&#39;, &#39;output.netcdf_grid.compressionlevel&#39;: 1, &#39;output.netcdf_grid.variables.soil_erosion__mass_flow_rate&#39;: &#39;soil_loss&#39;, &#39;output.netcdf_grid.variables.river_water_sediment__suspended_mass_concentration&#39;: &#39;suspended_solids&#39;}
-2026-11-30 10:47:55,919 - hydromt.model.model - model - INFO - update: setup_riverbedsed
-2026-11-30 10:47:55,919 - hydromt.model.model - model - INFO - update: setup_riverbedsed
-2026-11-30 10:47:55,920 - hydromt.model.model - model - INFO - setup_riverbedsed.bedsed_mapping_fn=None
-2026-11-30 10:47:55,920 - hydromt.model.model - model - INFO - setup_riverbedsed.bedsed_mapping_fn=None
-2026-11-30 10:47:55,920 - hydromt.model.model - model - INFO - setup_riverbedsed.strord_name=meta_streamorder
-2026-11-30 10:47:55,920 - hydromt.model.model - model - INFO - setup_riverbedsed.strord_name=meta_streamorder
-2026-11-30 10:47:55,921 - hydromt.model.model - model - INFO - setup_riverbedsed.output_names={&#39;river_bottom_and_bank_sediment__median_diameter&#39;: &#39;river_bed_sediment_d50&#39;, &#39;river_bottom_and_bank_clay__mass_fraction&#39;: &#39;river_bed_clay_fraction&#39;, &#39;river_bottom_and_bank_silt__mass_fraction&#39;: &#39;river_bed_silt_fraction&#39;, &#39;river_bottom_and_bank_sand__mass_fraction&#39;: &#39;river_bed_sand_fraction&#39;, &#39;river_bottom_and_bank_gravel__mass_fraction&#39;: &#39;river_bed_gravel_fraction&#39;, &#39;river_water_sediment__kodatie_transport_capacity_a_coefficient&#39;: &#39;river_kodatie_a&#39;, &#39;river_water_sediment__kodatie_transport_capacity_b_coefficient&#39;: &#39;river_kodatie_b&#39;, &#39;river_water_sediment__kodatie_transport_capacity_c_coefficient&#39;: &#39;river_kodatie_c&#39;, &#39;river_water_sediment__kodatie_transport_capacity_d_coefficient&#39;: &#39;river_kodatie_d&#39;}
-2026-11-30 10:47:55,921 - hydromt.model.model - model - INFO - setup_riverbedsed.output_names={&#39;river_bottom_and_bank_sediment__median_diameter&#39;: &#39;river_bed_sediment_d50&#39;, &#39;river_bottom_and_bank_clay__mass_fraction&#39;: &#39;river_bed_clay_fraction&#39;, &#39;river_bottom_and_bank_silt__mass_fraction&#39;: &#39;river_bed_silt_fraction&#39;, &#39;river_bottom_and_bank_sand__mass_fraction&#39;: &#39;river_bed_sand_fraction&#39;, &#39;river_bottom_and_bank_gravel__mass_fraction&#39;: &#39;river_bed_gravel_fraction&#39;, &#39;river_water_sediment__kodatie_transport_capacity_a_coefficient&#39;: &#39;river_kodatie_a&#39;, &#39;river_water_sediment__kodatie_transport_capacity_b_coefficient&#39;: &#39;river_kodatie_b&#39;, &#39;river_water_sediment__kodatie_transport_capacity_c_coefficient&#39;: &#39;river_kodatie_c&#39;, &#39;river_water_sediment__kodatie_transport_capacity_d_coefficient&#39;: &#39;river_kodatie_d&#39;}
-2026-11-30 10:47:55,922 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing riverbedsed parameter maps.
-2026-11-30 10:47:55,922 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing riverbedsed parameter maps.
-2026-11-30 10:47:55,922 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading riverbedsed_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/wflow_sediment/riverbedsed_mapping.csv
-2026-11-30 10:47:55,922 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading riverbedsed_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/wflow_sediment/riverbedsed_mapping.csv
-2026-11-30 10:47:55,929 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sediment_d50 using average resampling (nodata=-999.0).
-2026-11-30 10:47:55,929 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sediment_d50 using average resampling (nodata=-999.0).
-2026-11-30 10:47:55,933 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_clay_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:55,933 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_clay_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:55,936 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_silt_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:55,936 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_silt_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:55,940 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sand_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:55,940 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sand_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:55,943 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_gravel_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:55,943 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_gravel_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:55,947 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_a using average resampling (nodata=nan).
-2026-11-30 10:47:55,947 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_a using average resampling (nodata=nan).
-2026-11-30 10:47:55,951 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_b using average resampling (nodata=nan).
-2026-11-30 10:47:55,951 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_b using average resampling (nodata=nan).
-2026-11-30 10:47:55,955 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_c using average resampling (nodata=nan).
-2026-11-30 10:47:55,955 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_c using average resampling (nodata=nan).
-2026-11-30 10:47:55,958 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_d using average resampling (nodata=nan).
-2026-11-30 10:47:55,958 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_d using average resampling (nodata=nan).
-2026-11-30 10:47:55,976 - hydromt.model.model - model - INFO - update: setup_reservoirs
-2026-11-30 10:47:55,976 - hydromt.model.model - model - INFO - update: setup_reservoirs
-2026-11-30 10:47:55,977 - hydromt.model.model - model - INFO - setup_reservoirs.overwrite_existing=False
-2026-11-30 10:47:55,977 - hydromt.model.model - model - INFO - setup_reservoirs.overwrite_existing=False
-2026-11-30 10:47:55,978 - hydromt.model.model - model - INFO - setup_reservoirs.duplicate_id=error
-2026-11-30 10:47:55,978 - hydromt.model.model - model - INFO - setup_reservoirs.duplicate_id=error
-2026-11-30 10:47:55,979 - hydromt.model.model - model - INFO - setup_reservoirs.min_area=1.0
-2026-11-30 10:47:55,979 - hydromt.model.model - model - INFO - setup_reservoirs.min_area=1.0
-2026-11-30 10:47:55,979 - hydromt.model.model - model - INFO - setup_reservoirs.trapping_default=1.0
-2026-11-30 10:47:55,979 - hydromt.model.model - model - INFO - setup_reservoirs.trapping_default=1.0
-2026-11-30 10:47:55,979 - hydromt.model.model - model - INFO - setup_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
-2026-11-30 10:47:55,979 - hydromt.model.model - model - INFO - setup_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
-2026-11-30 10:47:55,980 - hydromt.model.model - model - INFO - setup_reservoirs.geom_name=meta_reservoirs
-2026-11-30 10:47:55,980 - hydromt.model.model - model - INFO - setup_reservoirs.geom_name=meta_reservoirs
-2026-11-30 10:47:55,980 - hydromt.model.model - model - INFO - setup_reservoirs.exclude_outside_reservoirs=False
-2026-11-30 10:47:55,980 - hydromt.model.model - model - INFO - setup_reservoirs.exclude_outside_reservoirs=False
-2026-11-30 10:47:55,981 - hydromt.model.model - model - INFO - setup_reservoirs.fraction=0.1
-2026-11-30 10:47:55,981 - hydromt.model.model - model - INFO - setup_reservoirs.fraction=0.1
-2026-11-30 10:47:55,981 - hydromt.model.model - model - INFO - setup_reservoirs.reservoirs_fn=hydro_reservoirs
-2026-11-30 10:47:55,981 - hydromt.model.model - model - INFO - setup_reservoirs.reservoirs_fn=hydro_reservoirs
-2026-11-30 10:47:55,981 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
-2026-11-30 10:47:55,981 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
-2026-11-30 10:47:55,982 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_reservoirs GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_reservoirs.gpkg
-2026-11-30 10:47:55,982 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_reservoirs GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_reservoirs.gpkg
-2026-11-30 10:47:55,997 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 0 reservoir(s) of sufficient size found within region.
-2026-11-30 10:47:55,997 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 0 reservoir(s) of sufficient size found within region.
-2026-11-30 10:47:55,997 - hydromt.model.model - model - INFO - update: setup_natural_reservoirs
-2026-11-30 10:47:55,997 - hydromt.model.model - model - INFO - update: setup_natural_reservoirs
-2026-11-30 10:47:55,998 - hydromt.model.model - model - INFO - setup_natural_reservoirs.overwrite_existing=False
-2026-11-30 10:47:55,998 - hydromt.model.model - model - INFO - setup_natural_reservoirs.overwrite_existing=False
-2026-11-30 10:47:55,998 - hydromt.model.model - model - INFO - setup_natural_reservoirs.duplicate_id=error
-2026-11-30 10:47:55,998 - hydromt.model.model - model - INFO - setup_natural_reservoirs.duplicate_id=error
-2026-11-30 10:47:55,999 - hydromt.model.model - model - INFO - setup_natural_reservoirs.min_area=10.0
-2026-11-30 10:47:55,999 - hydromt.model.model - model - INFO - setup_natural_reservoirs.min_area=10.0
-2026-11-30 10:47:55,999 - hydromt.model.model - model - INFO - setup_natural_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
-2026-11-30 10:47:55,999 - hydromt.model.model - model - INFO - setup_natural_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
-2026-11-30 10:47:56,000 - hydromt.model.model - model - INFO - setup_natural_reservoirs.geom_name=meta_natural_reservoirs
-2026-11-30 10:47:56,000 - hydromt.model.model - model - INFO - setup_natural_reservoirs.geom_name=meta_natural_reservoirs
-2026-11-30 10:47:56,000 - hydromt.model.model - model - INFO - setup_natural_reservoirs.reservoirs_fn=hydro_lakes
-2026-11-30 10:47:56,000 - hydromt.model.model - model - INFO - setup_natural_reservoirs.reservoirs_fn=hydro_lakes
-2026-11-30 10:47:56,000 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
-2026-11-30 10:47:56,000 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
-2026-11-30 10:47:56,001 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_lakes GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_lakes.gpkg
-2026-11-30 10:47:56,001 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_lakes GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_lakes.gpkg
-2026-11-30 10:47:56,011 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 0 reservoir(s) of sufficient size found within region.
-2026-11-30 10:47:56,011 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 0 reservoir(s) of sufficient size found within region.
-2026-11-30 10:47:56,012 - hydromt.model.model - model - INFO - update: setup_lulcmaps
-2026-11-30 10:47:56,012 - hydromt.model.model - model - INFO - update: setup_lulcmaps
-2026-11-30 10:47:56,012 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_mapping_fn=globcover_mapping_default
-2026-11-30 10:47:56,012 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_mapping_fn=globcover_mapping_default
-2026-11-30 10:47:56,013 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_fn=None
-2026-11-30 10:47:56,013 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_fn=None
-2026-11-30 10:47:56,013 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_vars=[&#39;landuse&#39;, &#39;soil_compacted_fraction&#39;, &#39;erosion_usle_c&#39;, &#39;land_water_fraction&#39;]
-2026-11-30 10:47:56,013 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_vars=[&#39;landuse&#39;, &#39;soil_compacted_fraction&#39;, &#39;erosion_usle_c&#39;, &#39;land_water_fraction&#39;]
-2026-11-30 10:47:56,014 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_c=0.0881
-2026-11-30 10:47:56,014 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_c=0.0881
-2026-11-30 10:47:56,014 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_name=Orchard
-2026-11-30 10:47:56,014 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_name=Orchard
-2026-11-30 10:47:56,014 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_c=0.2188
-2026-11-30 10:47:56,014 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_c=0.2188
-2026-11-30 10:47:56,015 - hydromt.model.model - model - INFO - setup_lulcmaps.output_names_suffix=None
-2026-11-30 10:47:56,015 - hydromt.model.model - model - INFO - setup_lulcmaps.output_names_suffix=None
-2026-11-30 10:47:56,015 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_fn=globcover_2009
-2026-11-30 10:47:56,015 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_fn=globcover_2009
-2026-11-30 10:47:56,016 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing LULC parameter maps.
-2026-11-30 10:47:56,016 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing LULC parameter maps.
-2026-11-30 10:47:56,018 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_2009 RasterDataset data from /home/runner/.hydromt/artifact_data/latest/globcover.tif
-2026-11-30 10:47:56,018 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_2009 RasterDataset data from /home/runner/.hydromt/artifact_data/latest/globcover.tif
-2026-11-30 10:47:56,027 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/lulc/v1.0/globcover_mapping.csv
-2026-11-30 10:47:56,027 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/lulc/v1.0/globcover_mapping.csv
-2026-11-30 10:47:56,033 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving landuse using mode resampling (nodata=230).
-2026-11-30 10:47:56,033 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving landuse using mode resampling (nodata=230).
-2026-11-30 10:47:56,058 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving soil_compacted_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:56,058 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving soil_compacted_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:56,072 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving erosion_usle_c using average resampling (nodata=-999.0).
-2026-11-30 10:47:56,072 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving erosion_usle_c using average resampling (nodata=-999.0).
-2026-11-30 10:47:56,087 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving land_water_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:56,087 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving land_water_fraction using average resampling (nodata=-999.0).
-2026-11-30 10:47:56,102 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: meta_landuse
-2026-11-30 10:47:56,102 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: meta_landuse
-2026-11-30 10:47:56,105 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: soil_compacted_fraction
-2026-11-30 10:47:56,105 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: soil_compacted_fraction
-2026-11-30 10:47:56,108 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: land_water_fraction
-2026-11-30 10:47:56,108 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: land_water_fraction
-2026-11-30 10:47:56,111 - hydromt.model.model - model - INFO - update: setup_canopymaps
-2026-11-30 10:47:56,111 - hydromt.model.model - model - INFO - update: setup_canopymaps
-2026-11-30 10:47:56,111 - hydromt.model.model - model - INFO - setup_canopymaps.output_name=vegetation_height
-2026-11-30 10:47:56,111 - hydromt.model.model - model - INFO - setup_canopymaps.output_name=vegetation_height
-2026-11-30 10:47:56,112 - hydromt.model.model - model - INFO - setup_canopymaps.canopy_fn=simard
-2026-11-30 10:47:56,112 - hydromt.model.model - model - INFO - setup_canopymaps.canopy_fn=simard
-2026-11-30 10:47:56,113 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing canopy height map.
-2026-11-30 10:47:56,113 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing canopy height map.
-2026-11-30 10:47:56,115 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading simard RasterDataset data from /home/runner/.hydromt/artifact_data/latest/simard.tif
-2026-11-30 10:47:56,115 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading simard RasterDataset data from /home/runner/.hydromt/artifact_data/latest/simard.tif
-2026-11-30 10:47:56,133 - hydromt.model.model - model - INFO - update: setup_soilmaps
-2026-11-30 10:47:56,133 - hydromt.model.model - model - INFO - update: setup_soilmaps
-2026-11-30 10:47:56,133 - hydromt.model.model - model - INFO - setup_soilmaps.soil_fn=soilgrids
-2026-11-30 10:47:56,133 - hydromt.model.model - model - INFO - setup_soilmaps.soil_fn=soilgrids
-2026-11-30 10:47:56,134 - hydromt.model.model - model - INFO - setup_soilmaps.usle_k_method=renard
-2026-11-30 10:47:56,134 - hydromt.model.model - model - INFO - setup_soilmaps.usle_k_method=renard
-2026-11-30 10:47:56,134 - hydromt.model.model - model - INFO - setup_soilmaps.add_aggregates=True
-2026-11-30 10:47:56,134 - hydromt.model.model - model - INFO - setup_soilmaps.add_aggregates=True
-2026-11-30 10:47:56,135 - hydromt.model.model - model - INFO - setup_soilmaps.output_names={&#39;soil_clay__mass_fraction&#39;: &#39;soil_clay_fraction&#39;, &#39;soil_silt__mass_fraction&#39;: &#39;soil_silt_fraction&#39;, &#39;soil_sand__mass_fraction&#39;: &#39;soil_sand_fraction&#39;, &#39;soil_small_aggregates__mass_fraction&#39;: &#39;soil_sagg_fraction&#39;, &#39;soil_large_aggregates__mass_fraction&#39;: &#39;soil_lagg_fraction&#39;, &#39;soil_erosion__rainfall_soil_detachability_factor&#39;: &#39;erosion_soil_detachability&#39;, &#39;soil_erosion__usle_k_factor&#39;: &#39;erosion_usle_k&#39;, &#39;land_surface_sediment__median_diameter&#39;: &#39;soil_sediment_d50&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_coefficient&#39;: &#39;land_govers_c&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_exponent&#39;: &#39;land_govers_n&#39;}
-2026-11-30 10:47:56,135 - hydromt.model.model - model - INFO - setup_soilmaps.output_names={&#39;soil_clay__mass_fraction&#39;: &#39;soil_clay_fraction&#39;, &#39;soil_silt__mass_fraction&#39;: &#39;soil_silt_fraction&#39;, &#39;soil_sand__mass_fraction&#39;: &#39;soil_sand_fraction&#39;, &#39;soil_small_aggregates__mass_fraction&#39;: &#39;soil_sagg_fraction&#39;, &#39;soil_large_aggregates__mass_fraction&#39;: &#39;soil_lagg_fraction&#39;, &#39;soil_erosion__rainfall_soil_detachability_factor&#39;: &#39;erosion_soil_detachability&#39;, &#39;soil_erosion__usle_k_factor&#39;: &#39;erosion_usle_k&#39;, &#39;land_surface_sediment__median_diameter&#39;: &#39;soil_sediment_d50&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_coefficient&#39;: &#39;land_govers_c&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_exponent&#39;: &#39;land_govers_n&#39;}
-2026-11-30 10:47:56,135 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing soil parameter maps.
-2026-11-30 10:47:56,135 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing soil parameter maps.
-2026-11-30 10:47:56,137 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading soilgrids RasterDataset data from /home/runner/.hydromt/artifact_data/latest/soilgrids/{variable}.tif
-2026-11-30 10:47:56,137 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading soilgrids RasterDataset data from /home/runner/.hydromt/artifact_data/latest/soilgrids/{variable}.tif
-2026-11-30 10:47:56,526 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for erosion_soil_detachability
-2026-11-30 10:47:56,526 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for erosion_soil_detachability
-2026-11-30 10:47:56,530 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for usle_k
-2026-11-30 10:47:56,530 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for usle_k
-2026-11-30 10:47:56,533 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sediment_d50
-2026-11-30 10:47:56,533 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sediment_d50
-2026-11-30 10:47:56,537 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_c
-2026-11-30 10:47:56,537 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_c
-2026-11-30 10:47:56,540 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_n
-2026-11-30 10:47:56,540 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_n
-2026-11-30 10:47:56,543 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_clay_fraction
-2026-11-30 10:47:56,543 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_clay_fraction
-2026-11-30 10:47:56,546 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_silt_fraction
-2026-11-30 10:47:56,546 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_silt_fraction
-2026-11-30 10:47:56,549 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sagg_fraction
-2026-11-30 10:47:56,549 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sagg_fraction
-2026-11-30 10:47:56,552 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sand_fraction
-2026-11-30 10:47:56,552 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sand_fraction
-2026-11-30 10:47:56,555 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_lagg_fraction
-2026-11-30 10:47:56,555 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_lagg_fraction
-2026-11-30 10:47:56,574 - hydromt.model.model - model - INFO - update: setup_outlets
-2026-11-30 10:47:56,574 - hydromt.model.model - model - INFO - update: setup_outlets
-2026-11-30 10:47:56,575 - hydromt.model.model - model - INFO - setup_outlets.river_only=True
-2026-11-30 10:47:56,575 - hydromt.model.model - model - INFO - setup_outlets.river_only=True
-2026-11-30 10:47:56,576 - hydromt.model.model - model - INFO - setup_outlets.toml_output=csv
-2026-11-30 10:47:56,576 - hydromt.model.model - model - INFO - setup_outlets.toml_output=csv
-2026-11-30 10:47:56,576 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_header=[&#39;suspended_solids&#39;]
-2026-11-30 10:47:56,576 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_header=[&#39;suspended_solids&#39;]
-2026-11-30 10:47:56,577 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_param=[&#39;river_water_sediment__suspended_mass_concentration&#39;]
-2026-11-30 10:47:56,577 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_param=[&#39;river_water_sediment__suspended_mass_concentration&#39;]
-2026-11-30 10:47:56,577 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges locations set based on river outlets.
-2026-11-30 10:47:56,577 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges locations set based on river outlets.
-2026-11-30 10:47:56,582 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: outlets
-2026-11-30 10:47:56,582 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: outlets
-2026-11-30 10:47:56,588 - hydromt.model.components.geoms - geoms - WARNING - Replacing geom: outlets
-2026-11-30 10:47:56,588 - hydromt.model.components.geoms - geoms - WARNING - Replacing geom: outlets
-2026-11-30 10:47:56,591 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges map based on catchment river outlets added.
-2026-11-30 10:47:56,591 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges map based on catchment river outlets added.
-2026-11-30 10:47:56,592 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
-2026-11-30 10:47:56,592 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
-2026-11-30 10:47:56,593 - hydromt.model.model - model - INFO - update: setup_gauges
-2026-11-30 10:47:56,593 - hydromt.model.model - model - INFO - update: setup_gauges
-2026-11-30 10:47:56,594 - hydromt.model.model - model - INFO - setup_gauges.index_col=None
-2026-11-30 10:47:56,594 - hydromt.model.model - model - INFO - setup_gauges.index_col=None
-2026-11-30 10:47:56,594 - hydromt.model.model - model - INFO - setup_gauges.snap_to_river=True
-2026-11-30 10:47:56,594 - hydromt.model.model - model - INFO - setup_gauges.snap_to_river=True
-2026-11-30 10:47:56,594 - hydromt.model.model - model - INFO - setup_gauges.mask=None
-2026-11-30 10:47:56,594 - hydromt.model.model - model - INFO - setup_gauges.mask=None
-2026-11-30 10:47:56,595 - hydromt.model.model - model - INFO - setup_gauges.snap_uparea=False
-2026-11-30 10:47:56,595 - hydromt.model.model - model - INFO - setup_gauges.snap_uparea=False
-2026-11-30 10:47:56,595 - hydromt.model.model - model - INFO - setup_gauges.max_dist=10000.0
-2026-11-30 10:47:56,595 - hydromt.model.model - model - INFO - setup_gauges.max_dist=10000.0
-2026-11-30 10:47:56,596 - hydromt.model.model - model - INFO - setup_gauges.wdw=3
-2026-11-30 10:47:56,596 - hydromt.model.model - model - INFO - setup_gauges.wdw=3
-2026-11-30 10:47:56,596 - hydromt.model.model - model - INFO - setup_gauges.rel_error=0.05
-2026-11-30 10:47:56,596 - hydromt.model.model - model - INFO - setup_gauges.rel_error=0.05
-2026-11-30 10:47:56,596 - hydromt.model.model - model - INFO - setup_gauges.abs_error=50.0
-2026-11-30 10:47:56,596 - hydromt.model.model - model - INFO - setup_gauges.abs_error=50.0
-2026-11-30 10:47:56,597 - hydromt.model.model - model - INFO - setup_gauges.fillna=False
-2026-11-30 10:47:56,597 - hydromt.model.model - model - INFO - setup_gauges.fillna=False
-2026-11-30 10:47:56,597 - hydromt.model.model - model - INFO - setup_gauges.derive_subcatch=False
-2026-11-30 10:47:56,597 - hydromt.model.model - model - INFO - setup_gauges.derive_subcatch=False
-2026-11-30 10:47:56,598 - hydromt.model.model - model - INFO - setup_gauges.basename=None
-2026-11-30 10:47:56,598 - hydromt.model.model - model - INFO - setup_gauges.basename=None
-2026-11-30 10:47:56,598 - hydromt.model.model - model - INFO - setup_gauges.toml_output=csv
-2026-11-30 10:47:56,598 - hydromt.model.model - model - INFO - setup_gauges.toml_output=csv
-2026-11-30 10:47:56,599 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_header=[&#39;river_q&#39;, &#39;suspended_solids&#39;]
-2026-11-30 10:47:56,599 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_header=[&#39;river_q&#39;, &#39;suspended_solids&#39;]
-2026-11-30 10:47:56,599 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_param=[&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;]
-2026-11-30 10:47:56,599 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_param=[&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;]
-2026-11-30 10:47:56,599 - hydromt.model.model - model - INFO - setup_gauges.gauges_fn=grdc
-2026-11-30 10:47:56,599 - hydromt.model.model - model - INFO - setup_gauges.gauges_fn=grdc
-2026-11-30 10:47:56,600 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading grdc GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/grdc.csv
-2026-11-30 10:47:56,600 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading grdc GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/grdc.csv
-2026-11-30 10:47:56,606 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - 3 grdc gauge locations found within domain
-2026-11-30 10:47:56,606 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - 3 grdc gauge locations found within domain
-2026-11-30 10:47:56,613 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: gauges_grdc
-2026-11-30 10:47:56,613 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: gauges_grdc
-2026-11-30 10:47:56,620 - hydromt.model.components.geoms - geoms - WARNING - Replacing geom: gauges_grdc
-2026-11-30 10:47:56,620 - hydromt.model.components.geoms - geoms - WARNING - Replacing geom: gauges_grdc
-2026-11-30 10:47:56,624 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
-2026-11-30 10:47:56,624 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
-2026-11-30 10:47:56,624 - hydromt.model.model - model - INFO - update: setup_constant_pars
-2026-11-30 10:47:56,624 - hydromt.model.model - model - INFO - update: setup_constant_pars
-2026-11-30 10:47:56,625 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_coefficient=1.75e-05
-2026-11-30 10:47:56,625 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_coefficient=1.75e-05
-2026-11-30 10:47:56,625 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_exponent=1.4
-2026-11-30 10:47:56,625 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_exponent=1.4
-2026-11-30 10:47:56,626 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__answers_overland_flow_factor=0.9
-2026-11-30 10:47:56,626 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__answers_overland_flow_factor=0.9
-2026-11-30 10:47:56,627 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__eurosem_exponent=2.0
-2026-11-30 10:47:56,627 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__eurosem_exponent=2.0
-2026-11-30 10:47:56,627 - hydromt.model.model - model - INFO - setup_constant_pars.sediment__particle_density=2650
-2026-11-30 10:47:56,627 - hydromt.model.model - model - INFO - setup_constant_pars.sediment__particle_density=2650
-2026-11-30 10:47:56,628 - hydromt.model.model - model - INFO - setup_constant_pars.clay__mean_diameter=2
-2026-11-30 10:47:56,628 - hydromt.model.model - model - INFO - setup_constant_pars.clay__mean_diameter=2
-2026-11-30 10:47:56,628 - hydromt.model.model - model - INFO - setup_constant_pars.silt__mean_diameter=10
-2026-11-30 10:47:56,628 - hydromt.model.model - model - INFO - setup_constant_pars.silt__mean_diameter=10
-2026-11-30 10:47:56,629 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_small_aggregates__mean_diameter=30
-2026-11-30 10:47:56,629 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_small_aggregates__mean_diameter=30
-2026-11-30 10:47:56,629 - hydromt.model.model - model - INFO - setup_constant_pars.sand__mean_diameter=200
-2026-11-30 10:47:56,629 - hydromt.model.model - model - INFO - setup_constant_pars.sand__mean_diameter=200
-2026-11-30 10:47:56,630 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_large_aggregates__mean_diameter=500
-2026-11-30 10:47:56,630 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_large_aggregates__mean_diameter=500
-2026-11-30 10:47:56,630 - hydromt.model.model - model - INFO - setup_constant_pars.gravel__mean_diameter=2000
-2026-11-30 10:47:56,630 - hydromt.model.model - model - INFO - setup_constant_pars.gravel__mean_diameter=2000
-2026-11-30 10:47:56,631 - hydromt.model.model - model - INFO - setup_constant_pars.reservoir_water_sediment__bedload_trapping_efficiency=1.0
-2026-11-30 10:47:56,631 - hydromt.model.model - model - INFO - setup_constant_pars.reservoir_water_sediment__bedload_trapping_efficiency=1.0
-2026-11-30 10:47:56,631 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Write model data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment
-2026-11-30 10:47:56,631 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Write model data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment
-2026-11-30 10:47:56,637 - hydromt.model.components.grid - grid - INFO - wflow_sediment.staticmaps: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticmaps.nc.
-2026-11-30 10:47:56,637 - hydromt.model.components.grid - grid - INFO - wflow_sediment.staticmaps: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticmaps.nc.
-2026-11-30 10:47:56,697 - hydromt.model.components.spatial - spatial - INFO - wflow_sediment.staticmaps: Writing region to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/region.geojson.
-2026-11-30 10:47:56,697 - hydromt.model.components.spatial - spatial - INFO - wflow_sediment.staticmaps: Writing region to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/region.geojson.
-2026-11-30 10:47:56,703 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_reservoirs_no_control.geojson.
-2026-11-30 10:47:56,703 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_reservoirs_no_control.geojson.
-2026-11-30 10:47:56,706 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/region.geojson.
-2026-11-30 10:47:56,706 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/region.geojson.
-2026-11-30 10:47:56,708 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/gauges_grdc.geojson.
-2026-11-30 10:47:56,708 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/gauges_grdc.geojson.
-2026-11-30 10:47:56,710 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/outlets.geojson.
-2026-11-30 10:47:56,710 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/outlets.geojson.
-2026-11-30 10:47:56,712 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_reservoirs_simple_control.geojson.
-2026-11-30 10:47:56,712 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_reservoirs_simple_control.geojson.
-2026-11-30 10:47:56,716 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/glaciers.geojson.
-2026-11-30 10:47:56,716 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/glaciers.geojson.
-2026-11-30 10:47:56,740 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/reservoirs.geojson.
-2026-11-30 10:47:56,740 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/reservoirs.geojson.
-2026-11-30 10:47:56,742 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/basins.geojson.
-2026-11-30 10:47:56,742 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/basins.geojson.
-2026-11-30 10:47:56,745 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/rivers.geojson.
-2026-11-30 10:47:56,745 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/rivers.geojson.
-2026-11-30 10:47:56,748 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_basins_highres.geojson.
-2026-11-30 10:47:56,748 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_basins_highres.geojson.
-2026-11-30 10:47:56,761 - hydromt.model.components.tables - tables - INFO - wflow_sediment.tables: No tables found, skip writing.
-2026-11-30 10:47:56,761 - hydromt.model.components.tables - tables - INFO - wflow_sediment.tables: No tables found, skip writing.
-2026-11-30 10:47:56,762 - hydromt.model.components.grid - grid - INFO - wflow_sediment.states: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/instate/instates.nc.
-2026-11-30 10:47:56,762 - hydromt.model.components.grid - grid - INFO - wflow_sediment.states: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/instate/instates.nc.
-2026-11-30 10:47:56,780 - hydromt.hydromt_wflow.components.config - config - INFO - Writing model config to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/wflow_sediment.toml.
-2026-11-30 10:47:56,780 - hydromt.hydromt_wflow.components.config - config - INFO - Writing model config to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/wflow_sediment.toml.
+2026-11-30 11:03:50,571 - hydromt - log - INFO - HydroMT version: 1.4.1
+2026-11-30 11:03:50,571 - hydromt - log - INFO - HydroMT version: 1.4.1
+2026-11-30 11:03:50,604 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Reading data catalog artifact_data latest
+2026-11-30 11:03:50,604 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Reading data catalog artifact_data latest
+2026-11-30 11:03:50,605 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/.hydromt/artifact_data/v1.0.0/data_catalog.yml
+2026-11-30 11:03:50,605 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/.hydromt/artifact_data/v1.0.0/data_catalog.yml
+2026-11-30 11:03:51,216 - hydromt.model.model - model - INFO - Initializing wflow_sediment model from hydromt_wflow (v1.0.3.dev0).
+2026-11-30 11:03:51,216 - hydromt.model.model - model - INFO - Initializing wflow_sediment model from hydromt_wflow (v1.0.3.dev0).
+2026-11-30 11:03:51,217 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/parameters_data.yml
+2026-11-30 11:03:51,217 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/parameters_data.yml
+2026-11-30 11:03:51,236 - hydromt.hydromt_wflow.components.config - config - WARNING - No config was found at /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sediment.toml. It will be initialized as empty dict
+2026-11-30 11:03:51,236 - hydromt.hydromt_wflow.components.config - config - WARNING - No config was found at /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sediment.toml. It will be initialized as empty dict
+2026-11-30 11:03:51,237 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Supported Wflow.jl version v1+.
+2026-11-30 11:03:51,237 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Supported Wflow.jl version v1+.
+2026-11-30 11:03:51,238 - hydromt - log - INFO - HydroMT version: 1.4.1
+2026-11-30 11:03:51,238 - hydromt - log - INFO - HydroMT version: 1.4.1
+2026-11-30 11:03:51,240 - hydromt.hydromt_wflow.components.config - config - WARNING - No config was found at /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sediment.toml. It will be initialized as empty dict
+2026-11-30 11:03:51,240 - hydromt.hydromt_wflow.components.config - config - WARNING - No config was found at /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sediment.toml. It will be initialized as empty dict
+2026-11-30 11:03:52,041 - hydromt.hydromt_wflow.components.tables - tables - INFO - Reading model table files.
+2026-11-30 11:03:52,041 - hydromt.hydromt_wflow.components.tables - tables - INFO - Reading model table files.
+2026-11-30 11:03:52,044 - hydromt.model.model - model - INFO - update: config.read
+2026-11-30 11:03:52,044 - hydromt.model.model - model - INFO - update: config.read
+2026-11-30 11:03:52,045 - hydromt.model.model - model - INFO - config.read.filename=/home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/data/wflow_sediment.toml
+2026-11-30 11:03:52,045 - hydromt.model.model - model - INFO - config.read.filename=/home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/data/wflow_sediment.toml
+2026-11-30 11:03:52,046 - hydromt.hydromt_wflow.components.config - config - INFO - Reading user defined config file from /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/data/wflow_sediment.toml.
+2026-11-30 11:03:52,046 - hydromt.hydromt_wflow.components.config - config - INFO - Reading user defined config file from /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/data/wflow_sediment.toml.
+2026-11-30 11:03:52,048 - hydromt.model.model - model - INFO - update: setup_config
+2026-11-30 11:03:52,048 - hydromt.model.model - model - INFO - update: setup_config
+2026-11-30 11:03:52,049 - hydromt.model.model - model - INFO - setup_config.data={&#39;time.starttime&#39;: datetime.datetime(2010, 1, 1, 0, 0), &#39;time.endtime&#39;: datetime.datetime(2010, 3, 31, 0, 0), &#39;time.timestepsecs&#39;: 86400, &#39;output.netcdf_grid.path&#39;: &#39;output.nc&#39;, &#39;output.netcdf_grid.compressionlevel&#39;: 1, &#39;output.netcdf_grid.variables.soil_erosion__mass_flow_rate&#39;: &#39;soil_loss&#39;, &#39;output.netcdf_grid.variables.river_water_sediment__suspended_mass_concentration&#39;: &#39;suspended_solids&#39;}
+2026-11-30 11:03:52,049 - hydromt.model.model - model - INFO - setup_config.data={&#39;time.starttime&#39;: datetime.datetime(2010, 1, 1, 0, 0), &#39;time.endtime&#39;: datetime.datetime(2010, 3, 31, 0, 0), &#39;time.timestepsecs&#39;: 86400, &#39;output.netcdf_grid.path&#39;: &#39;output.nc&#39;, &#39;output.netcdf_grid.compressionlevel&#39;: 1, &#39;output.netcdf_grid.variables.soil_erosion__mass_flow_rate&#39;: &#39;soil_loss&#39;, &#39;output.netcdf_grid.variables.river_water_sediment__suspended_mass_concentration&#39;: &#39;suspended_solids&#39;}
+2026-11-30 11:03:52,050 - hydromt.model.model - model - INFO - update: setup_riverbedsed
+2026-11-30 11:03:52,050 - hydromt.model.model - model - INFO - update: setup_riverbedsed
+2026-11-30 11:03:52,050 - hydromt.model.model - model - INFO - setup_riverbedsed.bedsed_mapping_fn=None
+2026-11-30 11:03:52,050 - hydromt.model.model - model - INFO - setup_riverbedsed.bedsed_mapping_fn=None
+2026-11-30 11:03:52,051 - hydromt.model.model - model - INFO - setup_riverbedsed.strord_name=meta_streamorder
+2026-11-30 11:03:52,051 - hydromt.model.model - model - INFO - setup_riverbedsed.strord_name=meta_streamorder
+2026-11-30 11:03:52,052 - hydromt.model.model - model - INFO - setup_riverbedsed.output_names={&#39;river_bottom_and_bank_sediment__median_diameter&#39;: &#39;river_bed_sediment_d50&#39;, &#39;river_bottom_and_bank_clay__mass_fraction&#39;: &#39;river_bed_clay_fraction&#39;, &#39;river_bottom_and_bank_silt__mass_fraction&#39;: &#39;river_bed_silt_fraction&#39;, &#39;river_bottom_and_bank_sand__mass_fraction&#39;: &#39;river_bed_sand_fraction&#39;, &#39;river_bottom_and_bank_gravel__mass_fraction&#39;: &#39;river_bed_gravel_fraction&#39;, &#39;river_water_sediment__kodatie_transport_capacity_a_coefficient&#39;: &#39;river_kodatie_a&#39;, &#39;river_water_sediment__kodatie_transport_capacity_b_coefficient&#39;: &#39;river_kodatie_b&#39;, &#39;river_water_sediment__kodatie_transport_capacity_c_coefficient&#39;: &#39;river_kodatie_c&#39;, &#39;river_water_sediment__kodatie_transport_capacity_d_coefficient&#39;: &#39;river_kodatie_d&#39;}
+2026-11-30 11:03:52,052 - hydromt.model.model - model - INFO - setup_riverbedsed.output_names={&#39;river_bottom_and_bank_sediment__median_diameter&#39;: &#39;river_bed_sediment_d50&#39;, &#39;river_bottom_and_bank_clay__mass_fraction&#39;: &#39;river_bed_clay_fraction&#39;, &#39;river_bottom_and_bank_silt__mass_fraction&#39;: &#39;river_bed_silt_fraction&#39;, &#39;river_bottom_and_bank_sand__mass_fraction&#39;: &#39;river_bed_sand_fraction&#39;, &#39;river_bottom_and_bank_gravel__mass_fraction&#39;: &#39;river_bed_gravel_fraction&#39;, &#39;river_water_sediment__kodatie_transport_capacity_a_coefficient&#39;: &#39;river_kodatie_a&#39;, &#39;river_water_sediment__kodatie_transport_capacity_b_coefficient&#39;: &#39;river_kodatie_b&#39;, &#39;river_water_sediment__kodatie_transport_capacity_c_coefficient&#39;: &#39;river_kodatie_c&#39;, &#39;river_water_sediment__kodatie_transport_capacity_d_coefficient&#39;: &#39;river_kodatie_d&#39;}
+2026-11-30 11:03:52,053 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing riverbedsed parameter maps.
+2026-11-30 11:03:52,053 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing riverbedsed parameter maps.
+2026-11-30 11:03:52,054 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading riverbedsed_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/wflow_sediment/riverbedsed_mapping.csv
+2026-11-30 11:03:52,054 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading riverbedsed_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/wflow_sediment/riverbedsed_mapping.csv
+2026-11-30 11:03:52,064 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sediment_d50 using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,064 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sediment_d50 using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,069 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_clay_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,069 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_clay_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,074 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_silt_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,074 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_silt_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,080 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sand_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,080 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_sand_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,085 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_gravel_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,085 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_bed_gravel_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,091 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_a using average resampling (nodata=nan).
+2026-11-30 11:03:52,091 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_a using average resampling (nodata=nan).
+2026-11-30 11:03:52,096 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_b using average resampling (nodata=nan).
+2026-11-30 11:03:52,096 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_b using average resampling (nodata=nan).
+2026-11-30 11:03:52,102 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_c using average resampling (nodata=nan).
+2026-11-30 11:03:52,102 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_c using average resampling (nodata=nan).
+2026-11-30 11:03:52,107 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_d using average resampling (nodata=nan).
+2026-11-30 11:03:52,107 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving river_kodatie_d using average resampling (nodata=nan).
+2026-11-30 11:03:52,134 - hydromt.model.model - model - INFO - update: setup_reservoirs
+2026-11-30 11:03:52,134 - hydromt.model.model - model - INFO - update: setup_reservoirs
+2026-11-30 11:03:52,135 - hydromt.model.model - model - INFO - setup_reservoirs.overwrite_existing=False
+2026-11-30 11:03:52,135 - hydromt.model.model - model - INFO - setup_reservoirs.overwrite_existing=False
+2026-11-30 11:03:52,136 - hydromt.model.model - model - INFO - setup_reservoirs.duplicate_id=error
+2026-11-30 11:03:52,136 - hydromt.model.model - model - INFO - setup_reservoirs.duplicate_id=error
+2026-11-30 11:03:52,136 - hydromt.model.model - model - INFO - setup_reservoirs.min_area=1.0
+2026-11-30 11:03:52,136 - hydromt.model.model - model - INFO - setup_reservoirs.min_area=1.0
+2026-11-30 11:03:52,138 - hydromt.model.model - model - INFO - setup_reservoirs.trapping_default=1.0
+2026-11-30 11:03:52,138 - hydromt.model.model - model - INFO - setup_reservoirs.trapping_default=1.0
+2026-11-30 11:03:52,138 - hydromt.model.model - model - INFO - setup_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
+2026-11-30 11:03:52,138 - hydromt.model.model - model - INFO - setup_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
+2026-11-30 11:03:52,139 - hydromt.model.model - model - INFO - setup_reservoirs.geom_name=meta_reservoirs
+2026-11-30 11:03:52,139 - hydromt.model.model - model - INFO - setup_reservoirs.geom_name=meta_reservoirs
+2026-11-30 11:03:52,140 - hydromt.model.model - model - INFO - setup_reservoirs.exclude_outside_reservoirs=False
+2026-11-30 11:03:52,140 - hydromt.model.model - model - INFO - setup_reservoirs.exclude_outside_reservoirs=False
+2026-11-30 11:03:52,140 - hydromt.model.model - model - INFO - setup_reservoirs.fraction=0.1
+2026-11-30 11:03:52,140 - hydromt.model.model - model - INFO - setup_reservoirs.fraction=0.1
+2026-11-30 11:03:52,141 - hydromt.model.model - model - INFO - setup_reservoirs.reservoirs_fn=hydro_reservoirs
+2026-11-30 11:03:52,141 - hydromt.model.model - model - INFO - setup_reservoirs.reservoirs_fn=hydro_reservoirs
+2026-11-30 11:03:52,141 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
+2026-11-30 11:03:52,141 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
+2026-11-30 11:03:52,142 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_reservoirs GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_reservoirs.gpkg
+2026-11-30 11:03:52,142 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_reservoirs GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_reservoirs.gpkg
+2026-11-30 11:03:52,165 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 0 reservoir(s) of sufficient size found within region.
+2026-11-30 11:03:52,165 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 0 reservoir(s) of sufficient size found within region.
+2026-11-30 11:03:52,166 - hydromt.model.model - model - INFO - update: setup_natural_reservoirs
+2026-11-30 11:03:52,166 - hydromt.model.model - model - INFO - update: setup_natural_reservoirs
+2026-11-30 11:03:52,167 - hydromt.model.model - model - INFO - setup_natural_reservoirs.overwrite_existing=False
+2026-11-30 11:03:52,167 - hydromt.model.model - model - INFO - setup_natural_reservoirs.overwrite_existing=False
+2026-11-30 11:03:52,167 - hydromt.model.model - model - INFO - setup_natural_reservoirs.duplicate_id=error
+2026-11-30 11:03:52,167 - hydromt.model.model - model - INFO - setup_natural_reservoirs.duplicate_id=error
+2026-11-30 11:03:52,168 - hydromt.model.model - model - INFO - setup_natural_reservoirs.min_area=10.0
+2026-11-30 11:03:52,168 - hydromt.model.model - model - INFO - setup_natural_reservoirs.min_area=10.0
+2026-11-30 11:03:52,168 - hydromt.model.model - model - INFO - setup_natural_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
+2026-11-30 11:03:52,168 - hydromt.model.model - model - INFO - setup_natural_reservoirs.output_names={&#39;reservoir_area__count&#39;: &#39;reservoir_area_id&#39;, &#39;reservoir_location__count&#39;: &#39;reservoir_outlet_id&#39;, &#39;reservoir_surface__area&#39;: &#39;reservoir_area&#39;, &#39;reservoir_water_sediment__bedload_trapping_efficiency&#39;: &#39;reservoir_trapping_efficiency&#39;}
+2026-11-30 11:03:52,169 - hydromt.model.model - model - INFO - setup_natural_reservoirs.geom_name=meta_natural_reservoirs
+2026-11-30 11:03:52,169 - hydromt.model.model - model - INFO - setup_natural_reservoirs.geom_name=meta_natural_reservoirs
+2026-11-30 11:03:52,170 - hydromt.model.model - model - INFO - setup_natural_reservoirs.reservoirs_fn=hydro_lakes
+2026-11-30 11:03:52,170 - hydromt.model.model - model - INFO - setup_natural_reservoirs.reservoirs_fn=hydro_lakes
+2026-11-30 11:03:52,170 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
+2026-11-30 11:03:52,170 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing reservoir maps.
+2026-11-30 11:03:52,171 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_lakes GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_lakes.gpkg
+2026-11-30 11:03:52,171 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading hydro_lakes GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/hydro_lakes.gpkg
+2026-11-30 11:03:52,186 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 0 reservoir(s) of sufficient size found within region.
+2026-11-30 11:03:52,186 - hydromt.hydromt_wflow.workflows.reservoirs - reservoirs - INFO - 0 reservoir(s) of sufficient size found within region.
+2026-11-30 11:03:52,186 - hydromt.model.model - model - INFO - update: setup_lulcmaps
+2026-11-30 11:03:52,186 - hydromt.model.model - model - INFO - update: setup_lulcmaps
+2026-11-30 11:03:52,188 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_mapping_fn=globcover_mapping_default
+2026-11-30 11:03:52,188 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_mapping_fn=globcover_mapping_default
+2026-11-30 11:03:52,188 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_fn=None
+2026-11-30 11:03:52,188 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_fn=None
+2026-11-30 11:03:52,189 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_vars=[&#39;landuse&#39;, &#39;soil_compacted_fraction&#39;, &#39;erosion_usle_c&#39;, &#39;land_water_fraction&#39;]
+2026-11-30 11:03:52,189 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_vars=[&#39;landuse&#39;, &#39;soil_compacted_fraction&#39;, &#39;erosion_usle_c&#39;, &#39;land_water_fraction&#39;]
+2026-11-30 11:03:52,189 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_c=0.0881
+2026-11-30 11:03:52,189 - hydromt.model.model - model - INFO - setup_lulcmaps.planted_forest_c=0.0881
+2026-11-30 11:03:52,190 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_name=Orchard
+2026-11-30 11:03:52,190 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_name=Orchard
+2026-11-30 11:03:52,191 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_c=0.2188
+2026-11-30 11:03:52,191 - hydromt.model.model - model - INFO - setup_lulcmaps.orchard_c=0.2188
+2026-11-30 11:03:52,191 - hydromt.model.model - model - INFO - setup_lulcmaps.output_names_suffix=None
+2026-11-30 11:03:52,191 - hydromt.model.model - model - INFO - setup_lulcmaps.output_names_suffix=None
+2026-11-30 11:03:52,192 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_fn=globcover_2009
+2026-11-30 11:03:52,192 - hydromt.model.model - model - INFO - setup_lulcmaps.lulc_fn=globcover_2009
+2026-11-30 11:03:52,193 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing LULC parameter maps.
+2026-11-30 11:03:52,193 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing LULC parameter maps.
+2026-11-30 11:03:52,198 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_2009 RasterDataset data from /home/runner/.hydromt/artifact_data/latest/globcover.tif
+2026-11-30 11:03:52,198 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_2009 RasterDataset data from /home/runner/.hydromt/artifact_data/latest/globcover.tif
+2026-11-30 11:03:52,209 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/lulc/v1.0/globcover_mapping.csv
+2026-11-30 11:03:52,209 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading globcover_mapping_default DataFrame data from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/lulc/v1.0/globcover_mapping.csv
+2026-11-30 11:03:52,218 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving landuse using mode resampling (nodata=230).
+2026-11-30 11:03:52,218 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving landuse using mode resampling (nodata=230).
+2026-11-30 11:03:52,255 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving soil_compacted_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,255 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving soil_compacted_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,275 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving erosion_usle_c using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,275 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving erosion_usle_c using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,295 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving land_water_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,295 - hydromt.hydromt_wflow.workflows.landuse - landuse - INFO - Deriving land_water_fraction using average resampling (nodata=-999.0).
+2026-11-30 11:03:52,316 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: meta_landuse
+2026-11-30 11:03:52,316 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: meta_landuse
+2026-11-30 11:03:52,320 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: soil_compacted_fraction
+2026-11-30 11:03:52,320 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: soil_compacted_fraction
+2026-11-30 11:03:52,326 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: land_water_fraction
+2026-11-30 11:03:52,326 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: land_water_fraction
+2026-11-30 11:03:52,330 - hydromt.model.model - model - INFO - update: setup_canopymaps
+2026-11-30 11:03:52,330 - hydromt.model.model - model - INFO - update: setup_canopymaps
+2026-11-30 11:03:52,331 - hydromt.model.model - model - INFO - setup_canopymaps.output_name=vegetation_height
+2026-11-30 11:03:52,331 - hydromt.model.model - model - INFO - setup_canopymaps.output_name=vegetation_height
+2026-11-30 11:03:52,332 - hydromt.model.model - model - INFO - setup_canopymaps.canopy_fn=simard
+2026-11-30 11:03:52,332 - hydromt.model.model - model - INFO - setup_canopymaps.canopy_fn=simard
+2026-11-30 11:03:52,333 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing canopy height map.
+2026-11-30 11:03:52,333 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing canopy height map.
+2026-11-30 11:03:52,336 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading simard RasterDataset data from /home/runner/.hydromt/artifact_data/latest/simard.tif
+2026-11-30 11:03:52,336 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading simard RasterDataset data from /home/runner/.hydromt/artifact_data/latest/simard.tif
+2026-11-30 11:03:52,362 - hydromt.model.model - model - INFO - update: setup_soilmaps
+2026-11-30 11:03:52,362 - hydromt.model.model - model - INFO - update: setup_soilmaps
+2026-11-30 11:03:52,363 - hydromt.model.model - model - INFO - setup_soilmaps.soil_fn=soilgrids
+2026-11-30 11:03:52,363 - hydromt.model.model - model - INFO - setup_soilmaps.soil_fn=soilgrids
+2026-11-30 11:03:52,363 - hydromt.model.model - model - INFO - setup_soilmaps.usle_k_method=renard
+2026-11-30 11:03:52,363 - hydromt.model.model - model - INFO - setup_soilmaps.usle_k_method=renard
+2026-11-30 11:03:52,364 - hydromt.model.model - model - INFO - setup_soilmaps.add_aggregates=True
+2026-11-30 11:03:52,364 - hydromt.model.model - model - INFO - setup_soilmaps.add_aggregates=True
+2026-11-30 11:03:52,365 - hydromt.model.model - model - INFO - setup_soilmaps.output_names={&#39;soil_clay__mass_fraction&#39;: &#39;soil_clay_fraction&#39;, &#39;soil_silt__mass_fraction&#39;: &#39;soil_silt_fraction&#39;, &#39;soil_sand__mass_fraction&#39;: &#39;soil_sand_fraction&#39;, &#39;soil_small_aggregates__mass_fraction&#39;: &#39;soil_sagg_fraction&#39;, &#39;soil_large_aggregates__mass_fraction&#39;: &#39;soil_lagg_fraction&#39;, &#39;soil_erosion__rainfall_soil_detachability_factor&#39;: &#39;erosion_soil_detachability&#39;, &#39;soil_erosion__usle_k_factor&#39;: &#39;erosion_usle_k&#39;, &#39;land_surface_sediment__median_diameter&#39;: &#39;soil_sediment_d50&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_coefficient&#39;: &#39;land_govers_c&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_exponent&#39;: &#39;land_govers_n&#39;}
+2026-11-30 11:03:52,365 - hydromt.model.model - model - INFO - setup_soilmaps.output_names={&#39;soil_clay__mass_fraction&#39;: &#39;soil_clay_fraction&#39;, &#39;soil_silt__mass_fraction&#39;: &#39;soil_silt_fraction&#39;, &#39;soil_sand__mass_fraction&#39;: &#39;soil_sand_fraction&#39;, &#39;soil_small_aggregates__mass_fraction&#39;: &#39;soil_sagg_fraction&#39;, &#39;soil_large_aggregates__mass_fraction&#39;: &#39;soil_lagg_fraction&#39;, &#39;soil_erosion__rainfall_soil_detachability_factor&#39;: &#39;erosion_soil_detachability&#39;, &#39;soil_erosion__usle_k_factor&#39;: &#39;erosion_usle_k&#39;, &#39;land_surface_sediment__median_diameter&#39;: &#39;soil_sediment_d50&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_coefficient&#39;: &#39;land_govers_c&#39;, &#39;land_surface_water_sediment__govers_transport_capacity_exponent&#39;: &#39;land_govers_n&#39;}
+2026-11-30 11:03:52,365 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing soil parameter maps.
+2026-11-30 11:03:52,365 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Preparing soil parameter maps.
+2026-11-30 11:03:52,369 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading soilgrids RasterDataset data from /home/runner/.hydromt/artifact_data/latest/soilgrids/{variable}.tif
+2026-11-30 11:03:52,369 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading soilgrids RasterDataset data from /home/runner/.hydromt/artifact_data/latest/soilgrids/{variable}.tif
+2026-11-30 11:03:52,917 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for erosion_soil_detachability
+2026-11-30 11:03:52,917 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for erosion_soil_detachability
+2026-11-30 11:03:52,923 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for usle_k
+2026-11-30 11:03:52,923 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for usle_k
+2026-11-30 11:03:52,927 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sediment_d50
+2026-11-30 11:03:52,927 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sediment_d50
+2026-11-30 11:03:52,932 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_c
+2026-11-30 11:03:52,932 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_c
+2026-11-30 11:03:52,936 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_n
+2026-11-30 11:03:52,936 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for land_govers_n
+2026-11-30 11:03:52,941 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_clay_fraction
+2026-11-30 11:03:52,941 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_clay_fraction
+2026-11-30 11:03:52,946 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_silt_fraction
+2026-11-30 11:03:52,946 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_silt_fraction
+2026-11-30 11:03:52,951 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sagg_fraction
+2026-11-30 11:03:52,951 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sagg_fraction
+2026-11-30 11:03:52,955 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sand_fraction
+2026-11-30 11:03:52,955 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_sand_fraction
+2026-11-30 11:03:52,960 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_lagg_fraction
+2026-11-30 11:03:52,960 - hydromt.hydromt_wflow.workflows.soilgrids - soilgrids - INFO - Interpolate NAN values for soil_lagg_fraction
+2026-11-30 11:03:52,987 - hydromt.model.model - model - INFO - update: setup_outlets
+2026-11-30 11:03:52,987 - hydromt.model.model - model - INFO - update: setup_outlets
+2026-11-30 11:03:52,988 - hydromt.model.model - model - INFO - setup_outlets.river_only=True
+2026-11-30 11:03:52,988 - hydromt.model.model - model - INFO - setup_outlets.river_only=True
+2026-11-30 11:03:52,988 - hydromt.model.model - model - INFO - setup_outlets.toml_output=csv
+2026-11-30 11:03:52,988 - hydromt.model.model - model - INFO - setup_outlets.toml_output=csv
+2026-11-30 11:03:52,989 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_header=[&#39;suspended_solids&#39;]
+2026-11-30 11:03:52,989 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_header=[&#39;suspended_solids&#39;]
+2026-11-30 11:03:52,990 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_param=[&#39;river_water_sediment__suspended_mass_concentration&#39;]
+2026-11-30 11:03:52,990 - hydromt.model.model - model - INFO - setup_outlets.gauge_toml_param=[&#39;river_water_sediment__suspended_mass_concentration&#39;]
+2026-11-30 11:03:52,990 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges locations set based on river outlets.
+2026-11-30 11:03:52,990 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges locations set based on river outlets.
+2026-11-30 11:03:52,997 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: outlets
+2026-11-30 11:03:52,997 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: outlets
+2026-11-30 11:03:53,006 - hydromt.model.components.geoms - geoms - WARNING - Replacing geom: outlets
+2026-11-30 11:03:53,006 - hydromt.model.components.geoms - geoms - WARNING - Replacing geom: outlets
+2026-11-30 11:03:53,010 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges map based on catchment river outlets added.
+2026-11-30 11:03:53,010 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Gauges map based on catchment river outlets added.
+2026-11-30 11:03:53,011 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
+2026-11-30 11:03:53,011 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
+2026-11-30 11:03:53,012 - hydromt.model.model - model - INFO - update: setup_gauges
+2026-11-30 11:03:53,012 - hydromt.model.model - model - INFO - update: setup_gauges
+2026-11-30 11:03:53,012 - hydromt.model.model - model - INFO - setup_gauges.index_col=None
+2026-11-30 11:03:53,012 - hydromt.model.model - model - INFO - setup_gauges.index_col=None
+2026-11-30 11:03:53,013 - hydromt.model.model - model - INFO - setup_gauges.snap_to_river=True
+2026-11-30 11:03:53,013 - hydromt.model.model - model - INFO - setup_gauges.snap_to_river=True
+2026-11-30 11:03:53,014 - hydromt.model.model - model - INFO - setup_gauges.mask=None
+2026-11-30 11:03:53,014 - hydromt.model.model - model - INFO - setup_gauges.mask=None
+2026-11-30 11:03:53,014 - hydromt.model.model - model - INFO - setup_gauges.snap_uparea=False
+2026-11-30 11:03:53,014 - hydromt.model.model - model - INFO - setup_gauges.snap_uparea=False
+2026-11-30 11:03:53,015 - hydromt.model.model - model - INFO - setup_gauges.max_dist=10000.0
+2026-11-30 11:03:53,015 - hydromt.model.model - model - INFO - setup_gauges.max_dist=10000.0
+2026-11-30 11:03:53,016 - hydromt.model.model - model - INFO - setup_gauges.wdw=3
+2026-11-30 11:03:53,016 - hydromt.model.model - model - INFO - setup_gauges.wdw=3
+2026-11-30 11:03:53,016 - hydromt.model.model - model - INFO - setup_gauges.rel_error=0.05
+2026-11-30 11:03:53,016 - hydromt.model.model - model - INFO - setup_gauges.rel_error=0.05
+2026-11-30 11:03:53,017 - hydromt.model.model - model - INFO - setup_gauges.abs_error=50.0
+2026-11-30 11:03:53,017 - hydromt.model.model - model - INFO - setup_gauges.abs_error=50.0
+2026-11-30 11:03:53,017 - hydromt.model.model - model - INFO - setup_gauges.fillna=False
+2026-11-30 11:03:53,017 - hydromt.model.model - model - INFO - setup_gauges.fillna=False
+2026-11-30 11:03:53,018 - hydromt.model.model - model - INFO - setup_gauges.derive_subcatch=False
+2026-11-30 11:03:53,018 - hydromt.model.model - model - INFO - setup_gauges.derive_subcatch=False
+2026-11-30 11:03:53,019 - hydromt.model.model - model - INFO - setup_gauges.basename=None
+2026-11-30 11:03:53,019 - hydromt.model.model - model - INFO - setup_gauges.basename=None
+2026-11-30 11:03:53,019 - hydromt.model.model - model - INFO - setup_gauges.toml_output=csv
+2026-11-30 11:03:53,019 - hydromt.model.model - model - INFO - setup_gauges.toml_output=csv
+2026-11-30 11:03:53,020 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_header=[&#39;river_q&#39;, &#39;suspended_solids&#39;]
+2026-11-30 11:03:53,020 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_header=[&#39;river_q&#39;, &#39;suspended_solids&#39;]
+2026-11-30 11:03:53,020 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_param=[&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;]
+2026-11-30 11:03:53,020 - hydromt.model.model - model - INFO - setup_gauges.gauge_toml_param=[&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;]
+2026-11-30 11:03:53,021 - hydromt.model.model - model - INFO - setup_gauges.gauges_fn=grdc
+2026-11-30 11:03:53,021 - hydromt.model.model - model - INFO - setup_gauges.gauges_fn=grdc
+2026-11-30 11:03:53,022 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading grdc GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/grdc.csv
+2026-11-30 11:03:53,022 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading grdc GeoDataFrame data from /home/runner/.hydromt/artifact_data/latest/grdc.csv
+2026-11-30 11:03:53,031 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - 3 grdc gauge locations found within domain
+2026-11-30 11:03:53,031 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - 3 grdc gauge locations found within domain
+2026-11-30 11:03:53,040 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: gauges_grdc
+2026-11-30 11:03:53,040 - hydromt.hydromt_wflow.components.staticmaps - staticmaps - INFO - Replacing grid map: gauges_grdc
+2026-11-30 11:03:53,051 - hydromt.model.components.geoms - geoms - WARNING - Replacing geom: gauges_grdc
+2026-11-30 11:03:53,051 - hydromt.model.components.geoms - geoms - WARNING - Replacing geom: gauges_grdc
+2026-11-30 11:03:53,056 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
+2026-11-30 11:03:53,056 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Adding [&#39;river_water__volume_flow_rate&#39;, &#39;river_water_sediment__suspended_mass_concentration&#39;] to csv section of toml.
+2026-11-30 11:03:53,057 - hydromt.model.model - model - INFO - update: setup_constant_pars
+2026-11-30 11:03:53,057 - hydromt.model.model - model - INFO - update: setup_constant_pars
+2026-11-30 11:03:53,058 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_coefficient=1.75e-05
+2026-11-30 11:03:53,058 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_coefficient=1.75e-05
+2026-11-30 11:03:53,059 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_exponent=1.4
+2026-11-30 11:03:53,059 - hydromt.model.model - model - INFO - setup_constant_pars.river_water_sediment__bagnold_transport_capacity_exponent=1.4
+2026-11-30 11:03:53,060 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__answers_overland_flow_factor=0.9
+2026-11-30 11:03:53,060 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__answers_overland_flow_factor=0.9
+2026-11-30 11:03:53,061 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__eurosem_exponent=2.0
+2026-11-30 11:03:53,061 - hydromt.model.model - model - INFO - setup_constant_pars.soil_erosion__eurosem_exponent=2.0
+2026-11-30 11:03:53,062 - hydromt.model.model - model - INFO - setup_constant_pars.sediment__particle_density=2650
+2026-11-30 11:03:53,062 - hydromt.model.model - model - INFO - setup_constant_pars.sediment__particle_density=2650
+2026-11-30 11:03:53,062 - hydromt.model.model - model - INFO - setup_constant_pars.clay__mean_diameter=2
+2026-11-30 11:03:53,062 - hydromt.model.model - model - INFO - setup_constant_pars.clay__mean_diameter=2
+2026-11-30 11:03:53,063 - hydromt.model.model - model - INFO - setup_constant_pars.silt__mean_diameter=10
+2026-11-30 11:03:53,063 - hydromt.model.model - model - INFO - setup_constant_pars.silt__mean_diameter=10
+2026-11-30 11:03:53,064 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_small_aggregates__mean_diameter=30
+2026-11-30 11:03:53,064 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_small_aggregates__mean_diameter=30
+2026-11-30 11:03:53,065 - hydromt.model.model - model - INFO - setup_constant_pars.sand__mean_diameter=200
+2026-11-30 11:03:53,065 - hydromt.model.model - model - INFO - setup_constant_pars.sand__mean_diameter=200
+2026-11-30 11:03:53,066 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_large_aggregates__mean_diameter=500
+2026-11-30 11:03:53,066 - hydromt.model.model - model - INFO - setup_constant_pars.sediment_large_aggregates__mean_diameter=500
+2026-11-30 11:03:53,069 - hydromt.model.model - model - INFO - setup_constant_pars.gravel__mean_diameter=2000
+2026-11-30 11:03:53,069 - hydromt.model.model - model - INFO - setup_constant_pars.gravel__mean_diameter=2000
+2026-11-30 11:03:53,069 - hydromt.model.model - model - INFO - setup_constant_pars.reservoir_water_sediment__bedload_trapping_efficiency=1.0
+2026-11-30 11:03:53,069 - hydromt.model.model - model - INFO - setup_constant_pars.reservoir_water_sediment__bedload_trapping_efficiency=1.0
+2026-11-30 11:03:53,070 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Write model data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment
+2026-11-30 11:03:53,070 - hydromt.hydromt_wflow.wflow_sediment - wflow_sediment - INFO - Write model data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment
+2026-11-30 11:03:53,079 - hydromt.model.components.grid - grid - INFO - wflow_sediment.staticmaps: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticmaps.nc.
+2026-11-30 11:03:53,079 - hydromt.model.components.grid - grid - INFO - wflow_sediment.staticmaps: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticmaps.nc.
+2026-11-30 11:03:53,157 - hydromt.model.components.spatial - spatial - INFO - wflow_sediment.staticmaps: Writing region to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/region.geojson.
+2026-11-30 11:03:53,157 - hydromt.model.components.spatial - spatial - INFO - wflow_sediment.staticmaps: Writing region to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/region.geojson.
+2026-11-30 11:03:53,166 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_reservoirs_no_control.geojson.
+2026-11-30 11:03:53,166 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_reservoirs_no_control.geojson.
+2026-11-30 11:03:53,169 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/region.geojson.
+2026-11-30 11:03:53,169 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/region.geojson.
+2026-11-30 11:03:53,172 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/gauges_grdc.geojson.
+2026-11-30 11:03:53,172 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/gauges_grdc.geojson.
+2026-11-30 11:03:53,176 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/outlets.geojson.
+2026-11-30 11:03:53,176 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/outlets.geojson.
+2026-11-30 11:03:53,179 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_reservoirs_simple_control.geojson.
+2026-11-30 11:03:53,179 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_reservoirs_simple_control.geojson.
+2026-11-30 11:03:53,184 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/glaciers.geojson.
+2026-11-30 11:03:53,184 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/glaciers.geojson.
+2026-11-30 11:03:53,216 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/reservoirs.geojson.
+2026-11-30 11:03:53,216 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/reservoirs.geojson.
+2026-11-30 11:03:53,220 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/basins.geojson.
+2026-11-30 11:03:53,220 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/basins.geojson.
+2026-11-30 11:03:53,224 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/rivers.geojson.
+2026-11-30 11:03:53,224 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/rivers.geojson.
+2026-11-30 11:03:53,228 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_basins_highres.geojson.
+2026-11-30 11:03:53,228 - hydromt.model.components.geoms - geoms - INFO - wflow_sediment.geoms: Writing geoms to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/staticgeoms/meta_basins_highres.geojson.
+2026-11-30 11:03:53,246 - hydromt.model.components.tables - tables - INFO - wflow_sediment.tables: No tables found, skip writing.
+2026-11-30 11:03:53,246 - hydromt.model.components.tables - tables - INFO - wflow_sediment.tables: No tables found, skip writing.
+2026-11-30 11:03:53,247 - hydromt.model.components.grid - grid - INFO - wflow_sediment.states: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/instate/instates.nc.
+2026-11-30 11:03:53,247 - hydromt.model.components.grid - grid - INFO - wflow_sediment.states: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/instate/instates.nc.
+2026-11-30 11:03:53,272 - hydromt.hydromt_wflow.components.config - config - INFO - Writing model config to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/wflow_sediment.toml.
+2026-11-30 11:03:53,272 - hydromt.hydromt_wflow.components.config - config - INFO - Writing model config to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_test_extend_sediment/wflow_sediment.toml.
 </pre></div></div>
 </div>
 <p>The example above means the following: run <strong>hydromt update</strong> with:</p>

@@ -750,7 +750,7 @@
         <span class="n">iterations</span><span class="o">=</span><span class="n">basin_buffer_cells</span><span class="p">,</span>
     <span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">basin_mask</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
 
-    <span class="c1"># Replace values with shrinked mask</span>
+    <span class="c1"># Replace values with shrunk mask</span>
     <span class="n">basin_mask</span> <span class="o">=</span> <span class="n">basin_mask</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">basin_mask</span><span class="o">.</span><span class="n">values</span> <span class="o">=</span> <span class="n">basin_mask_values</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">basin_mask_values</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>

@@ -604,7 +604,7 @@
     <span class="n">gross_per_capita</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
     <span class="n">net_per_capita</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Create domestic water demand maps from statitics per capita.</span>
+<span class="w">    </span><span class="sd">"""Create domestic water demand maps from statistics per capita.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1003,7 +1003,7 @@
         <span class="c1"># Calculate relative area</span>
         <span class="n">relative_area</span> <span class="o">=</span> <span class="n">da_area2model</span> <span class="o">/</span> <span class="n">da_area2model</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">area_grid</span><span class="p">()</span>
 
-        <span class="c1"># Classify pixels with a 1 where it exceeds the threshold, and 0 where it doesnt</span>
+        <span class="c1"># Classify pixels with 1 where it exceeds the threshold, and 0 where it doesn't</span>
         <span class="n">da_irr_model</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">relative_area</span> <span class="o">&gt;=</span> <span class="n">threshold</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 
     <span class="c1"># Else resample using nearest</span>

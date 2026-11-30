@@ -2107,7 +2107,7 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Add data variable from ``geodataset_fn`` to grid object.</span>
 
-<span class="sd">        Prepares a static/cyclic/forcing grid layer at specificied point locations.</span>
+<span class="sd">        Prepares a static/cyclic/forcing grid layer at specified point locations.</span>
 <span class="sd">        A GeoDataset including the locations and the variable to rasterize can be used.</span>
 <span class="sd">        Alternatively, locations can be provided as a separate geodataframe or as a</span>
 <span class="sd">        layer already present in the staticmaps (e.g. gauges locations or reservoir</span>
@@ -2233,7 +2233,7 @@
                 <span class="k">if</span> <span class="n">index_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                     <span class="n">gdf_locs</span> <span class="o">=</span> <span class="n">gdf_locs</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="n">index_col</span><span class="p">)</span>
 
-            <span class="c1"># Index is required to contruct GeoDataArray</span>
+            <span class="c1"># Index is required to construct GeoDataArray</span>
             <span class="k">if</span> <span class="n">gdf_locs</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">gdf_locs</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"stations"</span>
 
@@ -2420,11 +2420,11 @@
 <span class="sd">        clip_states: bool, optional</span>
 <span class="sd">            Flag to clip the states to the new grid extent, by default True</span>
 <span class="sd">        reservoir_maps: dict[str, str | None] = {},</span>
-<span class="sd">            Dictionnary of staticmap names in the wflow model staticmaps and</span>
+<span class="sd">            Dictionary of staticmap names in the wflow model staticmaps and</span>
 <span class="sd">            corresponding wflow input variables to be treated as</span>
 <span class="sd">            reservoirs. These maps are removed if empty after clipping.</span>
 <span class="sd">        reservoir_states: dict[str, str | None] = {},</span>
-<span class="sd">            Dictionnary of state names in the wflow model states and corresponding</span>
+<span class="sd">            Dictionary of state names in the wflow model states and corresponding</span>
 <span class="sd">            wflow state variables to be treated as reservoirs.</span>
 <span class="sd">            These states are removed if no reservoir was found after clipping.</span>
 <span class="sd">        crs: int, optional</span>
