@@ -2,6 +2,7 @@
 
 # Implement model class following model API
 import logging
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -1947,7 +1948,7 @@ setting new flood_depth dimensions"
         Currently only directly cyclic LAI data is supported.
 
         If `lulc_fn` is provided, mapping tables from landuse classes to LAI values
-        will be derived from the LULC data. These tables can then be re-used later if
+        will be derived from the LULC data. These tables can then be reused later if
         you would like to add new LAI maps derived from this mapping table and new
         landuse scenarios. We advise to use a larger `buffer` to ensure that LAI values
         can be assigned for all landuse classes and based on a large enough sample of
@@ -2370,7 +2371,7 @@ clay content 'clyppt_sl*' [%], silt content 'sltppt_sl*' [%], organic carbon con
 'oc_sl*' [%], pH 'ph_sl*' [-], sand content 'sndppt_sl*' [%] and soil thickness \
 'soilthickness' [cm].
 
-        A ``soil_mapping_fn`` can optionnally be provided to derive parameters based
+        A ``soil_mapping_fn`` can optionally be provided to derive parameters based
         on soil texture classes. A default table *soil_mapping_default* is available
         to derive the infiltration capacity of the soil.
 
@@ -3870,7 +3871,7 @@ using 'variable' argument."
                 if index_col is not None:
                     gdf_stations = gdf_stations.set_index(index_col)
 
-            # Index is required to contruct GeoDataArray
+            # Index is required to construct GeoDataArray
             if gdf_stations.index.name is None:
                 gdf_stations.index.name = "stations"
 
@@ -4125,8 +4126,19 @@ using 'variable' argument."
         temp_in = temp_in.rename("temp")
 
         if "penman-monteith" in pet_method:
+
+            def _infer_freq_str(index) -> str | None:
+                """Infer frequency as a string, on both old and new pandas."""
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")  # see note below
+                    freq = pd.infer_freq(index)
+                if freq is None:
+                    return None
+                # Old pandas: str. New pandas: BaseOffset (has .freqstr).
+                return freq if isinstance(freq, str) else freq.freqstr
+
             # also downscaled temp_min and temp_max for Penman needed
-            source_freq = pd.infer_freq(ds.time.values[:3])
+            source_freq = _infer_freq_str(ds.time.values[:3])
             if source_freq is None:
                 logger.warning(
                     f"Could not infer frequency of source '{temp_pet_fn}'. "
