@@ -389,7 +389,8 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation Guide</a></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../getting_started/example_index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="build_model.html">Build a Wflow model from scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="build_model_cli.html">Build a Wflow model from scratch using the command line interface (CLI)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="build_model_python.html">Build a Wflow model from scratch using Python</a></li>
 <li class="toctree-l2"><a class="reference internal" href="build_sediment.html">Build a Wflow Sediment model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="update_model_landuse.html">Update a Wflow model: landuse</a></li>
 <li class="toctree-l2"><a class="reference internal" href="update_model_forcing.html">Update a Wflow model: forcing</a></li>
@@ -398,7 +399,6 @@
 <li class="toctree-l2"><a class="reference internal" href="connect_to_1d_model.html">Connect Wflow to a 1D model</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Convert Wflow staticmaps netcdf to raster files</a></li>
 <li class="toctree-l2"><a class="reference internal" href="prepare_ldd.html">Prepare flow directions and related data from a DEM</a></li>
-
 <li class="toctree-l2"><a class="reference internal" href="plot_wflow_staticmaps.html">Plot Wflow static maps</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plot_wflow_forcing.html">Plot Wflow forcing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plot_wflow_results.html">Plot Wflow outputs</a></li>
@@ -502,7 +502,7 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-2026-11-30 09:11:57,854 - hydromt - log - INFO - HydroMT version: 1.4.1
+2026-11-30 09:31:05,315 - hydromt - log - INFO - HydroMT version: 1.4.1
 </pre></div></div>
 </div>
 </section>
@@ -525,10 +525,10 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-2026-11-30 09:11:57,880 - hydromt.model.model - model - INFO - Initializing wflow_sbm model from hydromt_wflow (v1.0.3.dev0).
-2026-11-30 09:11:57,881 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/parameters_data.yml
-2026-11-30 09:11:58,029 - hydromt.hydromt_wflow.components.config - config - INFO - Reading model config file from /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sbm.toml.
-2026-11-30 09:11:58,030 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Supported Wflow.jl version v1.1.
+2026-11-30 09:31:05,334 - hydromt.model.model - model - INFO - Initializing wflow_sbm model from hydromt_wflow (v1.0.3.dev0).
+2026-11-30 09:31:05,334 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/parameters_data.yml
+2026-11-30 09:31:05,482 - hydromt.hydromt_wflow.components.config - config - INFO - Reading model config file from /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sbm.toml.
+2026-11-30 09:31:05,483 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Supported Wflow.jl version v1.1.
 &lt;xarray.Dataset&gt; Size: 975kB
 Dimensions:                               (latitude: 53, longitude: 58,
                                            time: 12, layer: 4)
@@ -726,17 +726,17 @@ be changed with the <code class="docutils literal notranslate"><span class="pre"
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-2026-11-30 09:11:58,968 - hydromt.model.model - model - INFO - Initializing wflow_sbm model from hydromt_wflow (v1.0.3.dev0).
-2026-11-30 09:11:58,969 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/parameters_data.yml
-2026-11-30 09:11:58,994 - hydromt.hydromt_wflow.components.config - config - INFO - Reading model config file from /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sbm.toml.
-2026-11-30 09:11:58,996 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Supported Wflow.jl version v1.1.
+2026-11-30 09:31:06,186 - hydromt.model.model - model - INFO - Initializing wflow_sbm model from hydromt_wflow (v1.0.3.dev0).
+2026-11-30 09:31:06,187 - hydromt.data_catalog.data_catalog - data_catalog - INFO - Parsing data catalog from /home/runner/work/hydromt_wflow/hydromt_wflow/hydromt_wflow/data/parameters_data.yml
+2026-11-30 09:31:06,205 - hydromt.hydromt_wflow.components.config - config - INFO - Reading model config file from /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sbm.toml.
+2026-11-30 09:31:06,206 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Supported Wflow.jl version v1.1.
 Before setup_grid_from_raster: soil_ksat_vertical
-2026-11-30 09:11:58,997 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing grid data from raster source updated_staticmaps/soil_ksat_vertical_updated.tif
-2026-11-30 09:11:59,219 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading soil_ksat_vertical_updated.tif RasterDataset data from /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/updated_staticmaps/soil_ksat_vertical_updated.tif
-2026-11-30 09:11:59,239 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Updating the config for wflow_variables: [&#39;soil_surface_water__vertical_saturated_hydraulic_conductivity&#39;]
+2026-11-30 09:31:06,207 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Preparing grid data from raster source updated_staticmaps/soil_ksat_vertical_updated.tif
+2026-11-30 09:31:06,368 - hydromt.data_catalog.sources.data_source - data_source - INFO - Reading soil_ksat_vertical_updated.tif RasterDataset data from /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/updated_staticmaps/soil_ksat_vertical_updated.tif
+2026-11-30 09:31:06,383 - hydromt.hydromt_wflow.wflow_base - wflow_base - INFO - Updating the config for wflow_variables: [&#39;soil_surface_water__vertical_saturated_hydraulic_conductivity&#39;]
 After setup_grid_from_raster: soil_ksat_vertical_updated
-2026-11-30 09:11:59,240 - hydromt.model.components.grid - grid - INFO - wflow_sbm.staticmaps: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/staticmaps_updated.nc.
-2026-11-30 09:11:59,300 - hydromt.hydromt_wflow.components.config - config - INFO - Writing model config to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sbm_updated.toml.
+2026-11-30 09:31:06,384 - hydromt.model.components.grid - grid - INFO - wflow_sbm.staticmaps: Writing grid data to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/staticmaps_updated.nc.
+2026-11-30 09:31:06,428 - hydromt.hydromt_wflow.components.config - config - INFO - Writing model config to /home/runner/work/hydromt_wflow/hydromt_wflow/docs/_examples/wflow_piave_subbasin/wflow_sbm_updated.toml.
 </pre></div></div>
 </div>
 </section>

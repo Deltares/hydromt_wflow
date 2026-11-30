@@ -56,7 +56,7 @@
     <link rel="icon" href="../_static/hydromt-icon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Build a Wflow model from scratch" href="../_examples/build_model.html" />
+    <link rel="next" title="Build a Wflow model from scratch using the command line interface (CLI)" href="../_examples/build_model_cli.html" />
     <link rel="prev" title="Installation Guide" href="installation.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -386,7 +386,8 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation Guide</a></li>
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../_examples/build_model.html">Build a Wflow model from scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_examples/build_model_cli.html">Build a Wflow model from scratch using the command line interface (CLI)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_examples/build_model_python.html">Build a Wflow model from scratch using Python</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../_examples/build_sediment.html">Build a Wflow Sediment model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../_examples/update_model_landuse.html">Update a Wflow model: landuse</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../_examples/update_model_forcing.html">Update a Wflow model: forcing</a></li>
@@ -395,7 +396,6 @@
 <li class="toctree-l2"><a class="reference internal" href="../_examples/connect_to_1d_model.html">Connect Wflow to a 1D model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../_examples/convert_staticmaps_to_mapstack.html">Convert Wflow staticmaps netcdf to raster files</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../_examples/prepare_ldd.html">Prepare flow directions and related data from a DEM</a></li>
-
 <li class="toctree-l2"><a class="reference internal" href="../_examples/plot_wflow_staticmaps.html">Plot Wflow static maps</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../_examples/plot_wflow_forcing.html">Plot Wflow forcing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../_examples/plot_wflow_results.html">Plot Wflow outputs</a></li>
@@ -548,9 +548,10 @@ after activating the <strong>hydromt-wflow</strong> environment, see below.</p>
 <p>For a static (non-interactive) view of the examples, follow one of the links below:</p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text"><strong>Build model from command line interface</strong></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<span class="sd-summary-text"><strong>Build model</strong></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <ul class="simple">
-<li><p class="sd-card-text"><a class="reference internal" href="../_examples/build_model.html#example-build-model"><span class="std std-ref">Build a Wflow SBM model from scratch</span></a></p></li>
+<li><p class="sd-card-text"><a class="reference internal" href="../_examples/build_model_cli.html#example-build-model-cli"><span class="std std-ref">Build a Wflow SBM model from scratch using the command line interface</span></a></p></li>
+<li><p class="sd-card-text"><a class="reference internal" href="../_examples/build_model_python.html#example-build-model-python"><span class="std std-ref">Build a Wflow SBM model from scratch using Python</span></a></p></li>
 <li><p class="sd-card-text"><a class="reference internal" href="../_examples/build_sediment.html#example-build-sediment"><span class="std std-ref">Build a Wflow sediment model</span></a></p></li>
 </ul>
 </div>
@@ -615,11 +616,11 @@ after activating the <strong>hydromt-wflow</strong> environment, see below.</p>
       </div>
     </a>
     <a class="right-next"
-       href="../_examples/build_model.html"
+       href="../_examples/build_model_cli.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Build a Wflow model from scratch</p>
+        <p class="prev-next-title">Build a Wflow model from scratch using the command line interface (CLI)</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
