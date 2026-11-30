@@ -2,6 +2,7 @@
 
 # Implement model class following model API
 import logging
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -4125,8 +4126,19 @@ using 'variable' argument."
         temp_in = temp_in.rename("temp")
 
         if "penman-monteith" in pet_method:
+
+            def _infer_freq_str(index) -> str | None:
+                """Infer frequency as a string, on both old and new pandas."""
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")  # see note below
+                    freq = pd.infer_freq(index)
+                if freq is None:
+                    return None
+                # Old pandas: str. New pandas: BaseOffset (has .freqstr).
+                return freq if isinstance(freq, str) else freq.freqstr
+
             # also downscaled temp_min and temp_max for Penman needed
-            source_freq = pd.infer_freq(ds.time.values[:3])
+            source_freq = _infer_freq_str(ds.time.values[:3])
             if source_freq is None:
                 logger.warning(
                     f"Could not infer frequency of source '{temp_pet_fn}'. "
