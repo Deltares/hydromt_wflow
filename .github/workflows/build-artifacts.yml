@@ -56,7 +56,7 @@ jobs:
           ref: ${{ inputs.branch }}
 
       - name: Setup pixi
-        uses: prefix-dev/setup-pixi@v0.10.2
+        uses: prefix-dev/setup-pixi@v0.11.2
         with:
           pixi-version: "v0.84.0"
           environments: ${{ env.PIXI_ENVIRONMENT }}
@@ -146,7 +146,7 @@ jobs:
             echo "No changes found, skipping commit and push"
           else
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
-            echo "Found changes, commiting and pushing"
+            echo "Found changes, committing and pushing"
           fi
 
       - name: Commit rebuilt artifacts

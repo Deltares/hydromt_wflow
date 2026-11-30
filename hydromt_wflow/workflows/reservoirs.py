@@ -995,7 +995,7 @@ def reservoir_parameters(
                         subset=["elevtn", "volume"],
                         ignore_index=True,
                     )
-                    df_stor.rename(columns={"elevtn": "H", "volume": "S"}, inplace=True)
+                    df_stor = df_stor.rename(columns={"elevtn": "H", "volume": "S"})
                     # add to rating_curves
                     rating_curves[f"reservoir_sh_{wid}"] = df_stor
                 else:
@@ -1010,14 +1010,11 @@ def reservoir_parameters(
                         subset=["elevtn", "discharge"],
                         ignore_index=True,
                     )
-                    df_rate.rename(
-                        columns={"elevtn": "H", "discharge": "Q"},
-                        inplace=True,
-                    )
+                    df_rate = df_rate.rename(columns={"elevtn": "H", "discharge": "Q"})
                     # Repeat Q for the 365 JDOY
                     df_q = pd.concat([df_rate.Q] * (366), axis=1, ignore_index=True)
                     df_q[0] = df_rate["H"]
-                    df_q.rename(columns={0: "H"}, inplace=True)
+                    df_q = df_q.rename(columns={0: "H"})
                     # add to rating_curves
                     rating_curves[f"reservoir_hq_{wid}"] = df_q
                 else:
