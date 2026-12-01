@@ -363,8 +363,7 @@ class WflowSbmModel(WflowBaseModel):
         Additionally, note that the same input elevation map should be used for river
         bankfull elevation and land elevation when using local_inertial land routing.
 
-        Requires :py:meth:`setup_rivers` to be executed beforehand
-        (with ``river_routing`` set to "local_inertial").
+        Requires :py:meth:`setup_rivers` to be executed beforehand.
 
         Adds model layers:
 
@@ -375,7 +374,13 @@ class WflowSbmModel(WflowBaseModel):
 
         For 1D floodplains, the ``floodplain__slope`` config entry is also set to
         point to the river slope map, as the floodplain slope is for now assumed to
-        be equal to the river slope.
+        be equal to the river slope. This entry is only required when
+        ``river_routing`` is "kinematic_wave", but it is always added for 1D floodplains
+        to make switching between river routing options easy.
+
+        1D floodplains are supported with ``river_routing`` set to "local_inertial",
+        "kinematic_wave" or "manning_staggered". 2D floodplains are only supported
+        with ``river_routing`` set to "local_inertial".
 
         Required setup methods:
 
@@ -414,21 +419,27 @@ class WflowSbmModel(WflowBaseModel):
         pyflwdir.FlwdirRaster.dem_adjust
         setup_rivers
         """
-        if self.config.get_value("model.river_routing") != "local_inertial":
+        r_list = ["1d", "2d"]
+        if floodplain_type not in r_list:
             raise ValueError(
-                "Floodplains (1d or 2d) are currently only supported with "
-                "local inertial river routing"
+                f'floodplain_type="{floodplain_type}" unknown. Select from {r_list}.'
             )
+
+        river_routing = self.config.get_value("model.river_routing")
+        supported_routing = {
+            "1d": ["local_inertial", "kinematic_wave", "manning_staggered"],
+            "2d": ["local_inertial"],
+        }[floodplain_type]
+        if river_routing not in supported_routing:
+            raise ValueError(
+                f"{floodplain_type.upper()} floodplains are only supported with "
+                f'river_routing in {supported_routing}, got "{river_routing}".'
+            )
+
         # update self._MAPS and self._WFLOW_NAMES with user defined output names
         var = "floodplain_water__sum_of_volume_per_depth"
         if var in output_names:
             self._update_naming({var: output_names[var]})
-
-        r_list = ["1d", "2d"]
-        if floodplain_type not in r_list:
-            raise ValueError(
-                f'river_routing="{floodplain_type}" unknown. Select from {r_list}.'
-            )
 
         # Adjust settings based on floodplain_type selection
         if floodplain_type == "1d":
@@ -485,8 +496,9 @@ class WflowSbmModel(WflowBaseModel):
             self.staticmaps.set(da_fldpln)
             self._update_config_variable_name(da_fldpln.name)
 
-            # Wflow v1.1 kinematic wave floodplain routing requires a floodplain
-            # slope input; for now this is set equal to the river slope
+            # Only required for river_routing="kinematic_wave", but always added for
+            # 1D floodplains so the river routing can easily be switched.
+            # The floodplain slope is for now set equal to the river slope.
             self.config.set("input.static.floodplain__slope", self._MAPS["rivslp"])
 
         elif floodplain_type == "2d":
