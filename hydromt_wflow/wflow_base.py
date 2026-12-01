@@ -1637,7 +1637,7 @@ one variable and variables list is not provided."
         """
         Add data variable from ``geodataset_fn`` to grid object.
 
-        Prepares a static/cyclic/forcing grid layer at specificied point locations.
+        Prepares a static/cyclic/forcing grid layer at specified point locations.
         A GeoDataset including the locations and the variable to rasterize can be used.
         Alternatively, locations can be provided as a separate geodataframe or as a
         layer already present in the staticmaps (e.g. gauges locations or reservoir
@@ -1763,7 +1763,7 @@ one variable and variables list is not provided."
                 if index_col is not None:
                     gdf_locs = gdf_locs.set_index(index_col)
 
-            # Index is required to contruct GeoDataArray
+            # Index is required to construct GeoDataArray
             if gdf_locs.index.name is None:
                 gdf_locs.index.name = "stations"
 
@@ -1868,6 +1868,47 @@ one variable and variables list is not provided."
             col2raster_name = col2raster
         self.staticmaps.set(da_area.rename(col2raster_name))
 
+    @hydromt_step
+    def setup_map_sum(
+        self,
+        maps: list[str],
+        output_name: str,
+        wflow_variable: str | None = None,
+        nodata: int | float = -9999,
+    ):
+        """Prepare a map by summing layers in staticmaps.
+
+        Parameters
+        ----------
+        maps : list[str]
+            List of map names in staticmaps to sum.
+        output_name : str
+            Name of the output map.
+        wflow_variable : str | None, optional
+            Corresponding Wflow.jl variable name, by default None.
+        """
+        # Check that maps is a list and that it is not empty
+        if not isinstance(maps, list) or not maps:
+            raise ValueError("The 'maps' parameter must be a non-empty list.")
+
+        logger.info(f"Setting up map sum for '{output_name}' from maps: {maps}.")
+        # Compute the sum
+        ds = xr.Dataset()
+        # apply .raster/mask_nodata() to each map before summing
+        for m in maps:
+            if m not in self.staticmaps.data:
+                raise ValueError(f"Map '{m}' not found in staticmaps.")
+            ds[m] = self.staticmaps.data.get(m).raster.mask_nodata()
+        da_sum = ds.to_array().sum(dim="variable", skipna=True, min_count=1)
+        da_sum = da_sum.fillna(nodata)
+        da_sum.raster.set_nodata(nodata)
+        # Add to staticmaps
+        self.staticmaps.set(da_sum.rename(output_name))
+        # Update config if a corresponding Wflow.jl variable is provided
+        if wflow_variable:
+            self._update_naming({wflow_variable: output_name})
+            self._update_config_variable_name(output_name)
+
     ## WFLOW other step methods (clip and upgrade)
     @hydromt_step
     def clip(
@@ -1900,11 +1941,11 @@ one variable and variables list is not provided."
         clip_states: bool, optional
             Flag to clip the states to the new grid extent, by default True
         reservoir_maps: dict[str, str | None] = {},
-            Dictionnary of staticmap names in the wflow model staticmaps and
+            Dictionary of staticmap names in the wflow model staticmaps and
             corresponding wflow input variables to be treated as
             reservoirs. These maps are removed if empty after clipping.
         reservoir_states: dict[str, str | None] = {},
-            Dictionnary of state names in the wflow model states and corresponding
+            Dictionary of state names in the wflow model states and corresponding
             wflow state variables to be treated as reservoirs.
             These states are removed if no reservoir was found after clipping.
         crs: int, optional

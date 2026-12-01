@@ -12,10 +12,18 @@ Unreleased
 Added
 -----
 - **setup_agroforestry**: possibility to convert only selected landuse classes to agroforestry within polygons.
+- **setup_map_sum**: method to prepare a map by summing layers in staticmaps.
 
 Fixed
 -----
+- **setup_reservoirs_simple_control**: Global Water Watch has shut down; selecting
+  ``timeseries_fn="gww"`` now logs an error and falls back to the reservoir database
+  attributes (``timeseries_fn=None``). Use ``jrc`` for reservoir time series.
+- **setup_reservoirs_simple_control**: log a warning that JRC time series retrieved via
+  hydroengine do not include the most recent years (2022-2024) of the dataset.
 - **setup_temp_pet_forcing**: use xarray's rename method to rename DataArrays instead of setting the name attribute to prevent errors.
+- Remove the trailing space from the Wflow standard name for ``pits`` (``basin_pit_location__mask``), in the naming table and in the v0 to v1 upgrade. Issue #872
+- Map ``river_bed_infiltration_conductance`` to ``river_water__infiltration_conductance`` and ``river_bed_exfiltration_conductance`` to ``river_water__exfiltration_conductance``; the two were swapped. Issue #873
 
 Removed
 -------
