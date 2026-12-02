@@ -74,6 +74,8 @@ _V0_TO_V1_INPUT_SBM: dict[str, str | None] = {
     "vertical.g_cfmax": "glacier_ice__degree_day_coefficient",
     "vertical.g_sifrac": "glacier_firn_accumulation__snowpack_dry_snow_leq_depth_fraction",  # noqa: E501
     # vegetation
+    "vertical.canopygapfraction": "vegetation_canopy__gap_fraction",
+    "vertical.cmax": "vegetation_water__storage_capacity",
     "vertical.e_r": "vegetation_canopy_water__mean_evaporation_to_mean_precipitation_ratio",  # noqa: E501
     "vertical.kext": "vegetation_canopy__light_extinction_coefficient",
     "vertical.leaf_area_index": "vegetation__leaf_area_index",
