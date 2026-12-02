@@ -3462,10 +3462,10 @@ using 'variable' argument."
         geom_snapping_tolerance: float = 0.001,
         add_tributaries: bool = True,
         include_river_boundaries: bool = True,
-        id_column: str | None = None,
         mapname: str = "1dmodel",
         update_toml: bool = True,
         toml_output: str = "netcdf_scalar",
+        id_column: str | None = None,
         **kwargs,
     ):
         """
@@ -3543,11 +3543,6 @@ using 'variable' argument."
         include_river_boundaries : bool, default True
             If True, include the upstream boundary(ies) of the 1d river as an
             additional tributary(ies).
-        id_column : str, optional
-            Column of the Point geometries in `river1d_fn` with the integer IDs (eg the
-            1D model node IDs) used as subbasin and gauge values. Only used if
-            `river1d_fn` contains Point geometries, by default the points are numbered
-            from 1.
         mapname : str, default 1dmodel
             Name of the map to save the subcatchments and tributaries in the wflow model
             staticmaps and geoms (subcatchment_{mapname}).
@@ -3558,6 +3553,11 @@ using 'variable' argument."
             One of ['csv', 'netcdf_scalar', None] to update [output.csv] or
             [output.netcdf_scalar] section of wflow toml file or do nothing. By
             default, 'netcdf_scalar'.
+        id_column : str, optional
+            Column of the Point geometries in `river1d_fn` with the integer IDs (eg the
+            1D model node IDs) used as subbasin and gauge values. Only used if
+            `river1d_fn` contains Point geometries, by default the points are numbered
+            from 1.
         **kwargs
             Additional keyword arguments passed to the snapping method
             hydromt.flw.gauge_map. See its documentation for more information.
