@@ -3466,6 +3466,7 @@ using 'variable' argument."
         mapname: str = "1dmodel",
         update_toml: bool = True,
         toml_output: str = "netcdf_scalar",
+        id_column: str | None = None,
         **kwargs,
     ):
         """
@@ -3482,7 +3483,10 @@ using 'variable' argument."
             subcatchments are derived based on the 1driver nodes (used as
             gauges locations). With this method, large tributaries can also be derived
             separately using the `add_tributaries` option and adding a `area_max`
-            threshold for the tributaries.
+            threshold for the tributaries. The nodes can also be provided directly as
+            Point geometries in `river1d_fn` instead of river lines, in which case
+            `id_column` sets the subbasin and gauge IDs and the subbasins may cover
+            the entire wflow model.
 
         If `add_tributary` option is on, you can decide to include or exclude the
         upstream boundary of the 1d river as an additional tributary using the
@@ -3507,7 +3511,8 @@ using 'variable' argument."
         * **subcatchment_river_{mapname}** map/geom:  connection subbasins between
           wflow and the 1D model for river cells only.
         * **gauges_{mapname}** map/geom, optional: outlets of the tributaries
-          flowing into the 1D model.
+          flowing into the 1D model, or all snapped nodes when Point geometries are
+          provided.
 
         Required setup methods:
 
@@ -3516,8 +3521,8 @@ using 'variable' argument."
         Parameters
         ----------
         river1d_fn : str, Path, gpd.GeoDataFrame
-            GeodataFrame with the 1D model river network and nodes where to derive
-            subbasins for connection_method **nodes**.
+            GeodataFrame with the 1D model river network, or with the Point geometries
+            of the 1D model nodes for connection_method **nodes**.
         connection_method : str, default subbasin_area
             Method to connect wflow to the 1D model. Available methods are {
                 'subbasin_area', 'nodes'}.
@@ -3549,6 +3554,11 @@ using 'variable' argument."
             One of ['csv', 'netcdf_scalar', None] to update [output.csv] or
             [output.netcdf_scalar] section of wflow toml file or do nothing. By
             default, 'netcdf_scalar'.
+        id_column : str, optional
+            Column of the Point geometries in `river1d_fn` with the integer IDs (eg the
+            1D model node IDs) used as subbasin and gauge values. Only used if
+            `river1d_fn` contains Point geometries, by default the points are numbered
+            from 1.
         **kwargs
             Additional keyword arguments passed to the snapping method
             hydromt.flw.gauge_map. See its documentation for more information.
@@ -3582,6 +3592,7 @@ using 'variable' argument."
             geom_snapping_tolerance=geom_snapping_tolerance,
             add_tributaries=add_tributaries,
             include_river_boundaries=include_river_boundaries,
+            id_column=id_column,
             **kwargs,
         )
 
