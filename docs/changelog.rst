@@ -34,6 +34,12 @@ Removed
 Changed
 -------
 
+Documentation
+-------------
+- **setup_reservoirs_no_control** and **setup_reservoirs_simple_control**: document the
+  ``predicate`` keyword argument (default ``'contains'``) used to select reservoirs within the
+  model basins. Issue #776
+
 v1.1.0 (18 August 2026)
 =======================
 Added
