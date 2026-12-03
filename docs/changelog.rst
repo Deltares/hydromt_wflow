@@ -33,6 +33,7 @@ Removed
 
 Changed
 -------
+- Changed the default Feddes critical pressure head ``h2`` from -100 cm to -25 cm in the v1.0 land-use mapping tables.
 
 v1.1.0 (18 August 2026)
 =======================
