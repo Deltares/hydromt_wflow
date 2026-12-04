@@ -152,6 +152,13 @@ Nature-Based Solutions
 ----------------------
 Defines methods to add nature-based solutions (NBS) such as agroforestry, or ponding areas, and update related parameters.
 
+.. warning::
+
+  Many nature-based solutions (NBS) will have a (very) limited effect if reinfiltration of overland
+  flow is not active in the model configuration (``model.land_surface_water_reinfiltration__flag: true``).
+  We strongly advise that users ensure reinfiltration is active in their reference model configuration
+  if they wish to study the impact of NBS.
+
 .. list-table::
     :widths: 20 60 20
     :header-rows: 1

@@ -1743,6 +1743,10 @@ setting new flood_depth dimensions"
         For raster data, all non-nodata values will be considered as pond locations.
         For vector data, all geometries will be considered as pond locations.
 
+        WARNING: ponding will have limited effect if reinfiltration of overland flow
+        is disabled. Make sure your reference run has reinfiltration enabled if you want
+        to study the impact of ponds.
+
         Adds model layers:
 
         * **ponding_level** map: Ponding level [m]
@@ -1844,6 +1848,13 @@ setting new flood_depth dimensions"
         determined by the intersection of all criteria (at the resolution of the
         original data or at hydrography data if both landuse and hydrography data are
         provided.)
+
+        The suitability map can be applied to the whole basin or to a specific subarea
+        within the basin by providing a polygon layer in ``mask_fn``.
+
+        WARNING: ponding will have limited effect if reinfiltration of overland flow
+        is disabled. Make sure your reference run has reinfiltration enabled if you want
+        to study the impact of ponds.
 
         Adds model layers:
 
