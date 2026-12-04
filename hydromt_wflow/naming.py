@@ -68,7 +68,7 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
         "hydromt_name": "rivmsk",
     },
     "pits": {
-        "wflow_name": "basin_pit_location__mask ",
+        "wflow_name": "basin_pit_location__mask",
     },
     # atmosphere / forcing
     "precip": {
@@ -118,6 +118,9 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
         "wflow_name": "glacier_firn_accumulation__snowpack_dry_snow_leq_depth_fraction",
     },
     # vegetation
+    "vegetation_gap_fraction": {
+        "wflow_name": "vegetation_canopy__gap_fraction",
+    },
     "vegetation_gash_e_r": {
         "wflow_name": "vegetation_canopy_water__mean_evaporation_to_mean_precipitation_ratio",  # noqa: E501
     },
@@ -138,6 +141,9 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
     "vegetation_wood_storage": {
         "wflow_name": "vegetation_wood_water__storage_capacity",
         "hydromt_name": "wood_storage",
+    },
+    "vegetation_water_storage": {
+        "wflow_name": "vegetation_water__storage_capacity",
     },
     "vegetation_crop_factor": {
         "wflow_name": "vegetation__crop_factor",
@@ -394,10 +400,10 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
         "wflow_name": "river_bottom__elevation",
     },
     "river_bed_exfiltration_conductance": {
-        "wflow_name": "river_water__infiltration_conductance",
+        "wflow_name": "river_water__exfiltration_conductance",
     },
     "river_bed_infiltration_conductance": {
-        "wflow_name": "river_water__exfiltration_conductance",
+        "wflow_name": "river_water__infiltration_conductance",
     },
     "groundwater_specific_yield": {
         "wflow_name": "subsurface_water__specific_yield",

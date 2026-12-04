@@ -2,6 +2,7 @@
 
 # Implement model class following model API
 import logging
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -938,8 +939,10 @@ setting new flood_depth dimensions"
 
         In case the wflow parameters are not directly available they can be computed by
         HydroMT based on time series of reservoir surface water area.
-        These time series can be retrieved from either the hydroengine or the gwwapi,
+        These time series can be retrieved from the hydroengine (JRC),
         based on the Hylak_id the reservoir, found in the GrandD database.
+        Note: Global Water Watch (gww) via gwwapi is shut down; selecting ``gww``
+        logs an error and falls back to ``None`` (reservoir database attributes).
 
         The required variables for computation of the parameters with time series data
         are reservoir ID 'waterbody_id', reservoir ID in the HydroLAKES database
@@ -992,11 +995,12 @@ setting new flood_depth dimensions"
               'Dis_avg' [m3/s], 'Capacity_max' [m3], 'Capacity_norm' [m3],
               'Capacity_min' [m3], 'Dam_height' [m]
 
-        timeseries_fn : {'gww', 'hydroengine', None}, optional
+        timeseries_fn : {'jrc', None}, optional
             Download and use time series of reservoir surface water area to calculate
             and overwrite the reservoir volume/areas of the data source. Timeseries are
-            either downloaded from Global Water Watch 'gww' (using gwwapi package) or
-            JRC 'jrc' (using hydroengine package). By default None.
+            downloaded from JRC 'jrc' (using hydroengine package). The legacy
+            The legacy Global Water Watch 'gww' option has shut down; selecting it logs an error
+            and falls back to None. By default None.
         overwrite_existing : bool, optional
             If False (default), update existing reservoirs in the model with the new
             reservoirs_fn data.
@@ -1995,7 +1999,7 @@ setting new flood_depth dimensions"
         Currently only directly cyclic LAI data is supported.
 
         If `lulc_fn` is provided, mapping tables from landuse classes to LAI values
-        will be derived from the LULC data. These tables can then be re-used later if
+        will be derived from the LULC data. These tables can then be reused later if
         you would like to add new LAI maps derived from this mapping table and new
         landuse scenarios. We advise to use a larger `buffer` to ensure that LAI values
         can be assigned for all landuse classes and based on a large enough sample of
@@ -2418,7 +2422,7 @@ clay content 'clyppt_sl*' [%], silt content 'sltppt_sl*' [%], organic carbon con
 'oc_sl*' [%], pH 'ph_sl*' [-], sand content 'sndppt_sl*' [%] and soil thickness \
 'soilthickness' [cm].
 
-        A ``soil_mapping_fn`` can optionnally be provided to derive parameters based
+        A ``soil_mapping_fn`` can optionally be provided to derive parameters based
         on soil texture classes. A default table *soil_mapping_default* is available
         to derive the infiltration capacity of the soil.
 
@@ -3918,7 +3922,7 @@ using 'variable' argument."
                 if index_col is not None:
                     gdf_stations = gdf_stations.set_index(index_col)
 
-            # Index is required to contruct GeoDataArray
+            # Index is required to construct GeoDataArray
             if gdf_stations.index.name is None:
                 gdf_stations.index.name = "stations"
 
@@ -4173,8 +4177,19 @@ using 'variable' argument."
         temp_in = temp_in.rename("temp")
 
         if "penman-monteith" in pet_method:
+
+            def _infer_freq_str(index) -> str | None:
+                """Infer frequency as a string, on both old and new pandas."""
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")  # see note below
+                    freq = pd.infer_freq(index)
+                if freq is None:
+                    return None
+                # Old pandas: str. New pandas: BaseOffset (has .freqstr).
+                return freq if isinstance(freq, str) else freq.freqstr
+
             # also downscaled temp_min and temp_max for Penman needed
-            source_freq = pd.infer_freq(ds.time.values[:3])
+            source_freq = _infer_freq_str(ds.time.values[:3])
             if source_freq is None:
                 logger.warning(
                     f"Could not infer frequency of source '{temp_pet_fn}'. "
