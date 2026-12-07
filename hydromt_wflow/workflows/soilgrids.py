@@ -1,6 +1,7 @@
 """Soilgrid workflows for Wflow plugin."""
 
 import logging
+from collections.abc import Callable
 
 import numpy as np
 import pandas as pd
@@ -451,6 +452,30 @@ def constrain_M(M, popt_0, M_minmax):
     return M
 
 
+def compute_soil_water_param(
+    ptf_fn: Callable[..., xr.DataArray | float],
+    inputs: tuple[xr.DataArray, ...],
+    soilthickness: xr.DataArray,
+    ds_like: xr.Dataset,
+    soil_fn: str = "soilgrids",
+) -> tuple[xr.DataArray, xr.DataArray]:
+    """Calculate, depth-average, and resample a soil water PTF parameter."""
+    param_sl = xr.apply_ufunc(
+        ptf_fn,
+        *inputs,
+        dask="parallelized",
+        output_dtypes=[float],
+        keep_attrs=True,
+    )
+
+    if soil_fn == "soilgrids_2020":
+        param = average_soillayers_block(param_sl, soilthickness)
+    else:
+        param = average_soillayers(param_sl, soilthickness)
+    param = param.raster.reproject_like(ds_like, method="average")
+    return param, param_sl
+
+
 def soilgrids(
     ds: xr.Dataset,
     ds_like: xr.Dataset,
@@ -539,58 +564,33 @@ def soilgrids(
     ds = concat_layers(ds, soil_fn)
 
     logger.info("calculate and resample theta_s")
-    thetas_sl = xr.apply_ufunc(
+    thetas, thetas_sl = compute_soil_water_param(
         ptf.thetas_toth,
-        ds["ph"],
-        ds["bd"],
-        ds["clyppt"],
-        ds["sltppt"],
-        dask="parallelized",
-        output_dtypes=[float],
-        keep_attrs=True,
+        (ds["ph"], ds["bd"], ds["clyppt"], ds["sltppt"]),
+        ds["soilthickness"],
+        ds_like,
+        soil_fn,
     )
-
-    if soil_fn == "soilgrids_2020":
-        thetas = average_soillayers_block(thetas_sl, ds["soilthickness"])
-    else:
-        thetas = average_soillayers(thetas_sl, ds["soilthickness"])
-    thetas = thetas.raster.reproject_like(ds_like, method="average")
     ds_out["theta_s"] = thetas.astype(np.float32)
 
     logger.info("calculate and resample theta_fc")
-    thetafc_sl = xr.apply_ufunc(
+    thetafc, _ = compute_soil_water_param(
         ptf.thetafc_toth,
-        ds["oc"],
-        ds["clyppt"],
-        ds["sltppt"],
-        dask="parallelized",
-        output_dtypes=[float],
-        keep_attrs=True,
+        (ds["oc"], ds["clyppt"], ds["sltppt"]),
+        ds["soilthickness"],
+        ds_like,
+        soil_fn,
     )
-
-    if soil_fn == "soilgrids_2020":
-        thetafc = average_soillayers_block(thetafc_sl, ds["soilthickness"])
-    else:
-        thetafc = average_soillayers(thetafc_sl, ds["soilthickness"])
-    thetafc = thetafc.raster.reproject_like(ds_like, method="average")
     ds_out["theta_fc"] = thetafc.astype(np.float32)
 
     logger.info("calculate and resample theta_r")
-    thetar_sl = xr.apply_ufunc(
+    thetar, _ = compute_soil_water_param(
         ptf.thetar_rawls_brakensiek,
-        ds["sndppt"],
-        ds["clyppt"],
-        thetas_sl,
-        dask="parallelized",
-        output_dtypes=[float],
-        keep_attrs=True,
+        (ds["sndppt"], ds["clyppt"], thetas_sl),
+        ds["soilthickness"],
+        ds_like,
+        soil_fn,
     )
-
-    if soil_fn == "soilgrids_2020":
-        thetar = average_soillayers_block(thetar_sl, ds["soilthickness"])
-    else:
-        thetar = average_soillayers(thetar_sl, ds["soilthickness"])
-    thetar = thetar.raster.reproject_like(ds_like, method="average")
     ds_out["theta_r"] = thetar.astype(np.float32)
 
     soilthickness_hr = ds["soilthickness"]
