@@ -1,13 +1,11 @@
 """Reservoir workflows for Wflow plugin."""
 
-import json
 import logging
 from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
-import shapely
 import xarray as xr
 
 from hydromt_wflow import utils
@@ -65,7 +63,56 @@ RESERVOIR_LAYERS_SEDIMENT = [
 ]
 
 
-def exclude_reservoirs_outside_rivers(
+def _rasterize_reservoir_area_id(
+    gdf: gpd.GeoDataFrame,
+    ds_like: xr.Dataset,
+    nodata: int,
+    fraction: float | None = 0.1,
+) -> xr.Dataset:
+    """Rasterize reservoir polygons and return a dataset with reservoir area IDs.
+
+    Parameters
+    ----------
+    gdf : geopandas.GeoDataFrame
+        GeoDataFrame containing reservoir polygons and attributes.
+    ds_like : xarray.Dataset
+        Dataset containing existing data layers (e.g., river network, topography) at
+        model resolution, serving as a template for rasterization.
+    nodata : int
+        Value to use for cells outside reservoir polygons.
+    fraction : float | None, optional
+        Minimum fraction of reservoir area within a grid cell, by default 0.1.
+        Use None to skip the fractionmask and rely only on all_touched
+        rasterization.
+
+    Returns
+    -------
+    xr.Dataset
+        Dataset containing gridded reservoir area IDs.
+    """
+    da_wbmask = ds_like.raster.rasterize(
+        gdf,
+        col_name="waterbody_id",
+        nodata=nodata,
+        all_touched=True,
+        dtype=None,
+        sindex=False,
+    )
+
+    if fraction is not None:
+        da_fraction = ds_like.raster.rasterize_geometry(
+            gdf=gdf,
+            method="fraction",
+            nodata=nodata,
+            name="reservoir_fraction",
+        )
+        da_wbmask = da_wbmask.where(da_fraction >= fraction, da_wbmask.raster.nodata)
+    da_wbmask = da_wbmask.rename("reservoir_area_id")
+    da_wbmask.attrs.update(_FillValue=nodata)
+    return da_wbmask.to_dataset()
+
+
+def _exclude_reservoirs_outside_rivers(
     river_mask: xr.DataArray,
     reservoir_ids: xr.DataArray,
     exclude_outside_reservoirs: bool = False,
@@ -117,84 +164,39 @@ def exclude_reservoirs_outside_rivers(
     return reservoir_ids
 
 
-def reservoir_id_maps(
+def _build_reservoir_area_id_map(
     gdf: gpd.GeoDataFrame,
     ds_like: xr.Dataset,
-    min_area: float = 0.0,
-    uparea_name: str = "uparea",
+    nodata: int,
     exclude_outside_reservoirs: bool = False,
-) -> tuple[xr.Dataset | None, gpd.GeoDataFrame | None]:
-    """Return reservoir location maps (see list below).
-
-    At model resolution based on gridded upstream area data input or outlet coordinates.
-
-    The following reservoir maps are calculated:
-
-    - reservoir_area_id : reservoir areas mask [ID]
-    - reservoir_outlet_id : reservoir outlets [ID]
+    fraction: float | None = 0.1,
+) -> tuple[xr.Dataset, gpd.GeoDataFrame]:
+    """Create reservoir area IDs and filter reservoirs that are invalid on the grid.
 
     Parameters
     ----------
     gdf : geopandas.GeoDataFrame
-        GeoDataFrame containing reservoirs/lakes geometries and attributes.
-    ds_like : xarray.DataArray
-        Dataset at model resolution.
-    min_area : float, optional
-        Minimum reservoir area threshold [km2], by default 0.0 km2.
-    uparea_name : str, optional
-        Name of uparea variable in ds_like. If None then database coordinates will be
-        used to setup outlets
+        GeoDataFrame containing reservoir polygons and attributes.
+    ds_like : xarray.Dataset
+        Dataset containing existing data layers (e.g., river network, topography) at
+        model resolution, serving as a template for rasterization.
+    nodata : int
+        Value to use for cells outside reservoir polygons.
     exclude_outside_reservoirs : bool, optional
         Whether to exclude reservoirs that are outside the river network,
         by default False.
+    fraction  : float | None, optional
+        Minimum fraction of reservoir area within a grid cell, by default 0.1.
+        Use None to skip the fraction mask and rely only on all_touched rasterization.
 
     Returns
     -------
-    ds_out : xarray.DataArray
-        Dataset containing gridded reservoir data
-    gdf : geopandas.GeoDataFrame
-        GeoDataFrame containing (updated) reservoir outlet coordinates.
+    tuple[xr.Dataset, gpd.GeoDataFrame]
+        Rasterized reservoir area ID map and the filtered GeoDataFrame.
     """
-    # Check if uparea_name in ds_like
-    if uparea_name not in ds_like.data_vars:
-        logger.warning(
-            "Upstream area map for reservoir outlet setup not found. "
-            "Database coordinates used instead"
-        )
-        uparea_name = None
+    ds_out = _rasterize_reservoir_area_id(gdf, ds_like, nodata, fraction=fraction)
 
-    # skip small size reservoirs
-    if "Area_avg" in gdf.columns and gdf.geometry.size > 0:
-        min_area_m2 = min_area * 1e6
-        gdf = gdf[gdf.Area_avg >= min_area_m2]
-    else:
-        logger.warning(
-            "Reservoir's database has no area attribute. "
-            "All reservoirs will be considered."
-        )
-
-    # check if any reservoirs are left after filtering
-    nb_wb = gdf.geometry.size
-    logger.info(f"{nb_wb} reservoir(s) of sufficient size found within region.")
-    if nb_wb == 0:
-        return None, None
-
-    ### Compute reservoir maps
-    # Rasterize the GeoDataFrame to get the areas mask of reservoirs
-    nodata = -999  # Set nodata value
-    da_wbmask = ds_like.raster.rasterize(
-        gdf,
-        col_name="waterbody_id",
-        nodata=nodata,
-        all_touched=True,
-        dtype=None,
-        sindex=False,
-    )
-    da_wbmask = da_wbmask.rename("reservoir_area_id")
-    da_wbmask.attrs.update(_FillValue=nodata)
-    ds_out = da_wbmask.to_dataset()
-
-    # Filter reservoirs that are too small
+    # Filter reservoirs that are too small after rasterization
     reservoir_area_ids = ds_out["reservoir_area_id"].values
     reservoir_area_ids = reservoir_area_ids[reservoir_area_ids != nodata]
     areas_mask = np.isin(gdf["waterbody_id"].values, reservoir_area_ids)
@@ -207,7 +209,7 @@ def reservoir_id_maps(
         )
 
     # Filter reservoirs that do not overlap with the river network & update gdf
-    ds_out["reservoir_area_id"] = exclude_reservoirs_outside_rivers(
+    ds_out["reservoir_area_id"] = _exclude_reservoirs_outside_rivers(
         ds_like["river_mask"],
         ds_out["reservoir_area_id"],
         exclude_outside_reservoirs=exclude_outside_reservoirs,
@@ -216,33 +218,95 @@ def reservoir_id_maps(
     reservoirs = np.unique(ds_out["reservoir_area_id"].values)
     reservoirs = reservoirs[reservoirs != nodata]
     gdf = gdf[gdf["waterbody_id"].isin(reservoirs)]
-    res_id = gdf["waterbody_id"].values
 
+    return ds_out, gdf
+
+
+def _build_reservoir_outlets_from_uparea(
+    gdf: gpd.GeoDataFrame,
+    ds_out: xr.Dataset,
+    ds_like: xr.Dataset,
+    uparea_name: str,
+) -> gpd.GeoDataFrame:
+    """Build reservoir outlet coordinates from the maximum upstream area cell.
+
+    Parameters
+    ----------
+    gdf : geopandas.GeoDataFrame
+        GeoDataFrame containing reservoir polygons and attributes.
+    ds_out : xarray.Dataset
+        Dataset containing reservoir area IDs.
+    ds_like : xarray.Dataset
+        Dataset containing existing data layers (e.g., river network, topography) at
+        model resolution, serving as a template for rasterization.
+    uparea_name : str
+        Name of the upstream area variable in ds_like.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        GeoDataFrame containing reservoir outlet coordinates.
+    """
+    res_id = gdf["waterbody_id"].values
+    outdf = gdf[["waterbody_id"]].assign(xout=np.nan, yout=np.nan)
+    ydim = ds_like.raster.y_dim
+    xdim = ds_like.raster.x_dim
+
+    for i in res_id:
+        res_acc = ds_like[uparea_name].where(ds_out["reservoir_area_id"] == i).load()
+        max_res_acc = res_acc.where(res_acc == res_acc.max(), drop=True).squeeze()
+        yacc = max_res_acc[ydim].values
+        xacc = max_res_acc[xdim].values
+        ds_out["reservoir_outlet_id"].loc[{f"{ydim}": yacc, f"{xdim}": xacc}] = i
+        outdf.loc[outdf.waterbody_id == i, "xout"] = xacc
+        outdf.loc[outdf.waterbody_id == i, "yout"] = yacc
+
+    return gpd.GeoDataFrame(
+        outdf, geometry=gpd.points_from_xy(outdf["xout"], outdf["yout"])
+    )
+
+
+def _build_reservoir_outlet_id_map(
+    gdf: gpd.GeoDataFrame,
+    ds_out: xr.Dataset,
+    ds_like: xr.Dataset,
+    nodata: int,
+    uparea_name: str | None,
+) -> tuple[xr.Dataset, gpd.GeoDataFrame]:
+    """Create reservoir outlet IDs and update outlet coordinates in the reservoir gdf.
+
+    Parameters
+    ----------
+    gdf : geopandas.GeoDataFrame
+        GeoDataFrame containing reservoir polygons and attributes.
+    ds_out : xarray.Dataset
+        Dataset containing reservoir area IDs.
+    ds_like : xarray.Dataset
+        Dataset containing existing data layers (e.g., river network, topography) at
+        model resolution, serving as a template for rasterization.
+    nodata : int
+        Value to use for cells outside reservoir polygons.
+    uparea_name : str | None
+        Name of the upstream area variable in ds_like. If None, reservoir outlet
+        coordinates from the database will be used.
+
+    Returns
+    -------
+    tuple[xr.Dataset, gpd.GeoDataFrame]
+        Updated dataset with reservoir outlet IDs and the updated GeoDataFrame.
+    """
     # Initialize the reservoir outlet map
     ds_out["reservoir_outlet_id"] = xr.full_like(ds_out["reservoir_area_id"], nodata)
     # If an upstream area map is present in the model, gets outlets coordinates using/
     # the maximum uparea in each reservoir mask to match model river network.
     if uparea_name is not None and uparea_name in ds_like.data_vars:
         logger.debug("Setting reservoir outlet map based maximum upstream area.")
-        # create dataframe with x and y coord to be filled in either from uparea or from
-        # xout and yout in hydrolakes data
-        outdf = gdf[["waterbody_id"]].assign(xout=np.nan, yout=np.nan)
-        ydim = ds_like.raster.y_dim
-        xdim = ds_like.raster.x_dim
-        for i in res_id:
-            res_acc = (
-                ds_like[uparea_name].where(ds_out["reservoir_area_id"] == i).load()
-            )
-            max_res_acc = res_acc.where(res_acc == res_acc.max(), drop=True).squeeze()
-            yacc = max_res_acc[ydim].values
-            xacc = max_res_acc[xdim].values
-            ds_out["reservoir_outlet_id"].loc[{f"{ydim}": yacc, f"{xdim}": xacc}] = i
-            outdf.loc[outdf.waterbody_id == i, "xout"] = xacc
-            outdf.loc[outdf.waterbody_id == i, "yout"] = yacc
-        outgdf = gpd.GeoDataFrame(
-            outdf, geometry=gpd.points_from_xy(outdf.xout, outdf.yout)
+        outgdf = _build_reservoir_outlets_from_uparea(
+            gdf=gdf,
+            ds_out=ds_out,
+            ds_like=ds_like,
+            uparea_name=uparea_name,
         )
-
     # ELse use coordinates from the reservoir database
     elif "xout" in gdf.columns and "yout" in gdf.columns:
         logger.debug("Setting reservoir outlet map based on coordinates.")
@@ -274,6 +338,104 @@ def reservoir_id_maps(
     return ds_out, gdf
 
 
+def reservoir_id_maps(
+    gdf: gpd.GeoDataFrame,
+    ds_like: xr.Dataset,
+    min_area: float = 0.0,
+    uparea_name: str = "uparea",
+    exclude_outside_reservoirs: bool = False,
+    fraction: float | None = 0.1,
+) -> tuple[xr.Dataset | None, gpd.GeoDataFrame | None]:
+    """Return reservoir location maps (see list below) at model resolution.
+
+    Based on gridded upstream area data input or outlet coordinates.
+    The following reservoir maps are calculated:
+
+    - reservoir_area_id : reservoir areas mask [ID]
+    - reservoir_outlet_id : reservoir outlets [ID]
+
+    Parameters
+    ----------
+    gdf : geopandas.GeoDataFrame
+        GeoDataFrame containing reservoirs/lakes geometries and attributes.
+    ds_like : xarray.Dataset
+        Dataset containing existing data layers (e.g., river network, topography) at
+        model resolution, serving as a template for rasterization.
+    min_area : float, optional
+        Minimum reservoir area threshold [km2], by default 0.0 km2.
+    uparea_name : str, optional
+        Name of uparea variable in ds_like. If None then database coordinates will be
+        used to setup outlets.
+    exclude_outside_reservoirs : bool, optional
+        Whether to exclude reservoirs that are outside the river network,
+        by default False.
+    fraction : float | None, optional
+        Minimum fraction of reservoir area within a grid cell, by default 0.1.
+        Use None to skip the fraction mask and rely only on all_touched rasterization.
+
+    Returns
+    -------
+    ds_out : xarray.Dataset
+        Dataset containing gridded reservoir data
+    gdf : geopandas.GeoDataFrame
+        GeoDataFrame containing (updated) reservoir outlet coordinates.
+    """
+    # Check if uparea_name in ds_like
+    if uparea_name not in ds_like.data_vars:
+        logger.warning(
+            "Upstream area map for reservoir outlet setup not found. "
+            "Database coordinates used instead"
+        )
+        uparea_name = None
+
+    # skip small size reservoirs
+    if "Area_avg" in gdf.columns and gdf.geometry.size > 0:
+        min_area_m2 = min_area * 1e6
+        gdf = gdf[gdf.Area_avg >= min_area_m2]
+    else:
+        logger.warning(
+            "Reservoir's database has no area attribute. "
+            "All reservoirs will be considered."
+        )
+
+    # check if any reservoirs are left after filtering
+    nb_wb = gdf.geometry.size
+    logger.info(f"{nb_wb} reservoir(s) of sufficient size found within region.")
+    if nb_wb == 0:
+        return None, None
+
+    ### Compute reservoir maps
+    nodata = -999  # Set nodata value
+    ds_out, gdf = _build_reservoir_area_id_map(
+        gdf=gdf,
+        ds_like=ds_like,
+        nodata=nodata,
+        exclude_outside_reservoirs=exclude_outside_reservoirs,
+        fraction=fraction,
+    )
+    ds_out, gdf = _build_reservoir_outlet_id_map(
+        gdf=gdf,
+        ds_out=ds_out,
+        ds_like=ds_like,
+        nodata=nodata,
+        uparea_name=uparea_name,
+    )
+
+    return ds_out, gdf
+
+
+def _resolve_reservoir_timeseries_fn(timeseries_fn: str | None) -> str | None:
+    """Fall back to the reservoir database if the retired 'gww' source is selected."""
+    if timeseries_fn == "gww":
+        logger.error(
+            "Global Water Watch (gww) has shut down and is no longer supported; "
+            "falling back to the reservoir database attributes (timeseries_fn=None). "
+            "Use 'jrc' to retrieve reservoir time series from JRC."
+        )
+        return None
+    return timeseries_fn
+
+
 def reservoir_simple_control_parameters(
     gdf: gpd.GeoDataFrame,
     ds_reservoirs: xr.Dataset,
@@ -284,8 +446,8 @@ def reservoir_simple_control_parameters(
 
     When specified, some of the reservoir attributes can be derived from \
 earth observation data.
-    Two options are currently available: 1. Global Water Watch data (Deltares, 2022) \
-using gwwapi and 2. JRC (Peker, 2016) using hydroengine.
+    Currently only JRC (Peker, 2016) using hydroengine is supported.
+    Note: Previously supported Global Water Watch (gww) via gwwapi is shut down
 
     The following reservoir attributes are calculated:
 
@@ -313,8 +475,10 @@ using gwwapi and 2. JRC (Peker, 2016) using hydroengine.
     timeseries_fn : str, optional
         Name of database from which time series of reservoir surface water area
         will be retrieved.
-        Currently available: ['jrc', 'gww']
-        Defaults to Deltares' Global Water Watch database.
+        Use ``jrc`` for JRC via hydroengine. The legacy ``gww`` value refers to Global
+        Water Watch via gwwapi, which has shut down: selecting it logs an error and
+        falls back to ``None``.
+        Defaults to None, using the reservoir data source directly.
     output_folder: Path, optional
         Folder to save the reservoir time series data and parameter accuracy as .csv
         files. If None, no file will be saved.
@@ -326,6 +490,7 @@ using gwwapi and 2. JRC (Peker, 2016) using hydroengine.
     gdf_out : geopandas.GeoDataFrame
         GeoDataFrame containing reservoir parameters.
     """
+    timeseries_fn = _resolve_reservoir_timeseries_fn(timeseries_fn)
     layers = (
         ["waterbody_id"] + RESERVOIR_COMMON_PARAMETERS + RESERVOIR_CONTROL_PARAMETERS
     )
@@ -343,7 +508,7 @@ using gwwapi and 2. JRC (Peker, 2016) using hydroengine.
     # create a geodf with id of reservoir and geometry at outflow location
     gdf_points = gpd.GeoDataFrame(
         gdf["waterbody_id"],
-        geometry=gpd.points_from_xy(gdf.xout, gdf.yout),
+        geometry=gpd.points_from_xy(gdf["xout"], gdf["yout"]),
     )
     gdf_points = gdf_points.merge(df_reservoirs, on="waterbody_id")  # merge
     # add parameter attributes to polygon gdf:
@@ -370,8 +535,8 @@ def compute_reservoir_simple_control_parameters(
 
     When specified, some of the reservoir attributes can be derived from \
 earth observation data.
-    Two options are currently available: 1. Global Water Watch data (Deltares, 2022) \
-using gwwapi and 2. JRC (Peker, 2016) using hydroengine.
+    Currently only JRC (Peker, 2016) using hydroengine is supported.
+    Note: Previously supported Global Water Watch (gww) via gwwapi is shut down
 
     The following reservoir attributes are calculated:
 
@@ -397,8 +562,10 @@ using gwwapi and 2. JRC (Peker, 2016) using hydroengine.
     timeseries_fn : str, optional
         Name of database from which time series of reservoir surface water area
         will be retrieved.
-        Currently available: ['jrc', 'gww']
-        Defaults to Deltares' Global Water Watch database.
+        Use ``jrc`` for JRC via hydroengine. The legacy ``gww`` value refers to Global
+        Water Watch via gwwapi, which has shut down: selecting it logs an error and
+        falls back to ``None``.
+        Defaults to None, using the reservoir data source directly.
     perc_norm : int, optional
         Percentile for normal (operational) surface area
     perc_min: int, optional
@@ -412,6 +579,8 @@ using gwwapi and 2. JRC (Peker, 2016) using hydroengine.
     df_out : pandas.DataFrame
         DataFrame containing reservoir parameters.
     """
+    timeseries_fn = _resolve_reservoir_timeseries_fn(timeseries_fn)
+
     if timeseries_fn == "jrc":
         try:
             import hydroengine as he
@@ -423,20 +592,10 @@ using gwwapi and 2. JRC (Peker, 2016) using hydroengine.
 reservoir timeseries."
             )
 
-    elif timeseries_fn == "gww":
-        try:
-            from gwwapi import client as cli
-            from gwwapi import utils
-
-            logger.info("Using reservoir timeseries from GWW via gwwapi.")
-        except Exception:
-            raise ImportError(
-                "gwwapi package not found, cannot download gww reservoir timeseries."
-            )
     elif timeseries_fn is not None:
         raise ValueError(
             f"timeseries_fn argument {timeseries_fn} not understood, \
-please use one of [gww, jrc] or None."
+please use 'jrc' or None."
         )
     else:
         logger.debug(
@@ -516,49 +675,12 @@ please use one of [gww, jrc] or None."
                     f"No HydroEngine time series available for reservoir {ids}!"
                 )
 
-    if timeseries_fn == "gww":
-        # get bounds from gdf input as JSON object that can be used in
-        # post request with the gww api
-        gdf_bounds = json.dumps(
-            shapely.geometry.box(*gdf.total_bounds, ccw=True).__geo_interface__
-        )
-        # get reservoirs within these bounds
-        gww_reservoirs = cli.get_reservoirs_by_geom(gdf_bounds)
-        # from the response, create a dictionary, linking the gww_id to the hylak_id
-        # (used in the default reservoir database)
-        idlink = {
-            k["properties"]["source_id"]: k["id"] for k in gww_reservoirs["features"]
-        }
-
-        for i in range(len(gdf["waterbody_id"])):
-            ids = str(gdf["waterbody_id"].iloc[i])
-            try:
-                logger.debug(
-                    f"Downloading Global Water Watch time series for reservoir {ids}"
-                )
-                time_series = cli.get_reservoir_ts_monthly(
-                    idlink[int(gdf["Hylak_id"].iloc[i])]
-                )
-
-                # Append series to df_ts which will contain all time series
-                # of all downloaded reservoirs, with an outer join on the datetime index
-                ts_series = utils.to_timeseries(
-                    time_series, name=f"{int(gdf['Hylak_id'].iloc[i])}"
-                ).drop_duplicates()
-                df_ts = pd.concat([df_ts, ts_series], join="outer", axis=1)
-
-                # Compute stats
-                area_series = utils.to_timeseries(time_series)["area"].to_numpy()
-                area_series_nozeros = area_series[area_series > 0]
-                df_eo.loc[i, "maxarea"] = area_series_nozeros.max()
-                df_eo.loc[i, "normarea"] = np.percentile(
-                    area_series_nozeros, perc_norm, axis=0
-                )
-                df_eo.loc[i, "minarea"] = np.percentile(
-                    area_series_nozeros, perc_min, axis=0
-                )
-            except Exception:
-                logger.warning(f"No GWW time series available for reservoir {ids}!")
+        if not df_ts.empty:
+            logger.warning(
+                f"JRC time series from hydroengine end in {df_ts.index.max().year}; "
+                "the most recent Global Surface Water years (2022-2024) are not "
+                "included as hydroengine's API doesn't support this."
+            )
 
     # Sort timeseries dataframe (will be saved to root as .csv later)
     df_ts = df_ts.sort_index()
@@ -873,7 +995,7 @@ def reservoir_parameters(
                         subset=["elevtn", "volume"],
                         ignore_index=True,
                     )
-                    df_stor.rename(columns={"elevtn": "H", "volume": "S"}, inplace=True)
+                    df_stor = df_stor.rename(columns={"elevtn": "H", "volume": "S"})
                     # add to rating_curves
                     rating_curves[f"reservoir_sh_{wid}"] = df_stor
                 else:
@@ -888,14 +1010,11 @@ def reservoir_parameters(
                         subset=["elevtn", "discharge"],
                         ignore_index=True,
                     )
-                    df_rate.rename(
-                        columns={"elevtn": "H", "discharge": "Q"},
-                        inplace=True,
-                    )
+                    df_rate = df_rate.rename(columns={"elevtn": "H", "discharge": "Q"})
                     # Repeat Q for the 365 JDOY
                     df_q = pd.concat([df_rate.Q] * (366), axis=1, ignore_index=True)
                     df_q[0] = df_rate["H"]
-                    df_q.rename(columns={0: "H"}, inplace=True)
+                    df_q = df_q.rename(columns={0: "H"})
                     # add to rating_curves
                     rating_curves[f"reservoir_hq_{wid}"] = df_q
                 else:
@@ -913,7 +1032,7 @@ def reservoir_parameters(
 
     gdf_org_points = gpd.GeoDataFrame(
         gdf[reservoir_params],
-        geometry=gpd.points_from_xy(gdf.xout, gdf.yout),
+        geometry=gpd.points_from_xy(gdf["xout"], gdf["yout"]),
     )
 
     for name in reservoir_params[1:]:
@@ -1080,8 +1199,8 @@ def merge_reservoirs_sediment(
         else:
             # all parameters for sediment should be in both
             logger.warning(
-                f"Reservoir layer {layer} is not present in either the new dataset or"
-                "the wflow model. Skipping adding new reservoirs. Consider overwritting"
+                f"Reservoir layer {layer} is not present in either the new dataset or "
+                "the wflow model. Skipping adding new reservoirs. Consider overwriting "
                 "to solve this issue."
             )
             return None
