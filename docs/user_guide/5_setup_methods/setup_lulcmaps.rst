@@ -360,6 +360,7 @@ Parameters related to vegetation evaporation and transpiration.
 |                 |                                                     |                                 | `Singh et al. (2003) <https://www.academia.edu/download/102602419/19325.pdf>`_                |
 +-----------------+-----------------------------------------------------+---------------------------------+-----------------------------------------------------------------------------------------------+
 | feddes_h2       | Critical pressure head h2 [cm]                      | 55 (paddy) - -25 (other)        | `van Dam et al. (1997) <https://edepot.wur.nl/222782>`_                                       |
+|                 |                                                     |                                 | `Singh et al. (2003) <https://www.academia.edu/download/102602419/19325.pdf>`_                |
 +-----------------+-----------------------------------------------------+---------------------------------+-----------------------------------------------------------------------------------------------+
 | feddes_h3_high  | Critical pressure head h3 (high) [cm]               | -160 (paddy) - -400 (other)     | `van Dam et al. (1997) <https://edepot.wur.nl/222782>`_                                       |
 |                 |                                                     |                                 | `Singh et al. (2003) <https://www.academia.edu/download/102602419/19325.pdf>`_                |
