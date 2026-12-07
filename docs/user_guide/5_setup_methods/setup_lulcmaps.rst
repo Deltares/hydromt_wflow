@@ -734,7 +734,7 @@ References
 - Allen RG, Pereira LS, Raes D, Smith M (1998) Crop evapotranspiration guidelines for computing
   crop water requirements. FAO Irrig Drain Pap 56. FAO, Rome, p 300
 - Andabili, S.J., Rasoulzadeh, A., Moghadam, J.R., Pollacco, J.A.P. & Fernández-Gálvez, J. (2025)
-  Improved understanding of soil water content at field capacity and estimates from pedotransfer 
+  Improved understanding of soil water content at field capacity and estimates from pedotransfer
   functions. Irrigation and Drainage, 74(2), 516–528. Available from: https://doi.org/10.1002/ird.3032
 - Bosco, C., de Rigo, D., Dewitte, O., Poesen, J., and Panagos, P. (2015). Modelling soil
   erosion at European scale: towards harmonization and reproducibility, Nat. Hazards Earth Syst.
