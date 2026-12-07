@@ -359,8 +359,7 @@ Parameters related to vegetation evaporation and transpiration.
 | feddes_h1       | Critical pressure head h1 - anorexic condition [cm] | 100 (paddy) - 0 (other)         | `van Dam et al. (1997) <https://edepot.wur.nl/222782>`_                                       |
 |                 |                                                     |                                 | `Singh et al. (2003) <https://www.academia.edu/download/102602419/19325.pdf>`_                |
 +-----------------+-----------------------------------------------------+---------------------------------+-----------------------------------------------------------------------------------------------+
-| feddes_h2       | Critical pressure head h2 - field capacity [cm]     | 55 (paddy) - -25 (other)        | `van Dam et al. (1997) <https://edepot.wur.nl/222782>`_                                       |
-|                 |                                                     |                                 | `Andabili et al. (2025) <https://doi.org/10.1002/ird.3032>`_                |
+| feddes_h2       | Critical pressure head h2 [cm]                      | 55 (paddy) - -25 (other)        | `van Dam et al. (1997) <https://edepot.wur.nl/222782>`_                                       |
 +-----------------+-----------------------------------------------------+---------------------------------+-----------------------------------------------------------------------------------------------+
 | feddes_h3_high  | Critical pressure head h3 (high) [cm]               | -160 (paddy) - -400 (other)     | `van Dam et al. (1997) <https://edepot.wur.nl/222782>`_                                       |
 |                 |                                                     |                                 | `Singh et al. (2003) <https://www.academia.edu/download/102602419/19325.pdf>`_                |
@@ -503,10 +502,10 @@ Feddes root water uptake
 ************************
 
 Critical pressure heads for rice are taken after Singh et al. (2003). For other vegetation,
-the default values from Wflow.jl are used. These are now vegetation independent and are taken
-as the default complete saturation (h1=0 cm), field capacity (h2=-25 cm) and wilting point
-(h4=-16000 cm). The h3 values are set to -400 cm (high) and -1000 cm (low) but these are largely
-dependent on the type of vegetation.
+the default values from Wflow.jl are used: complete saturation
+(h1=0 cm) and wilting point (h4=-16000 cm). The h2 value is set to -25 cm, and the h3 values
+to -400 cm (high) and -1000 cm (low). Note that h2 is no longer related to field capacity:
+like the h3 values, it is largely dependent on the type of vegetation.
 
 Examples can be found in annexes C and D of Van Dam et al. (1997). Here are examples for
 the most common crops [cm]:
@@ -733,9 +732,6 @@ References
 
 - Allen RG, Pereira LS, Raes D, Smith M (1998) Crop evapotranspiration guidelines for computing
   crop water requirements. FAO Irrig Drain Pap 56. FAO, Rome, p 300
-- Andabili, S.J., Rasoulzadeh, A., Moghadam, J.R., Pollacco, J.A.P. & Fernández-Gálvez, J. (2025)
-  Improved understanding of soil water content at field capacity and estimates from pedotransfer
-  functions. Irrigation and Drainage, 74(2), 516–528. Available from: https://doi.org/10.1002/ird.3032
 - Bosco, C., de Rigo, D., Dewitte, O., Poesen, J., and Panagos, P. (2015). Modelling soil
   erosion at European scale: towards harmonization and reproducibility, Nat. Hazards Earth Syst.
   Sci., 15, 225–245, https://doi.org/10.5194/nhess-15-225-2015
