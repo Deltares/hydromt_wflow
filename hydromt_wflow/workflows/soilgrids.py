@@ -452,7 +452,7 @@ def constrain_M(M, popt_0, M_minmax):
     return M
 
 
-def compute_soil_water_param(
+def _compute_soil_water_param(
     ptf_fn: Callable[..., xr.DataArray | float],
     inputs: tuple[xr.DataArray, ...],
     soilthickness: xr.DataArray,
@@ -564,7 +564,7 @@ def soilgrids(
     ds = concat_layers(ds, soil_fn)
 
     logger.info("calculate and resample theta_s")
-    thetas, thetas_sl = compute_soil_water_param(
+    thetas, thetas_sl = _compute_soil_water_param(
         ptf.thetas_toth,
         (ds["ph"], ds["bd"], ds["clyppt"], ds["sltppt"]),
         ds["soilthickness"],
@@ -574,7 +574,7 @@ def soilgrids(
     ds_out["theta_s"] = thetas.astype(np.float32)
 
     logger.info("calculate and resample theta_fc")
-    thetafc, _ = compute_soil_water_param(
+    thetafc, _ = _compute_soil_water_param(
         ptf.thetafc_toth,
         (ds["oc"], ds["clyppt"], ds["sltppt"]),
         ds["soilthickness"],
@@ -584,7 +584,7 @@ def soilgrids(
     ds_out["theta_fc"] = thetafc.astype(np.float32)
 
     logger.info("calculate and resample theta_r")
-    thetar, _ = compute_soil_water_param(
+    thetar, _ = _compute_soil_water_param(
         ptf.thetar_rawls_brakensiek,
         (ds["sndppt"], ds["clyppt"], thetas_sl),
         ds["soilthickness"],

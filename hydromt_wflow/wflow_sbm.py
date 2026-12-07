@@ -2380,6 +2380,8 @@ clay content 'clyppt_sl*' [%], silt content 'sltppt_sl*' [%], organic carbon con
 
         * **soil_theta_s** map:
             average saturated soil water content [m3/m3]
+        * **soil_theta_fc** map:
+            average field capacity [m3/m3]
         * **soil_theta_r** map:
             average residual water content [m3/m3]
         * **soil_ksat_vertical** map:

@@ -6,7 +6,7 @@ from hydromt.gis.raster_utils import full_from_transform
 from rasterio.transform import from_origin
 
 from hydromt_wflow.workflows import ptf
-from hydromt_wflow.workflows.soilgrids import compute_soil_water_param, do_curve_fit
+from hydromt_wflow.workflows.soilgrids import _compute_soil_water_param, do_curve_fit
 
 
 def generate_data(b: float = 0.2, n: int = 50):
@@ -69,7 +69,7 @@ def test_lstsq_fallback_when_curve_fit_fails():
     ],
 )
 def test_compute_soil_water_param_theta_fc(soil_fn: str, n_layers: int):
-    """Test compute_soil_water_param with thetafc_toth for both soilgrids versions."""
+    """Test _compute_soil_water_param with thetafc_toth for both soilgrids versions."""
     transform_hr = from_origin(0.0, 4.0, 1.0, 1.0)
     transform_lr = from_origin(0.0, 4.0, 2.0, 2.0)
 
@@ -86,7 +86,7 @@ def test_compute_soil_water_param_theta_fc(soil_fn: str, n_layers: int):
     clay = soilthickness.expand_dims(sl=sl).copy() * 0.0 + 20.0
     silt = soilthickness.expand_dims(sl=sl).copy() * 0.0 + 40.0
 
-    param, param_sl = compute_soil_water_param(
+    param, param_sl = _compute_soil_water_param(
         ptf.thetafc_toth,
         (oc, clay, silt),
         soilthickness,
