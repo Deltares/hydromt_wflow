@@ -131,7 +131,7 @@ def thetas_toth(ph, bd, clay, silt):
     Based on:
       Tóth, B., Weynants, M., Nemes, A., Makó, A., Bilas, G., and Tóth, G.:
       New generation of hydraulic pedotransfer functions for Europe, Eur. J.
-      Soil Sci., 66, 226–238. doi: 10.1111/ejss.121921211, 2015.
+      Soil Sci., 66, 226–238. doi: 10.1111/ejss.12192, 2015.
 
     Parameters
     ----------
@@ -177,7 +177,7 @@ def thetafc_toth(oc, clay, silt):
     Based on:
       Tóth, B., Weynants, M., Nemes, A., Makó, A., Bilas, G., and Tóth, G.:
       New generation of hydraulic pedotransfer functions for Europe, Eur. J.
-      Soil Sci., 66, 226–238. doi: 10.1111/ejss.121921211, 2015.
+      Soil Sci., 66, 226–238. doi: 10.1111/ejss.12192, 2015.
 
     Parameters
     ----------
