@@ -38,6 +38,8 @@ The following methods are available:
   ``target_conductivity`` for that layer.
 
 
+.. _lulc_lookup_tables:
+
 Parameter lookup tables
 -----------------------
 The parameter values for each land use / land cover class need to be defined in lookup tables.
