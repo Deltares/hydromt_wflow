@@ -13,7 +13,7 @@ Added
 -----
 - **setup_agroforestry**: possibility to convert only selected landuse classes to agroforestry within polygons.
 - **setup_map_sum**: method to prepare a map by summing layers in staticmaps.
-- Added support to estimate field capacity based on a PTF using soilgrids data (**setup_soilmaps**). PTF is based on Tóth et al. (2015), similar to the PTF for theta_s. (#797)
+- **setup_soilmaps**: Added support to estimate field capacity based on a PTF using soilgrids data. PTF is based on Tóth et al. (2015), similar to the PTF for theta_s. (#797)
 
 Fixed
 -----

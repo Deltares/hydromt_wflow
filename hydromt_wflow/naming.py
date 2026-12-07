@@ -203,8 +203,7 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
         "hydromt_name": "theta_s",
     },
     "soil_theta_fc": {
-        "wflow_v0": None,
-        "wflow_v1": "soil_water__field_capacity_volume_fraction",
+        "wflow_name": "soil_water__field_capacity_volume_fraction",
         "hydromt_name": "theta_fc",
     },
     "soil_max_leakage": {
