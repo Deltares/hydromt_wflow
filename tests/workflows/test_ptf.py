@@ -6,6 +6,7 @@ from hydromt_wflow.workflows.ptf import thetafc_toth
 
 
 @pytest.mark.parametrize(
+    # Hard coded values based on typical soil properties
     ("oc", "clay", "silt", "expected"),
     [
         # oc=0, clay=0, silt=0 -> 0.2449 - 0.1887 = 0.0562
