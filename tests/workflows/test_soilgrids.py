@@ -2,8 +2,11 @@ from unittest.mock import patch
 
 import numpy as np
 import pytest
+from hydromt.gis.raster_utils import full_from_transform
+from rasterio.transform import from_origin
 
-from hydromt_wflow.workflows.soilgrids import do_curve_fit
+from hydromt_wflow.workflows import ptf
+from hydromt_wflow.workflows.soilgrids import _compute_soil_water_param, do_curve_fit
 
 
 def generate_data(b: float = 0.2, n: int = 50):
@@ -56,3 +59,42 @@ def test_lstsq_fallback_when_curve_fit_fails():
         b_est = do_curve_fit(x, y)
 
     assert np.isclose(b_est, b_true, atol=1e-3)
+
+
+@pytest.mark.parametrize(
+    ("soil_fn", "n_layers"),
+    [
+        ("soilgrids", 7),
+        ("soilgrids_2020", 6),
+    ],
+)
+def test_compute_soil_water_param_theta_fc(soil_fn: str, n_layers: int):
+    """Test _compute_soil_water_param with thetafc_toth for both soilgrids versions."""
+    transform_hr = from_origin(0.0, 4.0, 1.0, 1.0)
+    transform_lr = from_origin(0.0, 4.0, 2.0, 2.0)
+
+    ds_like = full_from_transform(
+        transform=transform_lr, shape=(2, 2), crs=4326, nodata=np.nan
+    ).to_dataset(name="mask")
+    soilthickness = full_from_transform(
+        transform=transform_hr, shape=(4, 4), crs=4326, nodata=np.nan
+    )
+    soilthickness.values[:] = 200.0
+
+    sl = np.arange(1, n_layers + 1)
+    oc = soilthickness.expand_dims(sl=sl).copy() * 0.0 + 1.0
+    clay = soilthickness.expand_dims(sl=sl).copy() * 0.0 + 20.0
+    silt = soilthickness.expand_dims(sl=sl).copy() * 0.0 + 40.0
+
+    param, param_sl = _compute_soil_water_param(
+        ptf.thetafc_toth,
+        (oc, clay, silt),
+        soilthickness,
+        ds_like,
+        soil_fn=soil_fn,
+    )
+
+    assert param.shape == (2, 2)
+    assert param_sl.sizes["sl"] == n_layers
+    # Hard coded expected value due to calling thetafc_toth 
+    np.testing.assert_allclose(param.values, np.full((2, 2), 0.299126), atol=1e-6)
