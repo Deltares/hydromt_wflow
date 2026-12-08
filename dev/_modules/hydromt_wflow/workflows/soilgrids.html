@@ -428,6 +428,7 @@
 <span></span><span class="sd">"""Soilgrid workflows for Wflow plugin."""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -878,6 +879,30 @@
     <span class="k">return</span> <span class="n">M</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_compute_soil_water_param</span><span class="p">(</span>
+    <span class="n">ptf_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span> <span class="o">|</span> <span class="nb">float</span><span class="p">],</span>
+    <span class="n">inputs</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">soilthickness</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span>
+    <span class="n">ds_like</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+    <span class="n">soil_fn</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"soilgrids"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Calculate, depth-average, and resample a soil water PTF parameter."""</span>
+    <span class="n">param_sl</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">apply_ufunc</span><span class="p">(</span>
+        <span class="n">ptf_fn</span><span class="p">,</span>
+        <span class="o">*</span><span class="n">inputs</span><span class="p">,</span>
+        <span class="n">dask</span><span class="o">=</span><span class="s2">"parallelized"</span><span class="p">,</span>
+        <span class="n">output_dtypes</span><span class="o">=</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
+        <span class="n">keep_attrs</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">soil_fn</span> <span class="o">==</span> <span class="s2">"soilgrids_2020"</span><span class="p">:</span>
+        <span class="n">param</span> <span class="o">=</span> <span class="n">average_soillayers_block</span><span class="p">(</span><span class="n">param_sl</span><span class="p">,</span> <span class="n">soilthickness</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">param</span> <span class="o">=</span> <span class="n">average_soillayers</span><span class="p">(</span><span class="n">param_sl</span><span class="p">,</span> <span class="n">soilthickness</span><span class="p">)</span>
+    <span class="n">param</span> <span class="o">=</span> <span class="n">param</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">reproject_like</span><span class="p">(</span><span class="n">ds_like</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"average"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">param</span><span class="p">,</span> <span class="n">param_sl</span>
+
+
 <div class="viewcode-block" id="soilgrids">
 <a class="viewcode-back" href="../../../api/advanced/workflows/_generated/hydromt_wflow.workflows.soilgrids.soilgrids.html#hydromt_wflow.workflows.soilgrids.soilgrids">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">soilgrids</span><span class="p">(</span>
@@ -968,40 +993,33 @@
     <span class="n">ds</span> <span class="o">=</span> <span class="n">concat_layers</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">soil_fn</span><span class="p">)</span>
 
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"calculate and resample theta_s"</span><span class="p">)</span>
-    <span class="n">thetas_sl</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">apply_ufunc</span><span class="p">(</span>
+    <span class="n">thetas</span><span class="p">,</span> <span class="n">thetas_sl</span> <span class="o">=</span> <span class="n">_compute_soil_water_param</span><span class="p">(</span>
         <span class="n">ptf</span><span class="o">.</span><span class="n">thetas_toth</span><span class="p">,</span>
-        <span class="n">ds</span><span class="p">[</span><span class="s2">"ph"</span><span class="p">],</span>
-        <span class="n">ds</span><span class="p">[</span><span class="s2">"bd"</span><span class="p">],</span>
-        <span class="n">ds</span><span class="p">[</span><span class="s2">"clyppt"</span><span class="p">],</span>
-        <span class="n">ds</span><span class="p">[</span><span class="s2">"sltppt"</span><span class="p">],</span>
-        <span class="n">dask</span><span class="o">=</span><span class="s2">"parallelized"</span><span class="p">,</span>
-        <span class="n">output_dtypes</span><span class="o">=</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
-        <span class="n">keep_attrs</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"ph"</span><span class="p">],</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"bd"</span><span class="p">],</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"clyppt"</span><span class="p">],</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"sltppt"</span><span class="p">]),</span>
+        <span class="n">ds</span><span class="p">[</span><span class="s2">"soilthickness"</span><span class="p">],</span>
+        <span class="n">ds_like</span><span class="p">,</span>
+        <span class="n">soil_fn</span><span class="p">,</span>
     <span class="p">)</span>
-
-    <span class="k">if</span> <span class="n">soil_fn</span> <span class="o">==</span> <span class="s2">"soilgrids_2020"</span><span class="p">:</span>
-        <span class="n">thetas</span> <span class="o">=</span> <span class="n">average_soillayers_block</span><span class="p">(</span><span class="n">thetas_sl</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"soilthickness"</span><span class="p">])</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">thetas</span> <span class="o">=</span> <span class="n">average_soillayers</span><span class="p">(</span><span class="n">thetas_sl</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"soilthickness"</span><span class="p">])</span>
-    <span class="n">thetas</span> <span class="o">=</span> <span class="n">thetas</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">reproject_like</span><span class="p">(</span><span class="n">ds_like</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"average"</span><span class="p">)</span>
     <span class="n">ds_out</span><span class="p">[</span><span class="s2">"theta_s"</span><span class="p">]</span> <span class="o">=</span> <span class="n">thetas</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"calculate and resample theta_r"</span><span class="p">)</span>
-    <span class="n">thetar_sl</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">apply_ufunc</span><span class="p">(</span>
-        <span class="n">ptf</span><span class="o">.</span><span class="n">thetar_rawls_brakensiek</span><span class="p">,</span>
-        <span class="n">ds</span><span class="p">[</span><span class="s2">"sndppt"</span><span class="p">],</span>
-        <span class="n">ds</span><span class="p">[</span><span class="s2">"clyppt"</span><span class="p">],</span>
-        <span class="n">thetas_sl</span><span class="p">,</span>
-        <span class="n">dask</span><span class="o">=</span><span class="s2">"parallelized"</span><span class="p">,</span>
-        <span class="n">output_dtypes</span><span class="o">=</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
-        <span class="n">keep_attrs</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"calculate and resample theta_fc"</span><span class="p">)</span>
+    <span class="n">thetafc</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_compute_soil_water_param</span><span class="p">(</span>
+        <span class="n">ptf</span><span class="o">.</span><span class="n">thetafc_toth</span><span class="p">,</span>
+        <span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"oc"</span><span class="p">],</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"clyppt"</span><span class="p">],</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"sltppt"</span><span class="p">]),</span>
+        <span class="n">ds</span><span class="p">[</span><span class="s2">"soilthickness"</span><span class="p">],</span>
+        <span class="n">ds_like</span><span class="p">,</span>
+        <span class="n">soil_fn</span><span class="p">,</span>
     <span class="p">)</span>
+    <span class="n">ds_out</span><span class="p">[</span><span class="s2">"theta_fc"</span><span class="p">]</span> <span class="o">=</span> <span class="n">thetafc</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">soil_fn</span> <span class="o">==</span> <span class="s2">"soilgrids_2020"</span><span class="p">:</span>
-        <span class="n">thetar</span> <span class="o">=</span> <span class="n">average_soillayers_block</span><span class="p">(</span><span class="n">thetar_sl</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"soilthickness"</span><span class="p">])</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">thetar</span> <span class="o">=</span> <span class="n">average_soillayers</span><span class="p">(</span><span class="n">thetar_sl</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"soilthickness"</span><span class="p">])</span>
-    <span class="n">thetar</span> <span class="o">=</span> <span class="n">thetar</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">reproject_like</span><span class="p">(</span><span class="n">ds_like</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"average"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"calculate and resample theta_r"</span><span class="p">)</span>
+    <span class="n">thetar</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_compute_soil_water_param</span><span class="p">(</span>
+        <span class="n">ptf</span><span class="o">.</span><span class="n">thetar_rawls_brakensiek</span><span class="p">,</span>
+        <span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"sndppt"</span><span class="p">],</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"clyppt"</span><span class="p">],</span> <span class="n">thetas_sl</span><span class="p">),</span>
+        <span class="n">ds</span><span class="p">[</span><span class="s2">"soilthickness"</span><span class="p">],</span>
+        <span class="n">ds_like</span><span class="p">,</span>
+        <span class="n">soil_fn</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="n">ds_out</span><span class="p">[</span><span class="s2">"theta_r"</span><span class="p">]</span> <span class="o">=</span> <span class="n">thetar</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 
     <span class="n">soilthickness_hr</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"soilthickness"</span><span class="p">]</span>
