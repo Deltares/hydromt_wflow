@@ -1188,7 +1188,7 @@ def _convert_sbm_config_v1_to_v1_1(config: dict) -> dict:
 
 
 def _convert_sediment_config_v1_to_v1_1(config: dict) -> dict:
-    """Convert the config of a Wflow v1.0 model into a Wflow v1.1 format for sediment."""
+    """Convert the config of a Wflow v1.0 model into v1.1 format for sediment."""
     config_out = copy.deepcopy(config)
 
     for v1, v1_1 in _V1_TO_V1_1_SEDIMENT.items():

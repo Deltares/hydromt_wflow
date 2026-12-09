@@ -11,6 +11,8 @@ import geopandas as gpd
 import hydromt
 import numpy as np
 import pandas as pd
+import pyflwdir
+import xarray as xr
 from hydromt import hydromt_step
 from hydromt.error import NoDataException, NoDataStrategy
 from hydromt.gis import flw
