@@ -31,9 +31,11 @@ Fixed
 
 Removed
 -------
+- Removed the Wflow.jl ``subsurface_water__specific_yield`` parameter mapping (replaced in Wflow.jl v1.1 by drainable and dynamic fillable porosity), and drop it with a warning during v1.0 to v1.1 config upgrades.
 
 Changed
 -------
+- Updated slope standard names for Wflow.jl v1.1: renamed ``river__slope`` to ``river_bottom_surface__slope`` (SBM and sediment) and added default ``subsurface_bottom_surface__slope = "land_slope"`` for SBM models, including v1.0 to v1.1 config upgrades. (#851)
 
 v1.1.0 (18 August 2026)
 =======================
