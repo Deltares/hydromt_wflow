@@ -855,10 +855,11 @@ def _create_hydromt_wflow_mapping(
                 wflow_to_staticmap[wflow_var] = custom_name
 
     # 4. Invert wflow_to_staticmap to get {staticmap_name: wflow_variable}
-    staticmap_to_wflow = {
-        staticmap_name: wflow_var
-        for wflow_var, staticmap_name in wflow_to_staticmap.items()
-    }
+    # Use setdefault so canonical entries (e.g. land_surface__slope) are not
+    # overwritten when multiple Wflow variables share a staticmap layer.
+    staticmap_to_wflow: dict[str, str] = {}
+    for wflow_var, staticmap_name in wflow_to_staticmap.items():
+        staticmap_to_wflow.setdefault(staticmap_name, wflow_var)
 
     return hydromt_to_staticmap, staticmap_to_wflow
 

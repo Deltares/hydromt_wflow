@@ -270,10 +270,11 @@ _V0_TO_V1_STATES_SEDIMENT: dict[str, str | None] = {
     "lateral.river.outsilt": "river_water_silt__mass_flow_rate",
 }
 
-# v1 to v1.1 renames (only the variables that actually changed)
-_V1_TO_V1_1_SBM: dict[str, str] = {
+# v1 to v1.1 changes (str = rename, list[str] = split/copy, None = removed)
+_V1_TO_V1_1_SBM: dict[str, str | list[str] | None] = {
     "subsurface_water__volume_flow_rate": "subsurface_water__instantaneous_volume_flow_rate",  # noqa: E501
     "river__slope": "river_bottom_surface__slope",
+    "land_surface__slope": ["land_surface__slope", "subsurface_bottom_surface__slope"],
 }
 
 _V1_TO_V1_1_SEDIMENT: dict[str, str] = {
@@ -1174,14 +1175,18 @@ def _convert_sbm_config_v1_to_v1_1(config: dict) -> dict:
     config_out = copy.deepcopy(config)
 
     for v1, v1_1 in _V1_TO_V1_1_SBM.items():
-        # input.static
-        static = config_out.get("input", {}).get("static", {})
-        if v1 in static:
-            static[v1_1] = static.pop(v1)
-        # state.variables
-        state_vars = config_out.get("state", {}).get("variables", {})
-        if v1 in state_vars:
-            state_vars[v1_1] = state_vars.pop(v1)
+        for section in (
+            config_out.get("input", {}).get("static", {}),
+            config_out.get("state", {}).get("variables", {}),
+        ):
+            if v1 not in section:
+                continue
+            value = section.pop(v1)
+            if isinstance(v1_1, list):
+                for target in v1_1:
+                    section.setdefault(target, value)
+            elif v1_1 is not None:
+                section[v1_1] = value
 
     config_out["wflow_version"] = "1.1"
     return config_out
