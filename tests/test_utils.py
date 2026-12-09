@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from hydromt_wflow.naming import _create_hydromt_wflow_mapping_sbm
 from hydromt_wflow.utils import get_grid_from_config
 
 
@@ -56,3 +57,16 @@ def test_grid_from_config(demda):
         grid=grid,
     )
     assert ksathorfrac2.equals(subsurface_ksat_horizontal_ratio)
+
+
+def test_mapping_shared_staticmap_layer():
+    config = {
+        "input": {
+            "static": {
+                "land_surface__slope": "land_slope",
+                "subsurface_bottom_surface__slope": "land_slope",
+            },
+        },
+    }
+    _, staticmap_to_wflow = _create_hydromt_wflow_mapping_sbm(config)
+    assert staticmap_to_wflow["land_slope"] == "land_surface__slope"
