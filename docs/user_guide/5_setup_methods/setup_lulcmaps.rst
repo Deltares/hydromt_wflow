@@ -504,9 +504,7 @@ Feddes root water uptake
 
 Critical pressure heads for rice are taken after Singh et al. (2003). For other vegetation,
 the default values from Wflow.jl are used: complete saturation
-(h1=0 cm) and wilting point (h4=-16000 cm). The h2 value is set to -25 cm, and the h3 values
-to -400 cm (high) and -1000 cm (low). Note that h2 is no longer related to field capacity:
-like the h3 values, it is largely dependent on the type of vegetation.
+(h1=0 cm) and wilting point (h4=-16000 cm), which are vegetation independent. The h2 value is set to -25 cm, and the h3 values are set to -400 cm (high) and -1000 cm (low), these parameters are largely dependent on the type of vegetation.
 
 Examples can be found in annexes C and D of Van Dam et al. (1997). Here are examples for
 the most common crops [cm]:
