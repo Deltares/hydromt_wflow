@@ -410,7 +410,7 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
         "wflow_name": "river_water__infiltration_conductance",
     },
     "groundwater_specific_yield": {
-        "wflow_name": "subsurface_water__specific_yield",
+        "wflow_name": None,
     },
     "groundwater_f": {
         "wflow_name": "subsurface__horizontal_saturated_hydraulic_conductivity_scale_parameter",  # noqa: E501

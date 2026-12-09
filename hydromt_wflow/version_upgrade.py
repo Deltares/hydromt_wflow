@@ -275,6 +275,7 @@ _V1_TO_V1_1_SBM: dict[str, str | list[str] | None] = {
     "subsurface_water__volume_flow_rate": "subsurface_water__instantaneous_volume_flow_rate",  # noqa: E501
     "river__slope": "river_bottom_surface__slope",
     "land_surface__slope": ["land_surface__slope", "subsurface_bottom_surface__slope"],
+    "subsurface_water__specific_yield": None,
 }
 
 _V1_TO_V1_1_SEDIMENT: dict[str, str] = {
@@ -1187,6 +1188,11 @@ def _convert_sbm_config_v1_to_v1_1(config: dict) -> dict:
                     section.setdefault(target, value)
             elif v1_1 is not None:
                 section[v1_1] = value
+            else:
+                logger.warning(
+                    f"Variable '{v1}' was removed in Wflow v1.1 and has been removed "
+                    "from the config."
+                )
 
     config_out["wflow_version"] = "1.1"
     return config_out
