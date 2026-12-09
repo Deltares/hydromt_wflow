@@ -1,16 +1,24 @@
 """Tests for the naming module."""
 
-from hydromt_wflow.naming import _create_hydromt_wflow_mapping_sbm
+from hydromt_wflow.naming import _create_hydromt_wflow_mapping
 
 
 def test_mapping_shared_staticmap_layer():
+    model_dict = {
+        "layer_a": {"wflow_name": "wflow_var_a"},
+        "layer_b": {"wflow_name": "wflow_var_b"},
+    }
     config = {
         "input": {
             "static": {
-                "land_surface__slope": "land_slope",
-                "subsurface_bottom_surface__slope": "land_slope",
+                "wflow_var_a": "layer_a",
+                "wflow_var_b": "layer_a",
             },
         },
     }
-    _, staticmap_to_wflow = _create_hydromt_wflow_mapping_sbm(config)
-    assert staticmap_to_wflow["land_slope"] == "land_surface__slope"
+    hydromt_to_staticmap, staticmap_to_wflow = _create_hydromt_wflow_mapping(
+        {}, model_dict, config
+    )
+    assert staticmap_to_wflow["layer_a"] == "wflow_var_a"
+    assert hydromt_to_staticmap["layer_a"] == "layer_a"
+    assert hydromt_to_staticmap["layer_b"] == "layer_a"

@@ -31,7 +31,7 @@ Fixed
 
 Removed
 -------
-- Removed the Wflow.jl ``subsurface_water__specific_yield`` parameter mapping (replaced in Wflow.jl v1.1 by drainable and dynamic fillable porosity), and drop it with a warning during v1.0 to v1.1 config upgrades.
+- Removed the Wflow.jl ``subsurface_water__specific_yield`` parameter mapping, which was replaced in Wflow.jl v1.1 by drainable and dynamic fillable porosity.
 
 Changed
 -------
