@@ -320,7 +320,7 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
         "wflow_name": "river_water_flow__manning_n_parameter",
     },
     "river_slope": {
-        "wflow_name": "river__slope",
+        "wflow_name": "river_bottom_surface__slope",
         "hydromt_name": "rivslp",
     },
     "river_width": {
@@ -561,7 +561,7 @@ WFLOW_SEDIMENT_NAMES: dict[str, dict[str, str | None]] = {
         "hydromt_name": "rivlen",
     },
     "river_slope": {
-        "wflow_name": "river__slope",
+        "wflow_name": "river_bottom_surface__slope",
         "hydromt_name": "rivslp",
     },
     "river_width": {

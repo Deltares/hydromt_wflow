@@ -11,8 +11,6 @@ import geopandas as gpd
 import hydromt
 import numpy as np
 import pandas as pd
-import pyflwdir
-import xarray as xr
 from hydromt import hydromt_step
 from hydromt.error import NoDataException, NoDataStrategy
 from hydromt.gis import flw
@@ -94,7 +92,7 @@ class WflowSbmModel(WflowBaseModel):
             "river__length": "river_length",
             "river__width": "river_width",
             "river_bank_water__depth": "river_depth",
-            "river__slope": "river_slope",
+            "river_bottom_surface__slope": "river_slope",
             "river_bank_water__elevation": "river_bank_elevation",
         },
         river_depth_kwargs: dict | None = None,

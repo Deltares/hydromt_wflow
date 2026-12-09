@@ -58,7 +58,7 @@ class WflowSedimentModel(WflowBaseModel):
             "river_location__mask": "river_mask",
             "river__length": "river_length",
             "river__width": "river_width",
-            "river__slope": "river_slope",
+            "river_bottom_surface__slope": "river_slope",
         },
         river_depth_kwargs: dict | None = None,
     ):

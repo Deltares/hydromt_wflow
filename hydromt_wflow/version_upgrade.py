@@ -273,6 +273,11 @@ _V0_TO_V1_STATES_SEDIMENT: dict[str, str | None] = {
 # v1 to v1.1 renames (only the variables that actually changed)
 _V1_TO_V1_1_SBM: dict[str, str] = {
     "subsurface_water__volume_flow_rate": "subsurface_water__instantaneous_volume_flow_rate",  # noqa: E501
+    "river__slope": "river_bottom_surface__slope",
+}
+
+_V1_TO_V1_1_SEDIMENT: dict[str, str] = {
+    "river__slope": "river_bottom_surface__slope",
 }
 
 # staticmap_name to v0 config variable (for reservoir conversion in SBM)
@@ -1182,6 +1187,20 @@ def _convert_sbm_config_v1_to_v1_1(config: dict) -> dict:
     return config_out
 
 
+def _convert_sediment_config_v1_to_v1_1(config: dict) -> dict:
+    """Convert the config of a Wflow v1.0 model into a Wflow v1.1 format for sediment."""
+    config_out = copy.deepcopy(config)
+
+    for v1, v1_1 in _V1_TO_V1_1_SEDIMENT.items():
+        # input.static
+        static = config_out.get("input", {}).get("static", {})
+        if v1 in static:
+            static[v1_1] = static.pop(v1)
+
+    config_out["wflow_version"] = "1.1"
+    return config_out
+
+
 # Helper functions for version detection and validation for the upgrade functions.
 def _is_v1_schema(config: dict) -> bool:
     """Detect the Wflow v1.0 config schema."""
@@ -1402,8 +1421,7 @@ def _upgrade_config_v1_to_v1_1(
     if model_type == "wflow_sbm":
         config_out = _convert_sbm_config_v1_to_v1_1(config)
     elif model_type == "wflow_sediment":
-        config_out = copy.deepcopy(config)
-        config_out["wflow_version"] = "1.1"
+        config_out = _convert_sediment_config_v1_to_v1_1(config)
     else:
         raise ValueError(f"Unknown model type: {model_type!r}")
 
