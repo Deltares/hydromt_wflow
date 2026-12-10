@@ -15,6 +15,7 @@ Added
 - **setup_ponding_from_map** and **setup_ponding_from_thresholds**: methods to prepare ponding level based on a raster/vector
   location map or based on landuse/hydrography thresholds. PR #846
 - **setup_map_sum**: method to prepare a map by summing layers in staticmaps.
+- **setup_soilmaps**: Added support to estimate field capacity based on a PTF using soilgrids data. PTF is based on Tóth et al. (2015), similar to the PTF for theta_s. (#797)
 
 Fixed
 -----

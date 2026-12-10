@@ -2401,6 +2401,7 @@ Run setup_soilmaps first"
         wflow_thicknesslayers: list[int] = [100, 300, 800],
         output_names: dict = {
             "soil_water__saturated_volume_fraction": "soil_theta_s",
+            "soil_water__field_capacity_volume_fraction": "soil_theta_fc",
             "soil_water__residual_volume_fraction": "soil_theta_r",
             "soil_surface_water__vertical_saturated_hydraulic_conductivity": "soil_ksat_vertical",  # noqa: E501
             "soil__thickness": "soil_thickness",
@@ -2441,6 +2442,8 @@ clay content 'clyppt_sl*' [%], silt content 'sltppt_sl*' [%], organic carbon con
 
         * **soil_theta_s** map:
             average saturated soil water content [m3/m3]
+        * **soil_theta_fc** map:
+            average field capacity [m3/m3]
         * **soil_theta_r** map:
             average residual water content [m3/m3]
         * **soil_ksat_vertical** map:
