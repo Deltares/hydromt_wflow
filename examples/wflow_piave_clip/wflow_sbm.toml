@@ -18,15 +18,12 @@ snow__flag = true
 cold_start__flag = true
 reservoir__flag = false
 glacier__flag = true
+land_surface_water_reinfiltration__flag = false
 kinematic_wave__adaptive_time_step_flag = false
 river_kinematic_wave__time_step = 900
 land_kinematic_wave__time_step = 3600
 river_routing = "kinematic_wave"
-soil_layer__thickness = [
-    100,
-    300,
-    800,
-]
+soil_layer__thickness = [100, 300, 800]
 
 [state]
 path_input = "instate/instates.nc"
@@ -56,10 +53,11 @@ outlets = "outlets"
 gauges_grdc = "gauges_grdc"
 
 [input.static]
+subsurface_bottom_surface__slope = "land_slope"
 land_surface__elevation = "land_elevation"
 land_surface__slope = "land_slope"
 river__length = "river_length"
-river__slope = "river_slope"
+river_bottom_surface__slope = "river_slope"
 river__width = "river_width"
 river_bank_water__depth = "river_depth"
 river_water_flow__manning_n_parameter = "river_manning_n"
@@ -80,6 +78,7 @@ vegetation_root__feddes_critical_pressure_head_h3_high = "vegetation_feddes_h3_h
 vegetation_root__feddes_critical_pressure_head_h3_low = "vegetation_feddes_h3_low"
 vegetation_root__feddes_critical_pressure_head_h4 = "vegetation_feddes_h4"
 soil_water__saturated_volume_fraction = "soil_theta_s"
+soil_water__field_capacity_volume_fraction = "soil_theta_fc"
 soil_water__residual_volume_fraction = "soil_theta_r"
 soil__thickness = "soil_thickness"
 soil_layer_water__brooks_corey_exponent = "soil_brooks_corey_c"

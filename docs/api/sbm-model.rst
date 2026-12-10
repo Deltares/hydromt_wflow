@@ -91,21 +91,12 @@ Nature-Based Solutions
 ======================
 Defines methods to add nature-based solutions (NBS) such as agroforestry, or ponding areas, and update related parameters.
 
-.. note::
-
-   The methods ``setup_ponding_from_map`` and ``setup_ponding_from_threshold``
-   will be added in a future release when wflow.jl supports it. The
-   documentation for these methods is already included here in anticipation
-   of that support.
-
-.. Entries for setup_ponding_from_map and setup_ponding_from_threshold are
-   intentionally left out of the toctree below until wflow.jl adds support
-   for them. Add them back when appropriate
-
 .. autosummary::
    :toctree: _generated
 
    WflowSbmModel.setup_agroforestry
+   WflowSbmModel.setup_ponding_from_map
+   WflowSbmModel.setup_ponding_from_thresholds
 
 
 Water Demands and Allocation
@@ -178,8 +169,8 @@ Components
 ----------
 
 If you are using python, you can access and update the model data using the components such as ``config``, ``staticmaps`` etc.
-This is for example useful for computing statictics, plotting etc.
-The components data are usually xarray, dictionnary or geopandas objects and can be accessed via the data property: `model.staticmaps.data`.
+This is for example useful for computing statistics, plotting etc.
+The components data are usually xarray, dictionary or geopandas objects and can be accessed via the data property: `model.staticmaps.data`.
 The components of the WflowSbmModel are:
 
 
