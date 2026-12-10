@@ -94,7 +94,7 @@ class WflowSbmModel(WflowBaseModel):
             "river__length": "river_length",
             "river__width": "river_width",
             "river_bank_water__depth": "river_depth",
-            "river__slope": "river_slope",
+            "river_bottom_surface__slope": "river_slope",
             "river_bank_water__elevation": "river_bank_elevation",
         },
         river_depth_kwargs: dict | None = None,
