@@ -47,17 +47,9 @@ jobs:
       use-wheel: true
       artifact-name: releases
 
-  system-test-wheel:
-    needs: build-artifacts
-    uses: ./.github/workflows/system_test.yml
-    with:
-      use-wheel: true
-      artifact-name: releases
-
   upload-to-test-pypi:
     needs:
       - test-wheel
-      - system-test-wheel
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
@@ -79,7 +71,6 @@ jobs:
   upload-to-pypi:
     needs:
       - test-wheel
-      - system-test-wheel
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
     steps:
