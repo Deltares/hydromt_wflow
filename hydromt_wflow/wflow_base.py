@@ -1906,7 +1906,7 @@ one variable and variables list is not provided."
             if m not in self.staticmaps.data:
                 raise ValueError(f"Map '{m}' not found in staticmaps.")
             ds[m] = self.staticmaps.data.get(m).raster.mask_nodata()
-        da_sum = ds.to_array().sum(dim="variable", skipna=True, min_count=1)
+        da_sum = ds.to_dataarray().sum(dim="variable", skipna=True, min_count=1)
         da_sum = da_sum.fillna(nodata)
         da_sum.raster.set_nodata(nodata)
         # Add to staticmaps

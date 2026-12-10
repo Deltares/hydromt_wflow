@@ -379,7 +379,7 @@ class WflowStaticmapsComponent(GridComponent):
             check_ftype=True,
             mask=(ds_grid[basins_name] > 0),
         )
-        ds_grid[flwdir_name].data = _flwdir.to_array("ldd")
+        ds_grid[flwdir_name].data = _flwdir.to_dataarray("ldd")
 
         # Check CRS
         if self.data.raster.crs is None and crs is not None:

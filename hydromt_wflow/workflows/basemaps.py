@@ -213,7 +213,7 @@ parametrization of distributed hydrological models.
         flwdir_out = flwdir
         ds_out = xr.DataArray(
             name=flwdir_name,
-            data=flwdir_out.to_array(),
+            data=flwdir_out.to_dataarray(),
             coords=ds.raster.coords,
             dims=ds.raster.dims,
             attrs=dict(

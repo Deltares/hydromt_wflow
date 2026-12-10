@@ -439,7 +439,7 @@ def lai_from_lulc_mapping(
         params=months,
     )
     # Re-organise the dataset to have a time dimension
-    da_lai = ds_lai.to_array(dim="time", name="LAI")
+    da_lai = ds_lai.to_dataarray(dim="time", name="LAI")
 
     return da_lai
 
