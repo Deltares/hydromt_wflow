@@ -203,9 +203,9 @@ def _apply_nbs_mask(
     nbs_mask: gpd.GeoDataFrame,
 ) -> xr.DataArray:
     """Apply NBS mask to the suitability map."""
-    if nbs_mask is not None:
-        mask = suitability.raster.geometry_mask(nbs_mask)
-        suitability = suitability.raster.mask(mask)
+    mask = suitability.raster.geometry_mask(nbs_mask)
+    suitability = suitability.raster.mask(mask)
+
     return suitability
 
 

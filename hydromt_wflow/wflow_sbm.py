@@ -1817,7 +1817,7 @@ setting new flood_depth dimensions"
         )
         if not flag:
             logger.warning(
-                "Reinfiltration flag is not set. Effect of ponding will be limited."
+                "Reinfiltration flag is not set. Effect of ponding will be limited. "
                 "When enabling the reinfiltration flag, we suggest first checking "
                 "model results before adding ponding."
             )
@@ -1986,7 +1986,7 @@ setting new flood_depth dimensions"
         )
         if not flag:
             logger.warning(
-                "Reinfiltration flag is not set. Effect of ponding will be limited."
+                "Reinfiltration flag is not set. Effect of ponding will be limited. "
                 "When enabling the reinfiltration flag, we suggest first checking "
                 "model results before adding ponding."
             )
