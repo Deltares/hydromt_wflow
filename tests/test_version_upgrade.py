@@ -17,6 +17,7 @@ from hydromt_wflow.utils import get_config
 from hydromt_wflow.version_upgrade import (
     _UPGRADES,
     _convert_sbm_config_v0_to_v1,
+    _convert_sbm_config_v1_to_v1_1,
     _detect_version_from_config,
     _get_land_surface_elevation_name,
     _is_v1_schema,
@@ -419,6 +420,23 @@ class TestUpgradeV1ToV1_1:
                 "Could not find the variable ('input.static.land_surface__elevation')"
                 in caplog.text
             )
+
+    def test_preserves_existing_subsurface_bottom_surface_slope(self):
+        config = {
+            "wflow_version": "1.0",
+            "input": {
+                "static": {
+                    "land_surface__slope": "land_slope",
+                    "subsurface_bottom_surface__slope": "subsurface_slope",
+                },
+            },
+        }
+        upgraded = _convert_sbm_config_v1_to_v1_1(config)
+        assert upgraded["input"]["static"]["land_surface__slope"] == "land_slope"
+        assert (
+            upgraded["input"]["static"]["subsurface_bottom_surface__slope"]
+            == "subsurface_slope"
+        )
 
 
 @pytest.mark.parametrize(
