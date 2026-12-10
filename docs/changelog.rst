@@ -16,6 +16,7 @@ Added
   location map or based on landuse/hydrography thresholds. PR #846
 - **setup_map_sum**: method to prepare a map by summing layers in staticmaps.
 - **setup_soilmaps**: Added support to estimate field capacity based on a PTF using soilgrids data. PTF is based on Tóth et al. (2015), similar to the PTF for theta_s. (#797)
+- **setup_lulcmaps**, **setup_lulcmaps_from_vector** and **setup_lulcmaps_with_paddy**: docstrings now link to the default lookup tables on GitHub and to the parameter lookup tables documentation.
 
 Fixed
 -----
@@ -37,6 +38,7 @@ Removed
 
 Changed
 -------
+- Changed the default Feddes critical pressure head ``h2`` from -100 cm to -25 cm in the v1.0 land-use mapping tables.
 - Updated slope standard names for Wflow.jl v1.1: renamed ``river__slope`` to ``river_bottom_surface__slope`` (SBM and sediment) and added default ``subsurface_bottom_surface__slope = "land_slope"`` for SBM models, including v1.0 to v1.1 config upgrades. (#851)
 
 v1.1.0 (18 August 2026)
