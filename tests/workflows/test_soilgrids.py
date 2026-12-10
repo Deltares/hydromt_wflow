@@ -96,5 +96,5 @@ def test_compute_soil_water_param_theta_fc(soil_fn: str, n_layers: int):
 
     assert param.shape == (2, 2)
     assert param_sl.sizes["sl"] == n_layers
-    # Hard coded expected value due to calling thetafc_toth 
+    # Hard coded expected value due to calling thetafc_toth
     np.testing.assert_allclose(param.values, np.full((2, 2), 0.299126), atol=1e-6)
