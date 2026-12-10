@@ -50,7 +50,7 @@ project {
         param("wflow.dev.branch", "main")
         param("wflow.release.branch", "release/v1.1")
         param("hydromt_wflow.dev.branch", "main")
-        param("hydromt_wflow.release.branch", "release/v1.1")
+        param("hydromt_wflow.release.branch", "release/v1.2")
         param("wflow.oldest.supported.release", "v1.1.0")
 
         // Who gets paged when a nightly run breaks.

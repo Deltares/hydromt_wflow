@@ -11,7 +11,6 @@ import geopandas as gpd
 import hydromt
 import numpy as np
 import pandas as pd
-import pyflwdir
 import xarray as xr
 from hydromt import hydromt_step
 from hydromt.error import NoDataException, NoDataStrategy
@@ -94,7 +93,7 @@ class WflowSbmModel(WflowBaseModel):
             "river__length": "river_length",
             "river__width": "river_width",
             "river_bank_water__depth": "river_depth",
-            "river__slope": "river_slope",
+            "river_bottom_surface__slope": "river_slope",
             "river_bank_water__elevation": "river_bank_elevation",
         },
         river_depth_kwargs: dict | None = None,
@@ -364,8 +363,7 @@ class WflowSbmModel(WflowBaseModel):
         Additionally, note that the same input elevation map should be used for river
         bankfull elevation and land elevation when using local_inertial land routing.
 
-        Requires :py:meth:`setup_rivers` to be executed beforehand
-        (with ``river_routing`` set to "local_inertial").
+        Requires :py:meth:`setup_rivers` to be executed beforehand.
 
         Adds model layers:
 
@@ -373,6 +371,16 @@ class WflowSbmModel(WflowBaseModel):
             third dimension [m3] (for 1D floodplains)
         * **river_bank_elevation** map: hydrologically conditioned elevation [m+REF]
           (for 2D floodplains)
+
+        For 1D floodplains, the ``floodplain_bottom_surface__slope`` config entry is
+        also set to point to the river slope map, as the floodplain slope is for now
+        assumed to be equal to the river slope. This entry is only required when
+        ``river_routing`` is "kinematic_wave", but it is always added for 1D floodplains
+        to make switching between river routing options easy.
+
+        1D floodplains are supported with ``river_routing`` set to "local_inertial",
+        "kinematic_wave" or "manning_staggered". 2D floodplains are only supported
+        with ``river_routing`` set to "local_inertial".
 
         Required setup methods:
 
@@ -411,30 +419,32 @@ class WflowSbmModel(WflowBaseModel):
         pyflwdir.FlwdirRaster.dem_adjust
         setup_rivers
         """
-        if self.config.get_value("model.river_routing") != "local_inertial":
+        r_list = ["1d", "2d"]
+        if floodplain_type not in r_list:
             raise ValueError(
-                "Floodplains (1d or 2d) are currently only supported with \
-local inertial river routing"
+                f'floodplain_type="{floodplain_type}" unknown. Select from {r_list}.'
             )
+
+        river_routing = self.config.get_value("model.river_routing")
+        supported_routing = {
+            "1d": ["local_inertial", "kinematic_wave", "manning_staggered"],
+            "2d": ["local_inertial"],
+        }[floodplain_type]
+        if river_routing not in supported_routing:
+            raise ValueError(
+                f"{floodplain_type.upper()} floodplains are only supported with "
+                f'river_routing in {supported_routing}, got "{river_routing}".'
+            )
+
         # update self._MAPS and self._WFLOW_NAMES with user defined output names
         var = "floodplain_water__sum_of_volume_per_depth"
         if var in output_names:
             self._update_naming({var: output_names[var]})
 
-        r_list = ["1d", "2d"]
-        if floodplain_type not in r_list:
-            raise ValueError(
-                f'river_routing="{floodplain_type}" unknown. Select from {r_list}.'
-            )
-
         # Adjust settings based on floodplain_type selection
         if floodplain_type == "1d":
             floodplain_1d = True
             land_routing = "kinematic_wave"
-
-            if not hasattr(pyflwdir.FlwdirRaster, "ucat_volume"):
-                logger.warning("This method requires pyflwdir >= 0.5.6")
-                return
 
             logger.info("Preparing 1D river floodplain_volume map.")
 
@@ -451,13 +461,13 @@ local inertial river routing"
             )
             if new_river_upa is None:
                 raise ValueError(
-                    "No value for `river_upa` specified, and the value cannot \
-be inferred from the grid attributes"
+                    "No value for `river_upa` specified, and the value cannot "
+                    "be inferred from the grid attributes"
                 )
             elif new_river_upa != river_upa and river_upa is not None:
                 raise ValueError(
-                    f"Value specified for river_upa ({river_upa}) is different from \
-the value found in the grid ({new_river_upa})"
+                    f"Value specified for river_upa ({river_upa}) is different from "
+                    f"the value found in the grid ({new_river_upa})"
                 )
             logger.debug(f"Using river_upa value value of: {new_river_upa}")
 
@@ -476,15 +486,22 @@ the value found in the grid ({new_river_upa})"
             # flood_depth values is not working properly if this is the case
             if self._MAPS["floodplain_volume"] in self.staticmaps.data:
                 logger.warning(
-                    "Layer `floodplain_volume` already in grid, removing layer \
-and `flood_depth` dimension to ensure correctly \
-setting new flood_depth dimensions"
+                    "Layer `floodplain_volume` already in grid, removing layer "
+                    "and `flood_depth` dimension to ensure correctly "
+                    "setting new flood_depth dimensions"
                 )
                 self._grid = self._grid.drop_dims("flood_depth")
 
             da_fldpln.name = self._MAPS["floodplain_volume"]
             self.staticmaps.set(da_fldpln)
             self._update_config_variable_name(da_fldpln.name)
+
+            # Only required for river_routing="kinematic_wave", but always added for
+            # 1D floodplains so the river routing can easily be switched.
+            # The floodplain slope is for now set equal to the river slope.
+            self.config.set(
+                "input.static.floodplain_bottom_surface__slope", self._MAPS["rivslp"]
+            )
 
         elif floodplain_type == "2d":
             floodplain_1d = False
@@ -1256,7 +1273,12 @@ setting new flood_depth dimensions"
         Lookup table `lulc_mapping_fn` columns are converted to lulc classes model
         parameters based on literature. The data is remapped at its original resolution
         and then resampled to the model resolution using the average value, unless noted
-        differently.
+        differently. The default lookup tables can be inspected and used as a template
+        in the
+        `HydroMT-Wflow repository <https://github.com/Deltares/hydromt_wflow/tree/main/hydromt_wflow/data/lulc>`_,
+        see also :ref:`parameter lookup tables <lulc_lookup_tables>`.
+        Parameter values may differ per region (e.g. a forest in the Amazon versus the
+        Alps), so consider adapting them to your study area.
 
         For vegetation_crop_factor, land use types without any vegetation (e.g. water,
         bare soil) should have a crop factor equivalent to the nodata value. After
@@ -1725,211 +1747,273 @@ setting new flood_depth dimensions"
 
         self._set_landuse_on_staticmaps(landuse_maps, lulc_vars, output_names_suffix)
 
-    # @hydromt_step
-    # def setup_ponding_from_map(
-    #     self,
-    #     pond_fn: str | xr.DataArray | gpd.GeoDataFrame,
-    #     pond_level: float = 0.2,
-    #     output_name: str = "ponding_level",
-    # ):
-    #     """
-    #     Set up ponding level map based on provided pond location map.
+    @hydromt_step
+    def setup_ponding_from_map(
+        self,
+        pond_fn: str | xr.DataArray | gpd.GeoDataFrame,
+        pond_level: float = 0.2,
+        output_name: str = "ponding_level",
+    ):
+        """
+        Set up ponding level map based on provided pond location map.
 
-    #     The pond location map can be provided as a raster or vector dataset that will
-    #     be reprojected / rasterized to the model resolution. The ponding level will be
-    #     assigned to the cells where ponding is present, and the minimum ponding level
-    #     will be assigned to the cells where ponding is not present.
+        The pond location map can be provided as a raster or vector dataset that will
+        be reprojected / rasterized to the model resolution. The ponding level will be
+        assigned to the cells where ponding is present, and the minimum ponding level
+        will be assigned to the cells where ponding is not present.
 
-    #     For raster data, all non-nodata values will be considered as pond locations.
-    #     For vector data, all geometries will be considered as pond locations.
+        For raster data, all non-nodata values will be considered as pond locations.
+        For vector data, all geometries will be considered as pond locations.
 
-    #     Adds model layers:
+        WARNING: ponding will have limited effect if reinfiltration of overland flow
+        is disabled. Make sure your reference run has reinfiltration enabled if you want
+        to study the impact of ponds.
 
-    #     * **ponding_level** map: Ponding level [m]
-    #         Based on provided pond location map.
+        Adds model layers:
 
-    #     Required setup methods:
+        * **ponding_level** map: Ponding level [m]
+            Based on provided pond location map.
 
-    #     * :py:meth:`~WflowSbmModel.setup_basemaps`
+        Required setup methods:
 
-    #     Parameters
-    #     ----------
-    #     pond_fn : str, Path, xr.DataArray, gpd.GeoDataFrame
-    #         RasterDataArray, GeoDataFrame or name in data catalog to the ponding
-    #         location data.
-    #     pond_level : float, optional
-    #         Ponding level to be assigned to cells where ponding is present [m], by
-    #         default 0.2 m.
-    #     output_name : str, optional
-    #         Name of the output ponding level map, by default "ponding_level".
-    #     """
-    #     logger.info("Preparing ponding map based on provided pond location map.")
-    #     wflow_var = "land_surface_water_flow_threshold__depth"
+        * :py:meth:`~WflowSbmModel.setup_basemaps`
 
-    #     # Read ponding location data
-    #     pond_data = self._get_raster_or_vector_data(
-    #         pond_fn, data_name="Ponding location"
-    #     )
+        Parameters
+        ----------
+        pond_fn : str, Path, xr.DataArray, gpd.GeoDataFrame
+            RasterDataArray, GeoDataFrame or name in data catalog to the ponding
+            location data.
+        pond_level : float, optional
+            Ponding level to be assigned to cells where ponding is present [m], by
+            default 0.2 m.
+        output_name : str, optional
+            Name of the output ponding level map, by default "ponding_level".
+        """
+        logger.info("Preparing ponding map based on provided pond location map.")
+        wflow_var = "land_surface_depression__max_depth"
 
-    #     # Rasterize ponding data if vector
-    #     if isinstance(pond_data, gpd.GeoDataFrame):
-    #         pond_data = self.staticmaps.data.raster.rasterize(
-    #             pond_data,
-    #             col_name="index",
-    #             nodata=-9999,
-    #             all_touched=False,
-    #         )
+        # Read ponding location data
+        pond_data = self._get_raster_or_vector_data(
+            pond_fn, data_name="Ponding location"
+        )
 
-    #     # Create pond mask
-    #     pond_mask = pond_data != pond_data.raster.nodata
+        # Rasterize ponding data if vector
+        if isinstance(pond_data, gpd.GeoDataFrame):
+            # First get fraction of wflow cells covered by ponds
+            pond_fraction = self.staticmaps.data.raster.rasterize_geometry(
+                pond_data,
+                method="fraction",
+                nodata=0,
+            )
+            # hydromt bug, frac can be > 1
+            pond_fraction = pond_fraction.clip(min=0, max=1)
+            # Rasterize to wflow grid
+            pond_data = self.staticmaps.data.raster.rasterize(
+                pond_data,
+                col_name="index",
+                nodata=-9999,
+                all_touched=False,
+            )
+        else:
+            pond_fraction = None
 
-    #     # Create ponding level map
-    #     ponding_level = workflows.ponding_level_from_suitability(
-    #         suitability=pond_mask,
-    #         ds_like=self.staticmaps.data,
-    #         pond_level=pond_level,
-    #         basin_mask_name=self._MAPS["basins"],
-    #     )
+        # Create pond mask
+        pond_mask = pond_data != pond_data.raster.nodata
 
-    #     self._update_naming({wflow_var: output_name})
-    #     # Set the grid
-    #     self.staticmaps.set(ponding_level.rename(output_name))
+        # Create ponding level map
+        ponding_level = workflows.ponding_level_from_suitability(
+            suitability=pond_mask,
+            ds_like=self.staticmaps.data,
+            pond_level=pond_level,
+            pond_fraction=pond_fraction,
+            basin_mask_name=self._MAPS["basins"],
+        )
 
-    #     # Update config
-    #     self.config.set("model.reinfiltration_surfacewater__flag", True)
-    #     self._update_config_variable_name(output_name)
+        self._update_naming({wflow_var: output_name})
+        # Set the grid
+        self.staticmaps.set(ponding_level.rename(output_name))
 
-    # @hydromt_step
-    # def setup_ponding_from_thresholds(
-    #     self,
-    #     lulc_fn: str | Path | xr.DataArray,
-    #     hydrography_fn: str | Path | xr.DataArray | xr.Dataset | None = None,
-    #     lulc_classes: list[int] | None = None,
-    #     elevtn_range: tuple[float, float] | None = None,
-    #     slope_range: tuple[float, float] | None = None,
-    #     hand_range: tuple[float, float] | None = None,
-    #     pond_level: float = 0.2,
-    #     river_upa: float | None = None,
-    #     output_name: str = "ponding_level",
-    # ):
-    #     """
-    #     Set up ponding map based on suitability thresholds.
+        # Check reinfiltration flag
+        flag = self.config.get_value(
+            "model.land_surface_water_reinfiltration__flag", False
+        )
+        if not flag:
+            logger.warning(
+                "Reinfiltration flag is not set. Effect of ponding will be limited. "
+                "When enabling the reinfiltration flag, we suggest first checking "
+                "model results before adding ponding."
+            )
+        # Update config
+        self._update_config_variable_name(output_name)
 
-    #     The ponding map is derived based on a combination of topographic and landuse
-    #     criteria. The topographic criteria are based on the elevation, slope and hand
-    #     maps, and the landuse criteria are based on the landuse map. For each criterion,  # noqa: E501
-    #     a range of suitable values can be defined, and the final ponding suitability is  # noqa: E501
-    #     determined by the intersection of all criteria.
+    @hydromt_step
+    def setup_ponding_from_thresholds(
+        self,
+        lulc_fn: str | Path | xr.DataArray | None = None,
+        hydrography_fn: str | Path | xr.DataArray | xr.Dataset | None = None,
+        mask_fn: str | Path | gpd.GeoDataFrame | None = None,
+        lulc_classes: list[int] | None = None,
+        elevtn_range: tuple[float, float] | None = None,
+        slope_range: tuple[float, float] | None = None,
+        hand_range: tuple[float, float] | None = None,
+        pond_level: float = 0.2,
+        river_upa: float | None = None,
+        output_name: str = "ponding_level",
+    ):
+        """
+        Set up ponding map based on suitability thresholds.
 
-    #     Adds model layers:
+        The ponding map is derived based on a combination of topographic and landuse
+        criteria. The topographic criteria are based on the elevation, slope and hand
+        maps, and the landuse criteria are based on the landuse map. For each criterion,
+        a range of suitable values can be defined, and the final ponding suitability is
+        determined by the intersection of all criteria (at the resolution of the
+        original data or at hydrography data if both landuse and hydrography data are
+        provided.)
 
-    #     * **ponding_level** map: Ponding level [m]
-    #         Derived from topographic and landuse criteria.
+        The suitability map can be applied to the whole basin or to a specific subarea
+        within the basin by providing a polygon layer in ``mask_fn``.
 
-    #     Required setup methods:
+        WARNING: ponding will have limited effect if reinfiltration of overland flow
+        is disabled. Make sure your reference run has reinfiltration enabled if you want
+        to study the impact of ponds.
 
-    #     * :py:meth:`~WflowSbmModel.setup_rivers`
+        Adds model layers:
 
-    #     Parameters
-    #     ----------
-    #     lulc_fn : str, Path, xr.DataArray
-    #         RasterDataset or name in data catalog / path to landuse map. This is used to  # noqa: E501
-    #         derive the landuse criteria if `lulc_classes` are provided.
-    #     hydrography_fn : str, Path, xr.DataArray, xr.Dataset
-    #         RasterDataset or name in data catalog / path to hydrography data. This is
-    #         used to derive the slope and hand maps if slope_range and hand_range are
-    #         provided.
+        * **ponding_level** map: Ponding level [m]
+            Derived from topographic and landuse criteria.
 
-    #         * Required variables: 'elevtn' [m]
-    #         * Optional variables: 'flwdir', 'lndslp' [m/m], 'hand' [m], 'uparea' [km2]
+        Required setup methods:
 
-    #     lulc_classes : list[int], optional
-    #         List of landuse classes that are suitable for ponding, by default None (no
-    #         criterion).
+        * :py:meth:`~WflowSbmModel.setup_rivers`
 
-    #         * Required variable: 'landuse' [-]
+        Parameters
+        ----------
+        lulc_fn : str, Path, xr.DataArray
+            RasterDataset or name in data catalog / path to landuse map. This is used to
+            derive the landuse criteria if `lulc_classes` are provided.
+        hydrography_fn : str, Path, xr.DataArray, xr.Dataset
+            RasterDataset or name in data catalog / path to hydrography data. This is
+            used to derive the slope and hand maps if slope_range and hand_range are
+            provided.
 
-    #     elevtn_range : tuple[float, float], optional
-    #         Range of suitable elevation values for ponding [m], by default None (no
-    #         criterion).
-    #     slope_range : tuple[float, float], optional
-    #         Range of suitable slope values for ponding [m/m], by default None (no
-    #         criterion).
-    #     hand_range : tuple[float, float], optional
-    #         Range of suitable hand values for ponding [m], by default None (no
-    #         criterion).
-    #     pond_level : float, optional
-    #         Ponding level to be assigned to suitable cells, by default 0.2 m.
-    #     river_upa : float, optional
-    #         Upstream area threshold for river cells [km2], by default None as it should  # noqa: E501
-    #         be determined from staticmaps. Used to define drains for hand calculation.
-    #     output_name : str, optional
-    #         Name of the output ponding level map, by default "ponding_level".
-    #     """
-    #     logger.info("Preparing ponding map based on suitability thresholds.")
-    #     wflow_var = "land_surface_water_flow_threshold__depth"
+            * Required variables: 'elevtn' [m]
+            * Optional variables: 'flwdir', 'lndslp' [m/m], 'hand' [m], 'uparea' [km2]
 
-    #     # Read hydrography data if needed
-    #     if any([elevtn_range, slope_range, hand_range]):
-    #         if hydrography_fn is None:
-    #             raise ValueError(
-    #                 "Hydrography data is required to apply elevation, slope or hand "
-    #                 "criteria. Please provide a hydrography dataset with the "
-    #                 "`hydrography_fn` argument."
-    #             )
-    #         else:
-    #             hydro_data = self.data_catalog.get_rasterdataset(
-    #                 hydrography_fn,
-    #                 geom=self.region,
-    #                 buffer=2,
-    #                 single_var_as_array=False,
-    #             )
-    #     else:
-    #         hydro_data = None
+        mask_fn: str | Path | gpd.GeoDataFrame | None = None,
+            GeoDataFrame or name in data catalog / path to (basin) mask. This is used to
+            limit the ponding calculation to the specified (basin) area. If None, the
+            entire region is considered.
+        lulc_classes : list[int], optional
+            List of landuse classes that are suitable for ponding, by default None (no
+            criterion).
 
-    #     # Read landuse data if needed
-    #     if lulc_classes is not None:
-    #         landuse = self.data_catalog.get_rasterdataset(
-    #             lulc_fn, geom=self.region, buffer=2, variables=["landuse"]
-    #         )
+            * Required variable: 'landuse' [-]
 
-    #     # Check for river_upa
-    #     wflow_river_upa = self.staticmaps.data[self._MAPS["rivmsk"]].attrs.get(
-    #         "river_upa", river_upa
-    #     )
-    #     if river_upa is not None and wflow_river_upa != river_upa:
-    #         logger.warning(
-    #             f"Provided river_upa value {river_upa} is different from the one in "
-    #             f"staticmaps {wflow_river_upa}. The value from staticmaps will be used."  # noqa: E501
-    #         )
+        elevtn_range : tuple[float, float], optional
+            Range of suitable elevation values for ponding [m], by default None (no
+            criterion).
+        slope_range : tuple[float, float], optional
+            Range of suitable slope values for ponding [m/m], by default None (no
+            criterion).
+        hand_range : tuple[float, float], optional
+            Range of suitable hand values for ponding [m], by default None (no
+            criterion).
+        pond_level : float, optional
+            Ponding level to be assigned to suitable cells, by default 0.2 m.
+        river_upa : float, optional
+            Upstream area threshold for river cells [km2], by default None as it should
+            be determined from staticmaps. Used to define drains for hand calculation.
+        output_name : str, optional
+            Name of the output ponding level map, by default "ponding_level".
+        """
+        logger.info("Preparing ponding map based on suitability thresholds.")
+        wflow_var = "land_surface_depression__max_depth"
 
-    #     # Derive ponding suitability based on criteria
-    #     ponding_suitability = workflows.nbs_suitability_from_thresholds(
-    #         landuse=landuse if lulc_classes is not None else None,
-    #         hydro_data=hydro_data,
-    #         lulc_classes=lulc_classes,
-    #         elevtn_range=elevtn_range,
-    #         slope_range=slope_range,
-    #         hand_range=hand_range,
-    #         river_upa=wflow_river_upa,
-    #         basin_mask=self.staticmaps.data[self._MAPS["basins"]],
-    #     )
+        # Read hydrography data if needed
+        if any([elevtn_range, slope_range, hand_range]):
+            if hydrography_fn is None:
+                raise ValueError(
+                    "Hydrography data is required to apply elevation, slope or hand "
+                    "criteria. Please provide a hydrography dataset with the "
+                    "`hydrography_fn` argument."
+                )
+            else:
+                hydro_data = self.data_catalog.get_rasterdataset(
+                    hydrography_fn,
+                    geom=self.region,
+                    buffer=2,
+                    single_var_as_array=False,
+                )
+        else:
+            hydro_data = None
 
-    #     # Assign ponding level based on suitability
-    #     ponding_level = workflows.ponding_level_from_suitability(
-    #         suitability=ponding_suitability,
-    #         ds_like=self.staticmaps.data,
-    #         pond_level=pond_level,
-    #         basin_mask_name=self._MAPS["basins"],
-    #     )
+        # Read landuse data if needed
+        if lulc_classes is not None:
+            if lulc_fn is None:
+                raise ValueError(
+                    "Landuse data is required to apply landuse criteria. "
+                    "Please provide a landuse dataset with the `lulc_fn` argument."
+                )
+            landuse = self.data_catalog.get_rasterdataset(
+                lulc_fn, geom=self.region, buffer=2, variables=["landuse"]
+            )
 
-    #     self._update_naming({wflow_var: output_name})
-    #     # Set the grid
-    #     self.staticmaps.set(ponding_level.rename(output_name))
+        # Read mask if needed
+        if mask_fn is not None:
+            nbs_mask = self.data_catalog.get_geodataframe(
+                mask_fn, geom=self.region, buffer=1e4
+            )
+        else:
+            nbs_mask = None
 
-    #     # Update config
-    #     self.config.set("model.reinfiltration_surfacewater__flag", True)
-    #     self._update_config_variable_name(output_name)
+        # Check for river_upa
+        wflow_river_upa = self.staticmaps.data[self._MAPS["rivmsk"]].attrs.get(
+            "river_upa", river_upa
+        )
+        if river_upa is not None and wflow_river_upa != river_upa:
+            logger.warning(
+                f"Provided river_upa value {river_upa} is different from the one in "
+                f"staticmaps {wflow_river_upa}. The value from staticmaps will be used."
+            )
+
+        # Derive ponding suitability based on criteria
+        ponding_suitability = workflows.nbs_suitability_from_thresholds(
+            landuse=landuse if lulc_classes is not None else None,
+            hydro_data=hydro_data,
+            lulc_classes=lulc_classes,
+            elevtn_range=elevtn_range,
+            slope_range=slope_range,
+            hand_range=hand_range,
+            river_upa=wflow_river_upa,
+            nbs_mask=nbs_mask,
+            basin_mask=self.staticmaps.data[self._MAPS["basins"]],
+        )
+
+        # Assign ponding level based on suitability
+        ponding_level = workflows.ponding_level_from_suitability(
+            suitability=ponding_suitability,
+            ds_like=self.staticmaps.data,
+            pond_level=pond_level,
+            basin_mask_name=self._MAPS["basins"],
+        )
+
+        self._update_naming({wflow_var: output_name})
+        # Set the grid
+        self.staticmaps.set(ponding_level.rename(output_name))
+
+        # Check reinfiltration flag
+        flag = self.config.get_value(
+            "model.land_surface_water_reinfiltration__flag", False
+        )
+        if not flag:
+            logger.warning(
+                "Reinfiltration flag is not set. Effect of ponding will be limited. "
+                "When enabling the reinfiltration flag, we suggest first checking "
+                "model results before adding ponding."
+            )
+        # Update config
+        self._update_config_variable_name(output_name)
 
     @hydromt_step
     def setup_laimaps(

@@ -18,15 +18,12 @@ snow__flag = true
 cold_start__flag = true
 reservoir__flag = true
 glacier__flag = true
+land_surface_water_reinfiltration__flag = false
 kinematic_wave__adaptive_time_step_flag = false
 river_kinematic_wave__time_step = 900
 land_kinematic_wave__time_step = 3600
 river_routing = "kinematic_wave"
-soil_layer__thickness = [
-    100,
-    300,
-    800,
-]
+soil_layer__thickness = [100, 300, 800]
 
 [state]
 path_input = "instate/instates.nc"
@@ -60,10 +57,11 @@ outlets = "outlets"
 gauges_grdc = "gauges_grdc"
 
 [input.static]
+subsurface_bottom_surface__slope = "land_slope"
 land_surface__elevation = "land_elevation"
 land_surface__slope = "land_slope"
 river__length = "river_length"
-river__slope = "river_slope"
+river_bottom_surface__slope = "river_slope"
 river__width = "river_width"
 river_bank_water__depth = "river_depth"
 river_water_flow__manning_n_parameter = "river_manning_n"

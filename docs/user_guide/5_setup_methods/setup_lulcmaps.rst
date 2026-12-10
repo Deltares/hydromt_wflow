@@ -38,6 +38,8 @@ The following methods are available:
   ``target_conductivity`` for that layer.
 
 
+.. _lulc_lookup_tables:
+
 Parameter lookup tables
 -----------------------
 The parameter values for each land use / land cover class need to be defined in lookup tables.
@@ -357,7 +359,7 @@ Parameters related to vegetation evaporation and transpiration.
 | feddes_h1       | Critical pressure head h1 - anorexic condition [cm] | 100 (paddy) - 0 (other)         | `van Dam et al. (1997) <https://edepot.wur.nl/222782>`_                                       |
 |                 |                                                     |                                 | `Singh et al. (2003) <https://www.academia.edu/download/102602419/19325.pdf>`_                |
 +-----------------+-----------------------------------------------------+---------------------------------+-----------------------------------------------------------------------------------------------+
-| feddes_h2       | Critical pressure head h2 - field capacity [cm]     | 55 (paddy) - -100 (other)       | `van Dam et al. (1997) <https://edepot.wur.nl/222782>`_                                       |
+| feddes_h2       | Critical pressure head h2 [cm]                      | 55 (paddy) - -25 (other)        | `van Dam et al. (1997) <https://edepot.wur.nl/222782>`_                                       |
 |                 |                                                     |                                 | `Singh et al. (2003) <https://www.academia.edu/download/102602419/19325.pdf>`_                |
 +-----------------+-----------------------------------------------------+---------------------------------+-----------------------------------------------------------------------------------------------+
 | feddes_h3_high  | Critical pressure head h3 (high) [cm]               | -160 (paddy) - -400 (other)     | `van Dam et al. (1997) <https://edepot.wur.nl/222782>`_                                       |
@@ -501,10 +503,8 @@ Feddes root water uptake
 ************************
 
 Critical pressure heads for rice are taken after Singh et al. (2003). For other vegetation,
-the default values from Wflow.jl are used. These are now vegetation independent and are taken
-as the default complete saturation (h1=0 cm), field capacity (h2=-100 cm) and wilting point
-(h4=-16000 cm). The h3 values are set to -400 cm (high) and -1000 cm (low) but these are largely
-dependent on the type of vegetation.
+the default values from Wflow.jl are used: complete saturation
+(h1=0 cm) and wilting point (h4=-16000 cm), which are vegetation independent. The h2 value is set to -25 cm, and the h3 values are set to -400 cm (high) and -1000 cm (low), these parameters are largely dependent on the type of vegetation.
 
 Examples can be found in annexes C and D of Van Dam et al. (1997). Here are examples for
 the most common crops [cm]:
