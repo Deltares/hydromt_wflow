@@ -527,7 +527,7 @@ soil_ksat_vertical_factor layer corrects the vertical conductivity
 </ul>
 </section>
 <section id="parameter-lookup-tables">
-<h2>Parameter lookup tables<a class="headerlink" href="#parameter-lookup-tables" title="Link to this heading">#</a></h2>
+<span id="lulc-lookup-tables"></span><h2>Parameter lookup tables<a class="headerlink" href="#parameter-lookup-tables" title="Link to this heading">#</a></h2>
 <p>The parameter values for each land use / land cover class need to be defined in lookup tables.
 HydroMT provides some default lookup tables for the following LULC classification systems:</p>
 <ul class="simple">
@@ -1137,8 +1137,8 @@ with LAI.</p>
 <a class="reference external" href="https://www.academia.edu/download/102602419/19325.pdf">Singh et al. (2003)</a></p></td>
 </tr>
 <tr class="row-even"><td><p>feddes_h2</p></td>
-<td><p>Critical pressure head h2 - field capacity [cm]</p></td>
-<td><p>55 (paddy) - -100 (other)</p></td>
+<td><p>Critical pressure head h2 [cm]</p></td>
+<td><p>55 (paddy) - -25 (other)</p></td>
 <td><p><a class="reference external" href="https://edepot.wur.nl/222782">van Dam et al. (1997)</a>
 <a class="reference external" href="https://www.academia.edu/download/102602419/19325.pdf">Singh et al. (2003)</a></p></td>
 </tr>
@@ -1311,10 +1311,8 @@ of 1.0 for grass.</p>
 <section id="feddes-root-water-uptake">
 <h4>Feddes root water uptake<a class="headerlink" href="#feddes-root-water-uptake" title="Link to this heading">#</a></h4>
 <p>Critical pressure heads for rice are taken after Singh et al. (2003). For other vegetation,
-the default values from Wflow.jl are used. These are now vegetation independent and are taken
-as the default complete saturation (h1=0 cm), field capacity (h2=-100 cm) and wilting point
-(h4=-16000 cm). The h3 values are set to -400 cm (high) and -1000 cm (low) but these are largely
-dependent on the type of vegetation.</p>
+the default values from Wflow.jl are used: complete saturation
+(h1=0 cm) and wilting point (h4=-16000 cm), which are vegetation independent. The h2 value is set to -25 cm, and the h3 values are set to -400 cm (high) and -1000 cm (low), these parameters are largely dependent on the type of vegetation.</p>
 <p>Examples can be found in annexes C and D of Van Dam et al. (1997). Here are examples for
 the most common crops [cm]:</p>
 <div class="pst-scrollable-table-container"><table class="table">

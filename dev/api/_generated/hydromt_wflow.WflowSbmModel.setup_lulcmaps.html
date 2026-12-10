@@ -691,7 +691,12 @@ bare soil) should have a crop factor equivalent to the nodata value. After
 mapping and resampling, the nodata values will be filled with 1.</p>
 <p>Currently, if <cite>lulc_fn</cite> is set to the “vito”, “globcover”, “esa_worldcover”
 “corine” or “glmnco”, default lookup tables are available and will be used if
-<cite>lulc_mapping_fn</cite> is not provided.</p>
+<cite>lulc_mapping_fn</cite> is not provided. The default tables can be inspected and
+used as a template for your own table in the
+<a class="reference external" href="https://github.com/Deltares/hydromt_wflow/tree/main/hydromt_wflow/data/lulc">HydroMT-Wflow repository</a>,
+see also <a class="reference internal" href="../../user_guide/5_setup_methods/setup_lulcmaps.html#lulc-lookup-tables"><span class="std std-ref">parameter lookup tables</span></a>.
+Parameter values may differ per region (e.g. a forest in the Amazon versus the
+Alps), so consider adapting them to your study area.</p>
 <p>Adds model layers:</p>
 <ul class="simple">
 <li><dl class="simple">

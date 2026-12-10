@@ -687,7 +687,9 @@ or at a higher resolution specified in <code class="docutils literal notranslate
 <p>Lookup table <cite>lulc_mapping_fn</cite> columns are converted to lulc classes model
 parameters based on literature. The data is remapped at its original resolution
 and then resampled to the model resolution using the average value, unless noted
-differently.</p>
+differently. See the
+<a class="reference external" href="https://github.com/Deltares/hydromt_wflow/tree/main/hydromt_wflow/data/lulc">default lookup tables</a>
+for examples and <a class="reference internal" href="../../user_guide/5_setup_methods/setup_lulcmaps.html#lulc-lookup-tables"><span class="std std-ref">parameter lookup tables</span></a>.</p>
 <p>For vegetation_crop_factor, land use types without any vegetation (e.g. water,
 bare soil) should have a crop factor equivalent to the nodata value. After
 mapping and resampling, the nodata values will be filled with 1.</p>
