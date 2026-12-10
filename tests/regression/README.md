@@ -232,35 +232,36 @@ The TeamCity configuration lives in `.teamcity/settings.kts` (Kotlin DSL version
 
 ### Build configurations
 
-| Name | Trigger | Profile | Wflow.jl version |
-| --- | --- | --- | --- |
-| System test (PR check, latest release) | Every PR to `main` / `release/*` | `pr` | latest release branch |
-| System test (PR check, wflow main) | Every PR to `main` / `release/*` | `pr` | `main` |
-| System test (Nightly, Wflow main) | Daily 02:00 | `all` | `main` |
-| System test (Nightly, Wflow latest release) | Daily 03:00 | `all` | latest release branch |
-| System test (Nightly, Wflow oldest supported) | Daily 04:00 | `all` | pinned oldest supported tag |
+| Name | Trigger | Profile | hydromt_wflow branch | Wflow.jl version |
+| --- | --- | --- | --- | --- |
+| System test (PR check, release) | PRs targeting the hydromt_wflow release branch (`hydromt_wflow.release.branch`) | `pr` | release branch | latest build of the Wflow.jl release branch (`wflow.release.branch`) |
+| System test (PR check, dev) | PRs targeting `main` (`hydromt_wflow.dev.branch`) | `pr` | `main` | latest build of Wflow.jl `main` |
+| System test (Nightly, Wflow main) | Daily 02:00 | `all` | `main` | `main` |
+| System test (Nightly, Wflow latest release) | Daily 03:00 | `all` | `main` | latest release branch |
+| System test (Nightly, Wflow oldest supported) | Daily 04:00 | `all` | `main` | pinned oldest supported tag |
 
 PR builds publish a GitHub commit status check. Nightly builds have email notification
 configured (currently disabled pending TeamCity setup).
 
 ### Expected PR check behaviour
 
-Both PR checks run against the same hydromt_wflow commit but use different Wflow.jl
-versions (latest release vs main). It is **expected that one of them can fail** and
-this is not necessarily a problem with hydromt_wflow.
+The two PR checks are mutually exclusive: which one runs depends on the branch the PR
+targets, and each one pairs hydromt_wflow with the matching Wflow.jl line:
+
+| PR target branch | Check that runs | Wflow.jl version |
+| --- | --- | --- |
+| hydromt_wflow release branch | System test (PR check, release) | Wflow.jl release branch (release vs release) |
+| hydromt_wflow `main` | System test (PR check, dev) | Wflow.jl `main` (dev vs dev) |
 
 Wflow.jl does not guarantee backwards-compatible config changes between versions. A
 renamed parameter or changed default in the kernel can break the model run entirely.
 hydromt_wflow handles config upgrades for users, but these regression tests deliberately
 use the raw build output — they test the model output, not the upgrade path.
 
-This means:
-
-| Scenario | Meaning |
-| --- | --- |
-| Both checks pass | No breaking changes in either Wflow.jl version. |
-| One check fails | A breaking change was introduced in that Wflow.jl version. Monitor it; coordinate with the Wflow.jl team when merging. |
-| Both checks fail | A problem in hydromt_wflow itself. Must be fixed before merging. |
+Because each PR is only tested against its matching Wflow.jl version, a failing check
+means hydromt_wflow and that Wflow.jl version are out of sync (either a regression in
+hydromt_wflow or a breaking change in Wflow.jl). It must be resolved before merging; if
+it is caused by a breaking Wflow.jl change, coordinate with the Wflow.jl team.
 
 ### Build steps per configuration
 
@@ -298,26 +299,30 @@ Changes take effect when the file is committed and TeamCity picks up the update.
 
 ### Project-level version parameters
 
-At the top of `settings.kts` the project block defines three parameters:
+At the top of `settings.kts` the project block defines five parameters:
 
 ```kotlin
-param("wflow.dev.branch",               "main")
-param("wflow.latest.release",           "release/v1.0")
-param("wflow.oldest.supported.release", "v1.0.0")
+param("wflow.dev.branch", "refs/heads/main")
+param("wflow.release.branch", "refs/heads/release/v1.1")
+param("hydromt_wflow.dev.branch", "refs/heads/main")
+param("hydromt_wflow.release.branch", "refs/heads/release/v1.1")
+param("wflow.oldest.supported.release", "v1.1.0")
 ```
 
-These are the only values that need to change when Wflow.jl ships a new release.
+These are the only values that need to change when Wflow.jl or hydromt_wflow ships a new release.
 
 | Parameter | What it controls | How to update |
 | --- | --- | --- |
-| `wflow.dev.branch` | Branch on Wflow.jl used by the dev nightly and dev PR check. | Change only if the development branch is renamed (currently always `main`). |
-| `wflow.latest.release` | Release *branch* tracked by the stable PR check and the latest-release nightly. Points to a branch (e.g. `release/v1.0`), so "latest build on that branch" is always resolved automatically — no bump needed for patch releases. | Update to the new branch name when a new minor/major release branch is cut on Wflow.jl (e.g. `release/v1.0` → `release/v2.0`). |
+| `wflow.dev.branch` | Wflow.jl branch used by the dev PR check and the dev nightly. | Change only if the development branch is renamed (currently always `main`). |
+| `wflow.release.branch` | Wflow.jl release *branch* used by the release PR check and the latest-release nightly. Points to a branch (e.g. `refs/heads/release/v1.1`), so "latest build on that branch" is always resolved automatically — no bump needed for patch releases. | Update to the new branch name when a new minor/major release branch is cut on Wflow.jl. |
+| `hydromt_wflow.dev.branch` | hydromt_wflow PR target branch handled by the dev PR check; also the branch the nightlies run on. | Change only if the development branch is renamed (currently always `main`). |
+| `hydromt_wflow.release.branch` | hydromt_wflow PR target branch handled by the release PR check. Must not overlap with `hydromt_wflow.dev.branch`. | Update to the new branch name when a new hydromt_wflow release branch is cut. |
 | `wflow.oldest.supported.release` | Exact *tag* used by the oldest-supported nightly. Pinned intentionally — it will not move until you change this. | Bump to the new oldest tag when the support window advances (e.g. drop v1.0.0, make v1.1.0 the new floor). Agree the new floor with the Wflow.jl team first. |
 
 ### When Wflow.jl cuts a new release
 
 1. A new `release/vX.Y` branch is created on Wflow.jl.
-2. Update `wflow.latest.release` to `"release/vX.Y"` in `settings.kts`.
+2. Update `wflow.release.branch` to `"refs/heads/release/vX.Y"` in `settings.kts`.
 3. If the previous latest release now becomes the oldest supported, update
    `wflow.oldest.supported.release` to the appropriate tag (e.g. `"v1.0.0"`).
    If the previous oldest is now dropped from support, bump it to the new floor.
@@ -327,6 +332,8 @@ These are the only values that need to change when Wflow.jl ships a new release.
 
 ### When hydromt_wflow cuts a new release
 
-No changes to `settings.kts` are needed. The suite always runs against the current
-commit via `DslContext.settingsRoot`, so PR checks and nightlies automatically cover
-the new release branch once it is pushed.
+1. Update `hydromt_wflow.release.branch` to `"refs/heads/release/vX.Y"` in `settings.kts`
+   so the release PR check handles PRs to the new branch (and no longer to the old one).
+2. Make sure `wflow.release.branch` points to the matching Wflow.jl release branch, so
+   the release PR check keeps testing release vs release.
+3. The VCS root already includes `refs/heads/release/*`, so no branch spec change is needed.
