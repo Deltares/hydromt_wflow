@@ -118,6 +118,9 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
         "wflow_name": "glacier_firn_accumulation__snowpack_dry_snow_leq_depth_fraction",
     },
     # vegetation
+    "vegetation_gap_fraction": {
+        "wflow_name": "vegetation_canopy__gap_fraction",
+    },
     "vegetation_gash_e_r": {
         "wflow_name": "vegetation_canopy_water__mean_evaporation_to_mean_precipitation_ratio",  # noqa: E501
     },
@@ -138,6 +141,9 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
     "vegetation_wood_storage": {
         "wflow_name": "vegetation_wood_water__storage_capacity",
         "hydromt_name": "wood_storage",
+    },
+    "vegetation_water_storage": {
+        "wflow_name": "vegetation_water__storage_capacity",
     },
     "vegetation_crop_factor": {
         "wflow_name": "vegetation__crop_factor",
@@ -195,6 +201,10 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
     "soil_theta_s": {
         "wflow_name": "soil_water__saturated_volume_fraction",
         "hydromt_name": "theta_s",
+    },
+    "soil_theta_fc": {
+        "wflow_name": "soil_water__field_capacity_volume_fraction",
+        "hydromt_name": "theta_fc",
     },
     "soil_max_leakage": {
         "wflow_name": "soil_water_saturated_zone_bottom__max_leakage_volume_flux",
