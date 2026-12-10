@@ -1273,7 +1273,12 @@ class WflowSbmModel(WflowBaseModel):
         Lookup table `lulc_mapping_fn` columns are converted to lulc classes model
         parameters based on literature. The data is remapped at its original resolution
         and then resampled to the model resolution using the average value, unless noted
-        differently.
+        differently. The default lookup tables can be inspected and used as a template
+        in the
+        `HydroMT-Wflow repository <https://github.com/Deltares/hydromt_wflow/tree/main/hydromt_wflow/data/lulc>`_,
+        see also :ref:`parameter lookup tables <lulc_lookup_tables>`.
+        Parameter values may differ per region (e.g. a forest in the Amazon versus the
+        Alps), so consider adapting them to your study area.
 
         For vegetation_crop_factor, land use types without any vegetation (e.g. water,
         bare soil) should have a crop factor equivalent to the nodata value. After
