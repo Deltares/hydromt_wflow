@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.2.0.dev0" />
+  <meta name="docsearch:version" content="1.0.3.dev0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -491,12 +491,14 @@
                   
   <section id="setup-ponding">
 <h1>Setup Ponding<a class="headerlink" href="#setup-ponding" title="Link to this heading">#</a></h1>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>The methods <code class="docutils literal notranslate"><span class="pre">setup_ponding_from_map</span></code> and <code class="docutils literal notranslate"><span class="pre">setup_ponding_from_threshold</span></code>
-will be added in a future release when wflow.jl supports it. The
-documentation for these methods is already included here in anticipation
-of that support.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Adding ponds to the model will have a very limited effect if reinfiltration of overland
+flow is not active in the model configuration (<code class="docutils literal notranslate"><span class="pre">model.land_surface_water_reinfiltration__flag:</span> <span class="pre">true</span></code>).
+Because activating reinfiltration may significantly impact model results, the setup_ponding
+methods will only check if reinfiltration is active without enforcing it. We strongly advise
+that users ensure reinfiltration is active in their reference model configuration before setting up
+ponding.</p>
 </div>
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">#</a></h2>
@@ -530,7 +532,9 @@ or all features for a vector).</p></li>
 and a suitability map derived from landuse and/or hydrography criteria. The topographic
 criteria are based on the elevation, slope and hand maps, and the landuse criteria are
 based on the landuse map. For each criterion, a range of suitable values can be defined,
-and the final ponding suitability is determined by the intersection of all criteria.</p></li>
+and the final ponding suitability is determined by the intersection of all criteria.
+The suitability map can be applied to the whole basin or to a specific subarea within
+the basin by providing a polygon layer in <code class="docutils literal notranslate"><span class="pre">mask_fn</span></code>.</p></li>
 </ul>
 <p>In <code class="docutils literal notranslate"><span class="pre">setup_ponding_from_thresholds</span></code>, the suitability map is derived by combining landuse
 classes with elevation criteria. Elevation criteria including ranges in elevation, slope and

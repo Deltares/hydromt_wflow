@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.2.0.dev0" />
+  <meta name="docsearch:version" content="1.0.3.dev0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -463,6 +463,8 @@
 <h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><strong>setup_agroforestry</strong>: possibility to convert only selected landuse classes to agroforestry within polygons.</p></li>
+<li><p><strong>setup_ponding_from_map</strong> and <strong>setup_ponding_from_thresholds</strong>: methods to prepare ponding level based on a raster/vector
+location map or based on landuse/hydrography thresholds. PR #846</p></li>
 <li><p><strong>setup_map_sum</strong>: method to prepare a map by summing layers in staticmaps.</p></li>
 <li><p><strong>setup_soilmaps</strong>: Added support to estimate field capacity based on a PTF using soilgrids data. PTF is based on Tóth et al. (2015), similar to the PTF for theta_s. (#797)</p></li>
 </ul>
@@ -497,8 +499,6 @@ in the naming table and in the v0 to v1 upgrade. Issue #854 (#885)</p></li>
 <ul class="simple">
 <li><p><strong>setup_agroforestry</strong>: method to add agroforestry areas to landuse maps and update related vegetation parameters. PR #2</p></li>
 <li><p><strong>setup_subbasins</strong>: method to delineate subbasins based on streamorder, pfafstetter or area threshold. PR #7</p></li>
-<li><p><strong>setup_ponding_from_map</strong> and <strong>setup_ponding_from_thresholds</strong>: methods to prepare ponding level based on a raster/vector
-location map or based on landuse/hydrography thresholds. PR #22</p></li>
 <li><p><strong>setup_grid_from_geodataset</strong>: method to set static/cyclic/forcing grid data from a geodataset. PR #20</p></li>
 <li><p>Before writing the forcing to disk, throw an error for any missing values (#748)</p></li>
 <li><p>Added upgrade support for the latest Wflow.jl v1.1 (#765)</p></li>

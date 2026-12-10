@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.2.0.dev0" />
+  <meta name="docsearch:version" content="1.0.3.dev0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -407,6 +407,8 @@
 <li class="toctree-l2"><a class="reference internal" href="_generated/hydromt_wflow.WflowSbmModel.setup_ksathorfrac.html">hydromt_wflow.WflowSbmModel.setup_ksathorfrac</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_generated/hydromt_wflow.WflowSbmModel.setup_ksatver_vegetation.html">hydromt_wflow.WflowSbmModel.setup_ksatver_vegetation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_generated/hydromt_wflow.WflowSbmModel.setup_agroforestry.html">hydromt_wflow.WflowSbmModel.setup_agroforestry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/hydromt_wflow.WflowSbmModel.setup_ponding_from_map.html">hydromt_wflow.WflowSbmModel.setup_ponding_from_map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/hydromt_wflow.WflowSbmModel.setup_ponding_from_thresholds.html">hydromt_wflow.WflowSbmModel.setup_ponding_from_thresholds</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_generated/hydromt_wflow.WflowSbmModel.setup_allocation_areas.html">hydromt_wflow.WflowSbmModel.setup_allocation_areas</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_generated/hydromt_wflow.WflowSbmModel.setup_allocation_surfacewaterfrac.html">hydromt_wflow.WflowSbmModel.setup_allocation_surfacewaterfrac</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_generated/hydromt_wflow.WflowSbmModel.setup_domestic_demand.html">hydromt_wflow.WflowSbmModel.setup_domestic_demand</a></li>
@@ -798,17 +800,16 @@ To know more about this, see <a class="reference internal" href="advanced/base-m
 <section id="nature-based-solutions">
 <h3>Nature-Based Solutions<a class="headerlink" href="#nature-based-solutions" title="Link to this heading">#</a></h3>
 <p>Defines methods to add nature-based solutions (NBS) such as agroforestry, or ponding areas, and update related parameters.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>The methods <code class="docutils literal notranslate"><span class="pre">setup_ponding_from_map</span></code> and <code class="docutils literal notranslate"><span class="pre">setup_ponding_from_threshold</span></code>
-will be added in a future release when wflow.jl supports it. The
-documentation for these methods is already included here in anticipation
-of that support.</p>
-</div>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="_generated/hydromt_wflow.WflowSbmModel.setup_agroforestry.html#hydromt_wflow.WflowSbmModel.setup_agroforestry" title="hydromt_wflow.WflowSbmModel.setup_agroforestry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WflowSbmModel.setup_agroforestry</span></code></a>(agroforestry_fn)</p></td>
 <td><p>Add agroforestry to landuse maps and parameters.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_generated/hydromt_wflow.WflowSbmModel.setup_ponding_from_map.html#hydromt_wflow.WflowSbmModel.setup_ponding_from_map" title="hydromt_wflow.WflowSbmModel.setup_ponding_from_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WflowSbmModel.setup_ponding_from_map</span></code></a>(pond_fn)</p></td>
+<td><p>Set up ponding level map based on provided pond location map.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_generated/hydromt_wflow.WflowSbmModel.setup_ponding_from_thresholds.html#hydromt_wflow.WflowSbmModel.setup_ponding_from_thresholds" title="hydromt_wflow.WflowSbmModel.setup_ponding_from_thresholds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WflowSbmModel.setup_ponding_from_thresholds</span></code></a>([...])</p></td>
+<td><p>Set up ponding map based on suitability thresholds.</p></td>
 </tr>
 </tbody>
 </table>

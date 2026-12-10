@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.2.0.dev0" />
+  <meta name="docsearch:version" content="1.0.3.dev0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -407,6 +407,8 @@
 <li class="toctree-l2"><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_ksathorfrac.html">hydromt_wflow.WflowSbmModel.setup_ksathorfrac</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_ksatver_vegetation.html">hydromt_wflow.WflowSbmModel.setup_ksatver_vegetation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_agroforestry.html">hydromt_wflow.WflowSbmModel.setup_agroforestry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_ponding_from_map.html">hydromt_wflow.WflowSbmModel.setup_ponding_from_map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_ponding_from_thresholds.html">hydromt_wflow.WflowSbmModel.setup_ponding_from_thresholds</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_allocation_areas.html">hydromt_wflow.WflowSbmModel.setup_allocation_areas</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_allocation_surfacewaterfrac.html">hydromt_wflow.WflowSbmModel.setup_allocation_surfacewaterfrac</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_domestic_demand.html">hydromt_wflow.WflowSbmModel.setup_domestic_demand</a></li>
@@ -858,6 +860,12 @@ If there are no <cite>SpatialModelComponent</cite> it will raise a warning that 
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_pet_forcing.html#hydromt_wflow.WflowSbmModel.setup_pet_forcing" title="hydromt_wflow.WflowSbmModel.setup_pet_forcing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">setup_pet_forcing</span></code></a>(pet_fn[, chunksize])</p></td>
 <td><p>Prepare PET forcing from existig PET data.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_ponding_from_map.html#hydromt_wflow.WflowSbmModel.setup_ponding_from_map" title="hydromt_wflow.WflowSbmModel.setup_ponding_from_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">setup_ponding_from_map</span></code></a>(pond_fn[, ...])</p></td>
+<td><p>Set up ponding level map based on provided pond location map.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_ponding_from_thresholds.html#hydromt_wflow.WflowSbmModel.setup_ponding_from_thresholds" title="hydromt_wflow.WflowSbmModel.setup_ponding_from_thresholds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">setup_ponding_from_thresholds</span></code></a>([lulc_fn, ...])</p></td>
+<td><p>Set up ponding map based on suitability thresholds.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_precip_forcing.html#hydromt_wflow.WflowSbmModel.setup_precip_forcing" title="hydromt_wflow.WflowSbmModel.setup_precip_forcing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">setup_precip_forcing</span></code></a>(precip_fn[, ...])</p></td>
 <td><p>Generate gridded precipitation forcing at model resolution.</p></td>
