@@ -293,9 +293,9 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
     "subsurface_slope": {
         "wflow_name": "subsurface_bottom_surface__slope",
     },
-    # "land_pond_threshold": { # https://github.com/Deltares/hydromt_wflow/pull/808#discussion_r3613338478
-    #     "wflow_name": "land_surface_water_flow_threshold__depth",
-    # },
+    "land_pond_depth": {
+        "wflow_name": "land_surface_depression__max_depth",
+    },
     # river
     "floodplain_volume": {
         "wflow_name": "floodplain_water__sum_of_volume_per_depth",
