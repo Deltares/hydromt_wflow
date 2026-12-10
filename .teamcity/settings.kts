@@ -47,10 +47,10 @@ project {
         //   that branch without needing a manual bump per patch release.
         // - wflow.oldest.supported.release is pinned to an exact *tag* - bump
         //   this by hand when the oldest release we still support changes.
-        param("wflow.dev.branch", "refs/heads/main")
-        param("wflow.release.branch", "refs/heads/release/v1.1")
-        param("hydromt_wflow.dev.branch", "refs/heads/main")
-        param("hydromt_wflow.release.branch", "refs/heads/release/v1.1")
+        param("wflow.dev.branch", "main")
+        param("wflow.release.branch", "release/v1.1")
+        param("hydromt_wflow.dev.branch", "main")
+        param("hydromt_wflow.release.branch", "release/v1.1")
         param("wflow.oldest.supported.release", "v1.1.0")
 
         // Who gets paged when a nightly run breaks.
