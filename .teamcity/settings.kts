@@ -15,8 +15,8 @@ This file is meant to live in hydromt_wflow's own .teamcity/ directory (versione
 
 Five build configurations, one template stack:
 
-  SystemTestPrCheckStable   - hydromt_wflow PR -> GitHub check, uses latest wflow.jl release
-  SystemTestPrCheckDev      - hydromt_wflow PR -> GitHub check, uses wflow.jl@main
+  SystemTestPrCheckStable   - hydromt_wflow PR targeting the release branch -> GitHub check, uses the wflow.jl release branch (release vs release)
+  SystemTestPrCheckDev      - hydromt_wflow PR targeting main -> GitHub check, uses wflow.jl@main (dev vs dev)
   SystemTestDev             - nightly schedule, uses wflow.jl@main, full profile
   SystemTestLatestRelease   - nightly schedule, uses latest wflow.jl release, full profile
   SystemTestOldestSupported - nightly schedule, uses oldest supported wflow.jl release, full profile
@@ -42,14 +42,16 @@ project {
 
     params {
         // Explicit version pins agreed with the Wflow.jl team.
-        // - wflow.latest.release tracks a release *branch* on the wflow_cli
+        // - wflow.release.branch tracks a release *branch* on the wflow_cli
         //   build config, so "latest" always resolves to the newest build on
         //   that branch without needing a manual bump per patch release.
         // - wflow.oldest.supported.release is pinned to an exact *tag* - bump
         //   this by hand when the oldest release we still support changes.
         param("wflow.dev.branch", "main")
-        param("wflow.latest.release", "release/v1.0")
-        param("wflow.oldest.supported.release", "v1.0.0")
+        param("wflow.release.branch", "release/v1.1")
+        param("hydromt_wflow.dev.branch", "main")
+        param("hydromt_wflow.release.branch", "release/v1.2")
+        param("wflow.oldest.supported.release", "v1.1.0")
 
         // Who gets paged when a nightly run breaks.
         // There's no hydromt_wflow PR to attach a GitHub check to in that
@@ -67,25 +69,25 @@ project {
 
 object SystemTestPrCheckStable : BuildType({
     templates(WflowSystemTestTemplate, GitHubPrTemplate, WflowWindowsAgentTemplate)
-    name = "System test (PR check, latest release)"
-    description = "Runs on every hydromt_wflow PR against the latest supported Wflow.jl release and publishes a GitHub check."
+    name = "System test (PR check, release)"
+    description = "Runs on hydromt_wflow PRs targeting %hydromt_wflow.release.branch% against the latest build of the Wflow.jl %wflow.release.branch% branch (release vs release) and publishes a GitHub check."
 
     params {
-        param("wflow.cli.branch.filter", "+:%wflow.latest.release%")
-        param("hydromt_wflow.pr.target.branch.filter", "+:refs/heads/release/*")
+        param("wflow.cli.branch.filter", "+:%wflow.release.branch%")
+        param("hydromt_wflow.pr.target.branch.filter", "+:%hydromt_wflow.release.branch%")
         param("regression.profile", "pr")
-        text("status.check.name", "Regression test (Wflow.jl @ %wflow.latest.release%)", allowEmpty = false)
+        text("status.check.name", "Regression test (Wflow.jl @ %wflow.release.branch%)", allowEmpty = false)
     }
 })
 
 object SystemTestPrCheckDev : BuildType({
     templates(WflowSystemTestTemplate, GitHubPrTemplate, WflowWindowsAgentTemplate)
-    name = "System test (PR check, wflow main)"
-    description = "Runs on every hydromt_wflow PR against the latest build from Wflow.jl main and publishes a GitHub check."
+    name = "System test (PR check, dev)"
+    description = "Runs on hydromt_wflow PRs targeting %hydromt_wflow.dev.branch% against the latest build of Wflow.jl %wflow.dev.branch% (dev vs dev) and publishes a GitHub check."
 
     params {
         param("wflow.cli.branch.filter", "+:%wflow.dev.branch%")
-        param("hydromt_wflow.pr.target.branch.filter", "+:refs/heads/main")
+        param("hydromt_wflow.pr.target.branch.filter", "+:%hydromt_wflow.dev.branch%")
         param("regression.profile", "pr")
         text("status.check.name", "Regression test (Wflow.jl @ %wflow.dev.branch%)", allowEmpty = false)
     }
@@ -109,7 +111,7 @@ object SystemTestDev : BuildType({
             }
             triggerBuild = always()
             withPendingChangesOnly = false
-            branchFilter = "+:<default>"
+            branchFilter = "%hydromt_wflow.dev.branch%"
         }
     }
 })
@@ -117,10 +119,10 @@ object SystemTestDev : BuildType({
 object SystemTestLatestRelease : BuildType({
     templates(WflowSystemTestTemplate, WflowWindowsAgentTemplate) // WflowJlEmailTemplate,
     name = "System test (Nightly, Wflow latest release)"
-    description = "Nightly run using the latest build of the Wflow.jl %wflow.latest.release% release branch and the full regression profile."
+    description = "Nightly run using the latest build of the Wflow.jl %wflow.release.branch% release branch and the full regression profile."
 
     params {
-        param("wflow.cli.branch.filter", "+:%wflow.latest.release%")
+        param("wflow.cli.branch.filter", "+:%wflow.release.branch%")
         param("regression.profile", "all")
     }
 
@@ -132,7 +134,7 @@ object SystemTestLatestRelease : BuildType({
             }
             triggerBuild = always()
             withPendingChangesOnly = false
-            branchFilter = "+:<default>"
+            branchFilter = "%hydromt_wflow.dev.branch%"
         }
     }
 })
@@ -155,7 +157,7 @@ object SystemTestOldestSupported : BuildType({
             }
             triggerBuild = always()
             withPendingChangesOnly = false
-            branchFilter = "+:<default>"
+            branchFilter = "%hydromt_wflow.dev.branch%"
         }
     }
 })
