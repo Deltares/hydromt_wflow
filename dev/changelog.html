@@ -487,9 +487,15 @@ in the naming table and in the v0 to v1 upgrade. Issue #854 (#885)</p></li>
 </section>
 <section id="removed">
 <h3>Removed<a class="headerlink" href="#removed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Removed the Wflow.jl <code class="docutils literal notranslate"><span class="pre">subsurface_water__specific_yield</span></code> parameter mapping, which was replaced in Wflow.jl v1.1 by drainable and dynamic fillable porosity.</p></li>
+</ul>
 </section>
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Updated slope standard names for Wflow.jl v1.1: renamed <code class="docutils literal notranslate"><span class="pre">river__slope</span></code> to <code class="docutils literal notranslate"><span class="pre">river_bottom_surface__slope</span></code> (SBM and sediment) and added default <code class="docutils literal notranslate"><span class="pre">subsurface_bottom_surface__slope</span> <span class="pre">=</span> <span class="pre">&quot;land_slope&quot;</span></code> for SBM models, including v1.0 to v1.1 config upgrades. (#851)</p></li>
+</ul>
 </section>
 </section>
 <section id="v1-1-0-18-august-2026">
