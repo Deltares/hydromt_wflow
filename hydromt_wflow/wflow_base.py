@@ -485,7 +485,7 @@ skipping adding gauge specific outputs to the toml."
             "river_location__mask": "river_mask",
             "river__length": "river_length",
             "river__width": "river_width",
-            "river__slope": "river_slope",
+            "river_bottom_surface__slope": "river_slope",
             "river__depth": "river_depth",
         },
     ):
@@ -780,7 +780,12 @@ and will soon be removed. '
 
         Currently, if `lulc_fn` is set to the "vito", "globcover", "esa_worldcover"
         "corine" or "glmnco", default lookup tables are available and will be used if
-        `lulc_mapping_fn` is not provided.
+        `lulc_mapping_fn` is not provided. The default tables can be inspected and
+        used as a template for your own table in the
+        `HydroMT-Wflow repository <https://github.com/Deltares/hydromt_wflow/tree/main/hydromt_wflow/data/lulc>`_,
+        see also :ref:`parameter lookup tables <lulc_lookup_tables>`.
+        Parameter values may differ per region (e.g. a forest in the Amazon versus the
+        Alps), so consider adapting them to your study area.
 
         Adds model layers:
 
@@ -916,7 +921,9 @@ and will soon be removed. '
         Lookup table `lulc_mapping_fn` columns are converted to lulc classes model
         parameters based on literature. The data is remapped at its original resolution
         and then resampled to the model resolution using the average value, unless noted
-        differently.
+        differently. See the
+        `default lookup tables <https://github.com/Deltares/hydromt_wflow/tree/main/hydromt_wflow/data/lulc>`_
+        for examples and :ref:`parameter lookup tables <lulc_lookup_tables>`.
 
         For vegetation_crop_factor, land use types without any vegetation (e.g. water,
         bare soil) should have a crop factor equivalent to the nodata value. After

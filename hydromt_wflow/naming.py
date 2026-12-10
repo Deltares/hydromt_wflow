@@ -202,6 +202,10 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
         "wflow_name": "soil_water__saturated_volume_fraction",
         "hydromt_name": "theta_s",
     },
+    "soil_theta_fc": {
+        "wflow_name": "soil_water__field_capacity_volume_fraction",
+        "hydromt_name": "theta_fc",
+    },
     "soil_max_leakage": {
         "wflow_name": "soil_water_saturated_zone_bottom__max_leakage_volume_flux",
     },
@@ -286,9 +290,12 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
         "wflow_name": "land_surface__slope",
         "hydromt_name": "lndslp",
     },
-    # "land_pond_threshold": { # https://github.com/Deltares/hydromt_wflow/pull/808#discussion_r3613338478
-    #     "wflow_name": "land_surface_water_flow_threshold__depth",
-    # },
+    "subsurface_slope": {
+        "wflow_name": "subsurface_bottom_surface__slope",
+    },
+    "land_pond_depth": {
+        "wflow_name": "land_surface_depression__max_depth",
+    },
     # river
     "floodplain_volume": {
         "wflow_name": "floodplain_water__sum_of_volume_per_depth",
@@ -316,8 +323,11 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
         "wflow_name": "river_water_flow__manning_n_parameter",
     },
     "river_slope": {
-        "wflow_name": "river__slope",
+        "wflow_name": "river_bottom_surface__slope",
         "hydromt_name": "rivslp",
+    },
+    "floodplain_slope": {
+        "wflow_name": "floodplain_bottom_surface__slope",
     },
     "river_width": {
         "wflow_name": "river__width",
@@ -406,7 +416,7 @@ WFLOW_NAMES: dict[str, dict[str, str | None]] = {
         "wflow_name": "river_water__infiltration_conductance",
     },
     "groundwater_specific_yield": {
-        "wflow_name": "subsurface_water__specific_yield",
+        "wflow_name": None,
     },
     "groundwater_f": {
         "wflow_name": "subsurface__horizontal_saturated_hydraulic_conductivity_scale_parameter",  # noqa: E501
@@ -557,7 +567,7 @@ WFLOW_SEDIMENT_NAMES: dict[str, dict[str, str | None]] = {
         "hydromt_name": "rivlen",
     },
     "river_slope": {
-        "wflow_name": "river__slope",
+        "wflow_name": "river_bottom_surface__slope",
         "hydromt_name": "rivslp",
     },
     "river_width": {
@@ -851,10 +861,11 @@ def _create_hydromt_wflow_mapping(
                 wflow_to_staticmap[wflow_var] = custom_name
 
     # 4. Invert wflow_to_staticmap to get {staticmap_name: wflow_variable}
-    staticmap_to_wflow = {
-        staticmap_name: wflow_var
-        for wflow_var, staticmap_name in wflow_to_staticmap.items()
-    }
+    # Use setdefault so canonical entries (e.g. land_surface__slope) are not
+    # overwritten when multiple Wflow variables share a staticmap layer.
+    staticmap_to_wflow: dict[str, str] = {}
+    for wflow_var, staticmap_name in wflow_to_staticmap.items():
+        staticmap_to_wflow.setdefault(staticmap_name, wflow_var)
 
     return hydromt_to_staticmap, staticmap_to_wflow
 
