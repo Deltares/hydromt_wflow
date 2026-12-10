@@ -438,7 +438,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">hydromt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pyflwdir</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hydromt</span><span class="w"> </span><span class="kn">import</span> <span class="n">hydromt_step</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hydromt.error</span><span class="w"> </span><span class="kn">import</span> <span class="n">NoDataException</span><span class="p">,</span> <span class="n">NoDataStrategy</span>
@@ -804,8 +803,7 @@
 <span class="sd">        Additionally, note that the same input elevation map should be used for river</span>
 <span class="sd">        bankfull elevation and land elevation when using local_inertial land routing.</span>
 
-<span class="sd">        Requires :py:meth:`setup_rivers` to be executed beforehand</span>
-<span class="sd">        (with ``river_routing`` set to "local_inertial").</span>
+<span class="sd">        Requires :py:meth:`setup_rivers` to be executed beforehand.</span>
 
 <span class="sd">        Adds model layers:</span>
 
@@ -813,6 +811,16 @@
 <span class="sd">            third dimension [m3] (for 1D floodplains)</span>
 <span class="sd">        * **river_bank_elevation** map: hydrologically conditioned elevation [m+REF]</span>
 <span class="sd">          (for 2D floodplains)</span>
+
+<span class="sd">        For 1D floodplains, the ``floodplain_bottom_surface__slope`` config entry is</span>
+<span class="sd">        also set to point to the river slope map, as the floodplain slope is for now</span>
+<span class="sd">        assumed to be equal to the river slope. This entry is only required when</span>
+<span class="sd">        ``river_routing`` is "kinematic_wave", but it is always added for 1D floodplains</span>
+<span class="sd">        to make switching between river routing options easy.</span>
+
+<span class="sd">        1D floodplains are supported with ``river_routing`` set to "local_inertial",</span>
+<span class="sd">        "kinematic_wave" or "manning_staggered". 2D floodplains are only supported</span>
+<span class="sd">        with ``river_routing`` set to "local_inertial".</span>
 
 <span class="sd">        Required setup methods:</span>
 
@@ -851,30 +859,32 @@
 <span class="sd">        pyflwdir.FlwdirRaster.dem_adjust</span>
 <span class="sd">        setup_rivers</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">get_value</span><span class="p">(</span><span class="s2">"model.river_routing"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"local_inertial"</span><span class="p">:</span>
+        <span class="n">r_list</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"1d"</span><span class="p">,</span> <span class="s2">"2d"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">floodplain_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">r_list</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"Floodplains (1d or 2d) are currently only supported with </span><span class="se">\</span>
-<span class="s2">local inertial river routing"</span>
+                <span class="sa">f</span><span class="s1">'floodplain_type="</span><span class="si">{</span><span class="n">floodplain_type</span><span class="si">}</span><span class="s1">" unknown. Select from </span><span class="si">{</span><span class="n">r_list</span><span class="si">}</span><span class="s1">.'</span>
             <span class="p">)</span>
+
+        <span class="n">river_routing</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">get_value</span><span class="p">(</span><span class="s2">"model.river_routing"</span><span class="p">)</span>
+        <span class="n">supported_routing</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"1d"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"local_inertial"</span><span class="p">,</span> <span class="s2">"kinematic_wave"</span><span class="p">,</span> <span class="s2">"manning_staggered"</span><span class="p">],</span>
+            <span class="s2">"2d"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"local_inertial"</span><span class="p">],</span>
+        <span class="p">}[</span><span class="n">floodplain_type</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">river_routing</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">supported_routing</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">floodplain_type</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2"> floodplains are only supported with "</span>
+                <span class="sa">f</span><span class="s1">'river_routing in </span><span class="si">{</span><span class="n">supported_routing</span><span class="si">}</span><span class="s1">, got "</span><span class="si">{</span><span class="n">river_routing</span><span class="si">}</span><span class="s1">".'</span>
+            <span class="p">)</span>
+
         <span class="c1"># update self._MAPS and self._WFLOW_NAMES with user defined output names</span>
         <span class="n">var</span> <span class="o">=</span> <span class="s2">"floodplain_water__sum_of_volume_per_depth"</span>
         <span class="k">if</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">output_names</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_update_naming</span><span class="p">({</span><span class="n">var</span><span class="p">:</span> <span class="n">output_names</span><span class="p">[</span><span class="n">var</span><span class="p">]})</span>
 
-        <span class="n">r_list</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"1d"</span><span class="p">,</span> <span class="s2">"2d"</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">floodplain_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">r_list</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s1">'river_routing="</span><span class="si">{</span><span class="n">floodplain_type</span><span class="si">}</span><span class="s1">" unknown. Select from </span><span class="si">{</span><span class="n">r_list</span><span class="si">}</span><span class="s1">.'</span>
-            <span class="p">)</span>
-
         <span class="c1"># Adjust settings based on floodplain_type selection</span>
         <span class="k">if</span> <span class="n">floodplain_type</span> <span class="o">==</span> <span class="s2">"1d"</span><span class="p">:</span>
             <span class="n">floodplain_1d</span> <span class="o">=</span> <span class="kc">True</span>
             <span class="n">land_routing</span> <span class="o">=</span> <span class="s2">"kinematic_wave"</span>
-
-            <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">pyflwdir</span><span class="o">.</span><span class="n">FlwdirRaster</span><span class="p">,</span> <span class="s2">"ucat_volume"</span><span class="p">):</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"This method requires pyflwdir &gt;= 0.5.6"</span><span class="p">)</span>
-                <span class="k">return</span>
 
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Preparing 1D river floodplain_volume map."</span><span class="p">)</span>
 
@@ -891,13 +901,13 @@
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">new_river_upa</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">"No value for `river_upa` specified, and the value cannot </span><span class="se">\</span>
-<span class="s2">be inferred from the grid attributes"</span>
+                    <span class="s2">"No value for `river_upa` specified, and the value cannot "</span>
+                    <span class="s2">"be inferred from the grid attributes"</span>
                 <span class="p">)</span>
             <span class="k">elif</span> <span class="n">new_river_upa</span> <span class="o">!=</span> <span class="n">river_upa</span> <span class="ow">and</span> <span class="n">river_upa</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Value specified for river_upa (</span><span class="si">{</span><span class="n">river_upa</span><span class="si">}</span><span class="s2">) is different from </span><span class="se">\</span>
-<span class="s2">the value found in the grid (</span><span class="si">{</span><span class="n">new_river_upa</span><span class="si">}</span><span class="s2">)"</span>
+                    <span class="sa">f</span><span class="s2">"Value specified for river_upa (</span><span class="si">{</span><span class="n">river_upa</span><span class="si">}</span><span class="s2">) is different from "</span>
+                    <span class="sa">f</span><span class="s2">"the value found in the grid (</span><span class="si">{</span><span class="n">new_river_upa</span><span class="si">}</span><span class="s2">)"</span>
                 <span class="p">)</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Using river_upa value value of: </span><span class="si">{</span><span class="n">new_river_upa</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
@@ -916,15 +926,22 @@
             <span class="c1"># flood_depth values is not working properly if this is the case</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_MAPS</span><span class="p">[</span><span class="s2">"floodplain_volume"</span><span class="p">]</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">staticmaps</span><span class="o">.</span><span class="n">data</span><span class="p">:</span>
                 <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                    <span class="s2">"Layer `floodplain_volume` already in grid, removing layer </span><span class="se">\</span>
-<span class="s2">and `flood_depth` dimension to ensure correctly </span><span class="se">\</span>
-<span class="s2">setting new flood_depth dimensions"</span>
+                    <span class="s2">"Layer `floodplain_volume` already in grid, removing layer "</span>
+                    <span class="s2">"and `flood_depth` dimension to ensure correctly "</span>
+                    <span class="s2">"setting new flood_depth dimensions"</span>
                 <span class="p">)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span><span class="o">.</span><span class="n">drop_dims</span><span class="p">(</span><span class="s2">"flood_depth"</span><span class="p">)</span>
 
             <span class="n">da_fldpln</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_MAPS</span><span class="p">[</span><span class="s2">"floodplain_volume"</span><span class="p">]</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">staticmaps</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">da_fldpln</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_update_config_variable_name</span><span class="p">(</span><span class="n">da_fldpln</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+            <span class="c1"># Only required for river_routing="kinematic_wave", but always added for</span>
+            <span class="c1"># 1D floodplains so the river routing can easily be switched.</span>
+            <span class="c1"># The floodplain slope is for now set equal to the river slope.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
+                <span class="s2">"input.static.floodplain_bottom_surface__slope"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_MAPS</span><span class="p">[</span><span class="s2">"rivslp"</span><span class="p">]</span>
+            <span class="p">)</span>
 
         <span class="k">elif</span> <span class="n">floodplain_type</span> <span class="o">==</span> <span class="s2">"2d"</span><span class="p">:</span>
             <span class="n">floodplain_1d</span> <span class="o">=</span> <span class="kc">False</span>

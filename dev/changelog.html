@@ -513,6 +513,8 @@ in the naming table and in the v0 to v1 upgrade. Issue #854 (#885)</p></li>
 <li><p>Added ability for users to exclude reservoirs that are outside of the river network, using <cite>exclude_outside_reservoirs</cite> flag. (#777)</p></li>
 <li><p>Added a configurable fraction parameter to exclude cells that have less than a minimum threshold coverage by a waterbody when deriving the area of reservoirs in <code class="docutils literal notranslate"><span class="pre">hydromt_wflow.workflows.reservoirs</span></code> (#796)</p></li>
 <li><p>Added <code class="docutils literal notranslate"><span class="pre">hydromt_wflow</span> <span class="pre">upgrade</span></code> CLI command that copies a model to a new directory and upgrades it to the latest Wflow.jl version without requiring a model instance. (#815)</p></li>
+<li><p><strong>setup_floodplains</strong> (1D) now sets the Wflow.jl <code class="docutils literal notranslate"><span class="pre">floodplain_bottom_surface__slope</span></code> config entry, pointing to the river slope map since the floodplain slope is for now assumed equal to the river slope.</p></li>
+<li><p><strong>setup_floodplains</strong>: 1D floodplains are now also supported with <code class="docutils literal notranslate"><span class="pre">river_routing</span></code> set to “kinematic_wave” and “manning_staggered”. 2D floodplains still require “local_inertial”.</p></li>
 </ul>
 </section>
 <section id="id2">

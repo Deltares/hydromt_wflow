@@ -699,14 +699,21 @@ Note that the subgrid elevation will likely overestimate
 the floodplain storage capacity.</p>
 <p>Additionally, note that the same input elevation map should be used for river
 bankfull elevation and land elevation when using local_inertial land routing.</p>
-<p>Requires <a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_rivers.html#hydromt_wflow.WflowSbmModel.setup_rivers" title="hydromt_wflow.WflowSbmModel.setup_rivers"><code class="xref py py-meth docutils literal notranslate"><span class="pre">setup_rivers()</span></code></a> to be executed beforehand
-(with <code class="docutils literal notranslate"><span class="pre">river_routing</span></code> set to “local_inertial”).</p>
+<p>Requires <a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_rivers.html#hydromt_wflow.WflowSbmModel.setup_rivers" title="hydromt_wflow.WflowSbmModel.setup_rivers"><code class="xref py py-meth docutils literal notranslate"><span class="pre">setup_rivers()</span></code></a> to be executed beforehand.</p>
 <p>Adds model layers:</p>
 <ul class="simple">
 <li><p><strong>floodplain_volume</strong> map: map with floodplain volumes, has flood depth as             third dimension [m3] (for 1D floodplains)</p></li>
 <li><p><strong>river_bank_elevation</strong> map: hydrologically conditioned elevation [m+REF]
 (for 2D floodplains)</p></li>
 </ul>
+<p>For 1D floodplains, the <code class="docutils literal notranslate"><span class="pre">floodplain_bottom_surface__slope</span></code> config entry is
+also set to point to the river slope map, as the floodplain slope is for now
+assumed to be equal to the river slope. This entry is only required when
+<code class="docutils literal notranslate"><span class="pre">river_routing</span></code> is “kinematic_wave”, but it is always added for 1D floodplains
+to make switching between river routing options easy.</p>
+<p>1D floodplains are supported with <code class="docutils literal notranslate"><span class="pre">river_routing</span></code> set to “local_inertial”,
+“kinematic_wave” or “manning_staggered”. 2D floodplains are only supported
+with <code class="docutils literal notranslate"><span class="pre">river_routing</span></code> set to “local_inertial”.</p>
 <p>Required setup methods:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_rivers.html#hydromt_wflow.WflowSbmModel.setup_rivers" title="hydromt_wflow.WflowSbmModel.setup_rivers"><code class="xref py py-meth docutils literal notranslate"><span class="pre">setup_rivers()</span></code></a></p></li>
