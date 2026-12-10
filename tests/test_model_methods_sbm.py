@@ -569,7 +569,9 @@ def test_setup_floodplains_1d(
         == "floodplain_volume"
     )
     assert (
-        example_wflow_model.config.get_value("input.static.floodplain__slope")
+        example_wflow_model.config.get_value(
+            "input.static.floodplain_bottom_surface__slope"
+        )
         == example_wflow_model._MAPS["rivslp"]
     )
     name = example_wflow_model._MAPS["floodplain_volume"]

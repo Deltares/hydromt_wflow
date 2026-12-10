@@ -372,9 +372,9 @@ class WflowSbmModel(WflowBaseModel):
         * **river_bank_elevation** map: hydrologically conditioned elevation [m+REF]
           (for 2D floodplains)
 
-        For 1D floodplains, the ``floodplain__slope`` config entry is also set to
-        point to the river slope map, as the floodplain slope is for now assumed to
-        be equal to the river slope. This entry is only required when
+        For 1D floodplains, the ``floodplain_bottom_surface__slope`` config entry is 
+        also set to point to the river slope map, as the floodplain slope is for now 
+        assumed to be equal to the river slope. This entry is only required when
         ``river_routing`` is "kinematic_wave", but it is always added for 1D floodplains
         to make switching between river routing options easy.
 
@@ -499,7 +499,9 @@ class WflowSbmModel(WflowBaseModel):
             # Only required for river_routing="kinematic_wave", but always added for
             # 1D floodplains so the river routing can easily be switched.
             # The floodplain slope is for now set equal to the river slope.
-            self.config.set("input.static.floodplain__slope", self._MAPS["rivslp"])
+            self.config.set(
+                "input.static.floodplain_bottom_surface__slope", self._MAPS["rivslp"]
+            )
 
         elif floodplain_type == "2d":
             floodplain_1d = False
