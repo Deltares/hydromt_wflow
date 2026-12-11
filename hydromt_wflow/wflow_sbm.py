@@ -124,9 +124,10 @@ class WflowSbmModel(WflowBaseModel):
         (default = 0.27) and hp (default = 0.30) parameters. For other methods see
         :py:meth:`hydromt.workflows.river_depth`.
 
-        If ``river_routing`` is set to "local_inertial", the bankfull elevation map
-        can be conditioned based on the average cell elevation ("land_elevation")
-        or subgrid outlet pixel elevation ("meta_subgrid_elevation").
+        If ``river_routing`` is set to "local_inertial" or "manning_staggered",
+        the bankfull elevation map can be conditioned based on the average cell
+        elevation ("land_elevation") or subgrid outlet pixel elevation
+        ("meta_subgrid_elevation").
         The subgrid elevation might provide a better representation
         of the river elevation profile, however in combination with
         local_inertial land routing (see :py:meth:`setup_floodplains`)
@@ -177,7 +178,7 @@ class WflowSbmModel(WflowBaseModel):
         rivdph_method : {'gvf', 'manning', 'powlaw'}
             see :py:meth:`hydromt.workflows.river_depth` for details, by default
             "powlaw"
-        river_routing : {'kinematic_wave', 'local_inertial'}
+        river_routing : {'kinematic_wave', 'local_inertial', 'manning_staggered'}
             Routing methodology to be used, by default "kinematic_wave".
         smooth_len : float, optional
             Length [m] over which to smooth the output river width and depth,
@@ -217,7 +218,7 @@ class WflowSbmModel(WflowBaseModel):
             river_depth_kwargs=river_depth_kwargs,
         )
 
-        routing_options = ["kinematic_wave", "local_inertial"]
+        routing_options = ["kinematic_wave", "local_inertial", "manning_staggered"]
         if river_routing not in routing_options:
             raise ValueError(
                 f'river_routing="{river_routing}" unknown. '
@@ -227,7 +228,7 @@ class WflowSbmModel(WflowBaseModel):
         logger.info(f'Update wflow config model.river_routing="{river_routing}"')
         self.config.set("model.river_routing", river_routing)
 
-        if river_routing == "local_inertial":
+        if river_routing in ["local_inertial", "manning_staggered"]:
             postfix = {
                 "land_elevation": "_avg",
                 "meta_subgrid_elevation": "_subgrid",
