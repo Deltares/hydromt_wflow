@@ -468,6 +468,7 @@ location map or based on landuse/hydrography thresholds. PR #846</p></li>
 <li><p><strong>setup_map_sum</strong>: method to prepare a map by summing layers in staticmaps.</p></li>
 <li><p><strong>setup_soilmaps</strong>: Added support to estimate field capacity based on a PTF using soilgrids data. PTF is based on Tóth et al. (2015), similar to the PTF for theta_s. (#797)</p></li>
 <li><p><strong>setup_lulcmaps</strong>, <strong>setup_lulcmaps_from_vector</strong> and <strong>setup_lulcmaps_with_paddy</strong>: docstrings now link to the default lookup tables on GitHub and to the parameter lookup tables documentation.</p></li>
+<li><p><strong>setup_1dmodel_connection</strong>: the <code class="docutils literal notranslate"><span class="pre">nodes</span></code> connection method now also accepts Point geometries (eg the nodes of a Ribasim model) instead of river lines. The <code class="docutils literal notranslate"><span class="pre">id_column</span></code> option uses the 1D model node IDs as subcatchment and gauge IDs, the subbasins may cover the entire wflow model and a discharge gauge is added at every point.</p></li>
 </ul>
 </section>
 <section id="fixed">

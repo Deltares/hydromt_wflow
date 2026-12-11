@@ -697,16 +697,8 @@
     <span class="k">return</span> <span class="p">(</span><span class="n">flwdir_mask</span><span class="p">,</span> <span class="n">gdf_tributaries</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">connect_nodes</span><span class="p">(</span>
-    <span class="n">ds_model</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
-    <span class="n">gdf_riv</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span>
-    <span class="n">flwdir</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span>
-    <span class="n">flwdir_mask</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span>
-    <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Derive wflow subbasins for each 1d river node."""</span>
-    <span class="c1"># Get the nodes from gdf_riv</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Deriving subbasins based on 1D river nodes snapped to wflow river"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">derive_river_nodes</span><span class="p">(</span><span class="n">gdf_riv</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Derive the nodes (start and end points) of the 1d river lines."""</span>
     <span class="c1"># from multiline to line</span>
     <span class="n">gdf_riv</span> <span class="o">=</span> <span class="n">gdf_riv</span><span class="o">.</span><span class="n">explode</span><span class="p">(</span><span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">index_parts</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="n">nodes</span> <span class="o">=</span> <span class="p">[]</span>
@@ -719,14 +711,77 @@
     <span class="c1"># Drop duplicates geometry</span>
     <span class="n">gdf_nodes</span> <span class="o">=</span> <span class="n">gdf_nodes</span><span class="p">[</span><span class="o">~</span><span class="n">gdf_nodes</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span><span class="n">keep</span><span class="o">=</span><span class="s2">"first"</span><span class="p">)]</span>
     <span class="n">gdf_nodes</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">gdf_nodes</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">gdf_nodes</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">derive_point_nodes</span><span class="p">(</span>
+    <span class="n">ds_model</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">gdf_points</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span> <span class="n">id_column</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Derive the nodes from the 1d model Point geometries.</span>
+
+<span class="sd">    The values of `id_column` are used as node ids (numbered from 1 if None). Points</span>
+<span class="sd">    outside the wflow basin are skipped.</span>
+<span class="sd">    """</span>
+    <span class="c1"># Get the nodes and their ids</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="n">gdf_points</span><span class="p">[</span><span class="n">id_column</span><span class="p">]</span> <span class="k">if</span> <span class="n">id_column</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">gdf_points</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">gdf_nodes</span> <span class="o">=</span> <span class="n">gdf_points</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_integer_dtype</span><span class="p">(</span><span class="n">gdf_nodes</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="ow">not</span> <span class="n">gdf_nodes</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">hasnans</span>
+        <span class="ow">and</span> <span class="n">gdf_nodes</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span>
+        <span class="ow">and</span> <span class="n">gdf_nodes</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">1</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Node ids must be unique positive integers."</span><span class="p">)</span>
+    <span class="c1"># Skip the nodes outside the wflow basin</span>
+    <span class="n">idxs</span> <span class="o">=</span> <span class="n">ds_model</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">xy_to_idx</span><span class="p">(</span>
+        <span class="n">xs</span><span class="o">=</span><span class="n">gdf_nodes</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+        <span class="n">ys</span><span class="o">=</span><span class="n">gdf_nodes</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+        <span class="n">mask_outside</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">inside</span> <span class="o">=</span> <span class="n">idxs</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+    <span class="n">inside</span><span class="p">[</span><span class="n">inside</span><span class="p">]</span> <span class="o">=</span> <span class="n">ds_model</span><span class="p">[</span><span class="s2">"basins"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">flat</span><span class="p">[</span><span class="n">idxs</span><span class="p">[</span><span class="n">inside</span><span class="p">]]</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">inside</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Skipping </span><span class="si">{</span><span class="p">(</span><span class="o">~</span><span class="n">inside</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> node(s) outside the wflow basin, "</span>
+            <span class="sa">f</span><span class="s2">"ids: </span><span class="si">{</span><span class="n">gdf_nodes</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">~</span><span class="n">inside</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">inside</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"None of the nodes are within the wflow basin."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">gdf_nodes</span><span class="p">[</span><span class="n">inside</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">connect_nodes</span><span class="p">(</span>
+    <span class="n">ds_model</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+    <span class="n">gdf_nodes</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span>
+    <span class="n">flwdir</span><span class="p">:</span> <span class="n">FlwdirRaster</span><span class="p">,</span>
+    <span class="n">flwdir_mask</span><span class="p">:</span> <span class="n">FlwdirRaster</span><span class="p">,</span>
+    <span class="n">unique_cells</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Derive wflow subbasins for the nodes (indexed by their id).</span>
+
+<span class="sd">    The nodes are snapped to the wflow river. Nested nodes only get their own</span>
+<span class="sd">    incremental area. If `unique_cells` is True, nodes snapped to the same wflow river</span>
+<span class="sd">    cell raise an error. Returns the subbasin map and the snapped nodes.</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Deriving subbasins based on nodes snapped to wflow river"</span><span class="p">)</span>
     <span class="c1"># Snap the nodes to the wflow river</span>
     <span class="n">_</span><span class="p">,</span> <span class="n">idxs</span><span class="p">,</span> <span class="n">ids</span> <span class="o">=</span> <span class="n">flw</span><span class="o">.</span><span class="n">gauge_map</span><span class="p">(</span>
         <span class="n">ds_model</span><span class="p">,</span>
         <span class="n">xy</span><span class="o">=</span><span class="p">(</span><span class="n">gdf_nodes</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">gdf_nodes</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">y</span><span class="p">),</span>
+        <span class="n">ids</span><span class="o">=</span><span class="n">gdf_nodes</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">),</span>
         <span class="n">stream</span><span class="o">=</span><span class="n">ds_model</span><span class="p">[</span><span class="s2">"rivmsk"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
         <span class="n">flwdir</span><span class="o">=</span><span class="n">flwdir</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span>
+    <span class="n">same_cell</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">idxs</span><span class="p">)</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span><span class="n">keep</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
+    <span class="k">if</span> <span class="n">unique_cells</span> <span class="ow">and</span> <span class="n">same_cell</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Nodes with ids </span><span class="si">{</span><span class="n">ids</span><span class="p">[</span><span class="n">same_cell</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span><span class="si">}</span><span class="s2"> are snapped to the same "</span>
+            <span class="s2">"wflow river cell. Check the location of the nodes."</span>
+        <span class="p">)</span>
     <span class="c1"># Derive subbasins</span>
     <span class="n">da_subbasins</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">flw</span><span class="o">.</span><span class="n">basin_map</span><span class="p">(</span>
         <span class="n">ds_model</span><span class="p">,</span>
@@ -736,7 +791,13 @@
         <span class="n">stream</span><span class="o">=</span><span class="n">ds_model</span><span class="p">[</span><span class="s2">"rivmsk"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">da_subbasins</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">set_crs</span><span class="p">(</span><span class="n">ds_model</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">da_subbasins</span>
+    <span class="c1"># Snapped nodes</span>
+    <span class="n">gdf_snapped</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span>
+        <span class="n">index</span><span class="o">=</span><span class="n">ids</span><span class="p">,</span>
+        <span class="n">geometry</span><span class="o">=</span><span class="n">gpd</span><span class="o">.</span><span class="n">points_from_xy</span><span class="p">(</span><span class="o">*</span><span class="n">ds_model</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">idx_to_xy</span><span class="p">(</span><span class="n">idxs</span><span class="p">)),</span>
+        <span class="n">crs</span><span class="o">=</span><span class="n">ds_model</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">da_subbasins</span><span class="p">,</span> <span class="n">gdf_snapped</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">buffer_basin_mask</span><span class="p">(</span>
@@ -845,6 +906,39 @@
     <span class="k">return</span> <span class="n">gdf_riv</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_area_max</span><span class="p">(</span>
+    <span class="n">ds_model</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">flwdir</span><span class="p">:</span> <span class="n">FlwdirRaster</span><span class="p">,</span> <span class="n">area_max</span><span class="p">:</span> <span class="nb">float</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Derive `uparea` if missing and ensure `area_max` exceeds `river_upa`."""</span>
+    <span class="k">if</span> <span class="s2">"uparea"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds_model</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"upstream area map not found in 'ds_model' and will be derived on the fly."</span>
+        <span class="p">)</span>
+        <span class="n">uparea</span> <span class="o">=</span> <span class="n">flwdir</span><span class="o">.</span><span class="n">upstream_area</span><span class="p">(</span><span class="n">unit</span><span class="o">=</span><span class="s2">"km2"</span><span class="p">)</span>
+        <span class="n">ds_model</span><span class="p">[</span><span class="s2">"uparea"</span><span class="p">]</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Variable</span><span class="p">(</span><span class="n">ds_model</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">dims</span><span class="p">,</span> <span class="n">uparea</span><span class="p">)</span>
+
+    <span class="n">riv_upa</span> <span class="o">=</span> <span class="n">ds_model</span><span class="p">[</span><span class="s2">"rivmsk"</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"river_upa"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">riv_upa</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">riv_upa</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ds_model</span><span class="p">[</span><span class="s2">"rivmsk"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">ds_model</span><span class="p">[</span><span class="s2">"uparea"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+        <span class="n">riv_upa</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">riv_upa</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">area_max</span> <span class="o">&gt;=</span> <span class="n">riv_upa</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">area_max</span>
+
+    <span class="n">new_area_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">riv_upa</span> <span class="o">/</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.5</span>
+    <span class="c1"># Add 5% buffer to avoid getting subbasins slightly smaller than riv_upa</span>
+    <span class="c1"># and therefore which won't have river cells</span>
+    <span class="n">new_area_max</span> <span class="o">=</span> <span class="n">new_area_max</span> <span class="o">*</span> <span class="mf">1.05</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"The area_max </span><span class="si">{</span><span class="n">area_max</span><span class="si">}</span><span class="s2"> is smaller than the minimum upstream area of "</span>
+        <span class="sa">f</span><span class="s2">"the wflow river </span><span class="si">{</span><span class="n">riv_upa</span><span class="si">}</span><span class="s2"> which means tributaries will "</span>
+        <span class="s2">"not be connected to the wflow river. Changing and setting area_max to "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">new_area_max</span><span class="si">}</span><span class="s2"> km2. "</span>
+        <span class="sa">f</span><span class="s2">"To keep </span><span class="si">{</span><span class="n">area_max</span><span class="si">}</span><span class="s2"> km2 threshold, please update the wflow model to "</span>
+        <span class="s2">"include more detailed rivers."</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">new_area_max</span>
+
+
 <div class="viewcode-block" id="wflow_1dmodel_connection">
 <a class="viewcode-back" href="../../../api/advanced/workflows/_generated/hydromt_wflow.workflows.connect.wflow_1dmodel_connection.html#hydromt_wflow.workflows.connect.wflow_1dmodel_connection">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">wflow_1dmodel_connection</span><span class="p">(</span>
@@ -856,6 +950,7 @@
     <span class="n">geom_snapping_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span>
     <span class="n">add_tributaries</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">include_river_boundaries</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">id_column</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -872,7 +967,9 @@
 <span class="sd">        subcatchments are derived based on the 1driver nodes (used as gauges</span>
 <span class="sd">        locations). With this method, large tributaries can also be derived separately</span>
 <span class="sd">        using the add_tributaries option and adding a area_max threshold for the</span>
-<span class="sd">        tributaries.</span>
+<span class="sd">        tributaries. The nodes can also be provided directly as Point geometries</span>
+<span class="sd">        instead of river lines, in which case `id_column` sets the subbasin and gauge</span>
+<span class="sd">        IDs and the subbasins may cover the entire wflow model.</span>
 
 <span class="sd">    If `add_tributary` option is on, you can decide to include or exclude the upstream</span>
 <span class="sd">    boundary of the 1d river as an additional tributary using the</span>
@@ -884,7 +981,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    gdf_riv : gpd.GeoDataFrame</span>
-<span class="sd">        River geometry.</span>
+<span class="sd">        River geometry, or Point geometries of the nodes for connection_method</span>
+<span class="sd">        **nodes**.</span>
 <span class="sd">    ds_model : xr.Dataset</span>
 <span class="sd">        Model dataset with 'flwdir', 'rivmsk', 'rivlen', 'basins' and 'uparea'</span>
 <span class="sd">        (optional).</span>
@@ -908,6 +1006,10 @@
 <span class="sd">    include_river_boundaries : bool, default True</span>
 <span class="sd">        If True, include the upstream boundary(ies) of the 1d river as an additional</span>
 <span class="sd">        tributary(ies).</span>
+<span class="sd">    id_column : str, optional</span>
+<span class="sd">        Column of the Point geometries with the integer IDs (eg the 1D model node</span>
+<span class="sd">        IDs) used as subbasin and gauge values. Only used if `gdf_riv` contains</span>
+<span class="sd">        Point geometries, by default the points are numbered from 1.</span>
 <span class="sd">    **kwargs</span>
 <span class="sd">        Additional keyword arguments passed to the snapping method</span>
 <span class="sd">        hydromt.gis.flw.gauge_map. See its documentation for more information.</span>
@@ -918,110 +1020,108 @@
 <span class="sd">        Dataset with variables 'subcatch' for the subbasin map, 'subcatch_riv' for the</span>
 <span class="sd">        subbasin map masked with river cells to be able to save river output with wflow</span>
 <span class="sd">        and 'gauges' for the tributaries outflow locations (add_tributaries True or</span>
-<span class="sd">        subbasin_area method).</span>
+<span class="sd">        subbasin_area method) or for all the nodes (Point geometries).</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    hydromt.gis.flw.gauge_map</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">gdf_riv</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Input 'gdf_riv' is empty."</span><span class="p">)</span>
+    <span class="c1"># Nodes can be provided directly as points instead of derived from river lines</span>
+    <span class="n">is_point</span> <span class="o">=</span> <span class="n">gdf_riv</span><span class="o">.</span><span class="n">geom_type</span> <span class="o">==</span> <span class="s2">"Point"</span>
+    <span class="n">is_line</span> <span class="o">=</span> <span class="n">gdf_riv</span><span class="o">.</span><span class="n">geom_type</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"LineString"</span><span class="p">,</span> <span class="s2">"MultiLineString"</span><span class="p">])</span>
+    <span class="n">is_points</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">is_point</span><span class="o">.</span><span class="n">all</span><span class="p">())</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">is_points</span> <span class="ow">and</span> <span class="n">connection_method</span> <span class="o">==</span> <span class="s2">"nodes"</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">is_line</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"Point geometries cannot be mixed with lines and require "</span>
+            <span class="s2">"connection_method 'nodes'."</span>
+        <span class="p">)</span>
+
     <span class="c1"># Check variables in 'ds_model'</span>
     <span class="n">dvars_model</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"flwdir"</span><span class="p">,</span> <span class="s2">"rivmsk"</span><span class="p">,</span> <span class="s2">"rivlen"</span><span class="p">,</span> <span class="s2">"basins"</span><span class="p">]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">([</span><span class="n">v</span> <span class="ow">in</span> <span class="n">ds_model</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">dvars_model</span><span class="p">]):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"One or more variables missing from ds_model: </span><span class="si">{</span><span class="n">dvars_model</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="c1"># Derive flwdir</span>
     <span class="n">flwdir</span> <span class="o">=</span> <span class="n">flw</span><span class="o">.</span><span class="n">flwdir_from_da</span><span class="p">(</span><span class="n">ds_model</span><span class="p">[</span><span class="s2">"flwdir"</span><span class="p">])</span>
-    <span class="c1"># Check for uparea and derive on the fly if needed</span>
-    <span class="k">if</span> <span class="s2">"uparea"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds_model</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="s2">"upstream area map not found in 'ds_model' and will be derived on the fly."</span>
-        <span class="p">)</span>
-        <span class="n">uparea</span> <span class="o">=</span> <span class="n">flwdir</span><span class="o">.</span><span class="n">upstream_area</span><span class="p">(</span><span class="n">unit</span><span class="o">=</span><span class="s2">"km2"</span><span class="p">)</span>
-        <span class="n">ds_model</span><span class="p">[</span><span class="s2">"uparea"</span><span class="p">]</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Variable</span><span class="p">(</span><span class="n">ds_model</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">dims</span><span class="p">,</span> <span class="n">uparea</span><span class="p">)</span>
-
-    <span class="c1"># Check that the max_area is larger than the wflow river threshold</span>
-    <span class="c1"># Get from attrs if available for newer wflow models built with hydromt</span>
-    <span class="n">riv_upa</span> <span class="o">=</span> <span class="n">ds_model</span><span class="p">[</span><span class="s2">"rivmsk"</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"river_upa"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">riv_upa</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="c1"># Derive from the uparea and rivmsk</span>
-        <span class="n">riv_upa</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ds_model</span><span class="p">[</span><span class="s2">"rivmsk"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">ds_model</span><span class="p">[</span><span class="s2">"uparea"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
-        <span class="n">riv_upa</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">riv_upa</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
-    <span class="k">if</span> <span class="n">area_max</span> <span class="o">&lt;</span> <span class="n">riv_upa</span><span class="p">:</span>
-        <span class="n">new_area_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">riv_upa</span> <span class="o">/</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.5</span>
-        <span class="c1"># Add 5% buffer to avoid getting subbasins slightly smaller than riv_upa</span>
-        <span class="c1"># and therefore which won't have river cells</span>
-        <span class="n">new_area_max</span> <span class="o">=</span> <span class="n">new_area_max</span> <span class="o">*</span> <span class="mf">1.05</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"The area_max </span><span class="si">{</span><span class="n">area_max</span><span class="si">}</span><span class="s2"> is smaller than the minimum upstream area of "</span>
-            <span class="sa">f</span><span class="s2">"the wflow river </span><span class="si">{</span><span class="n">riv_upa</span><span class="si">}</span><span class="s2"> which means tributaries will "</span>
-            <span class="s2">"not be connected to the wflow river. Changing and setting area_max to "</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">new_area_max</span><span class="si">}</span><span class="s2"> km2. "</span>
-            <span class="sa">f</span><span class="s2">"To keep </span><span class="si">{</span><span class="n">area_max</span><span class="si">}</span><span class="s2"> km2 threshold, please update the wflow model to "</span>
-            <span class="s2">"include more detailed rivers."</span>
-        <span class="p">)</span>
-        <span class="n">area_max</span> <span class="o">=</span> <span class="n">new_area_max</span>
 
     <span class="c1"># Reproject</span>
     <span class="k">if</span> <span class="n">gdf_riv</span><span class="o">.</span><span class="n">crs</span> <span class="o">!=</span> <span class="n">ds_model</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">crs</span><span class="p">:</span>
         <span class="n">gdf_riv</span> <span class="o">=</span> <span class="n">gdf_riv</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">ds_model</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
-    <span class="c1"># merge multilinestrings in gdf_riv to linestrings to ease processing later on</span>
-    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">gdf_riv</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">geom</span><span class="p">:</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geom</span><span class="p">,</span> <span class="n">MultiLineString</span><span class="p">))):</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"'gdf_riv' contains MultiLineStrings which will be converted into"</span>
-            <span class="s2">"LineStrings."</span>
-        <span class="p">)</span>
-        <span class="n">gdf_riv</span> <span class="o">=</span> <span class="n">gdf_riv</span><span class="o">.</span><span class="n">explode</span><span class="p">(</span><span class="n">index_parts</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-    <span class="c1"># Basin mask and clip river geometry</span>
-    <span class="n">basin_mask</span> <span class="o">=</span> <span class="n">ds_model</span><span class="p">[</span><span class="s2">"basins"</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">basin_buffer_cells</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">basin_mask</span> <span class="o">=</span> <span class="n">buffer_basin_mask</span><span class="p">(</span>
-            <span class="n">basin_mask</span><span class="o">=</span><span class="n">basin_mask</span><span class="p">,</span> <span class="n">basin_buffer_cells</span><span class="o">=</span><span class="n">basin_buffer_cells</span>
-        <span class="p">)</span>
-    <span class="n">gdf_riv</span> <span class="o">=</span> <span class="n">gdf_riv</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">basin_mask</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">vectorize</span><span class="p">())</span>
-
-    <span class="k">if</span> <span class="n">connection_method</span> <span class="o">==</span> <span class="s2">"subbasin_area"</span> <span class="ow">or</span> <span class="n">add_tributaries</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
-        <span class="n">riv1d</span> <span class="o">=</span> <span class="n">subbasin_preprocess_river_geometry</span><span class="p">(</span>
-            <span class="n">gdf_riv</span><span class="o">=</span><span class="n">gdf_riv</span><span class="p">,</span>
-            <span class="n">basin_buffer_cells</span><span class="o">=</span><span class="n">basin_buffer_cells</span><span class="p">,</span>
-            <span class="n">geom_snapping_tolerance</span><span class="o">=</span><span class="n">geom_snapping_tolerance</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="c1"># Obtain flwdir_mask from 'riv1d'</span>
-        <span class="n">flwdir_mask</span><span class="p">,</span> <span class="n">gdf_tributaries</span> <span class="o">=</span> <span class="n">connect_subbasin_area</span><span class="p">(</span>
+    <span class="k">if</span> <span class="n">is_points</span><span class="p">:</span>
+        <span class="n">gdf_nodes</span> <span class="o">=</span> <span class="n">derive_point_nodes</span><span class="p">(</span><span class="n">ds_model</span><span class="p">,</span> <span class="n">gdf_riv</span><span class="p">,</span> <span class="n">id_column</span><span class="p">)</span>
+        <span class="n">da_subbasins</span><span class="p">,</span> <span class="n">gdf_tributaries</span> <span class="o">=</span> <span class="n">connect_nodes</span><span class="p">(</span>
             <span class="n">ds_model</span><span class="o">=</span><span class="n">ds_model</span><span class="p">,</span>
-            <span class="n">riv1d</span><span class="o">=</span><span class="n">riv1d</span><span class="p">,</span>
+            <span class="n">gdf_nodes</span><span class="o">=</span><span class="n">gdf_nodes</span><span class="p">,</span>
             <span class="n">flwdir</span><span class="o">=</span><span class="n">flwdir</span><span class="p">,</span>
-            <span class="n">area_max</span><span class="o">=</span><span class="n">area_max</span><span class="p">,</span>
-            <span class="n">include_river_boundaries</span><span class="o">=</span><span class="n">include_river_boundaries</span><span class="p">,</span>
+            <span class="n">flwdir_mask</span><span class="o">=</span><span class="n">flwdir</span><span class="p">,</span>
+            <span class="n">unique_cells</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="c1"># Use the entire model as flwdir_mask</span>
-        <span class="n">flwdir_mask</span><span class="p">,</span> <span class="n">gdf_tributaries</span> <span class="o">=</span> <span class="n">flwdir</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">()</span>
+        <span class="n">area_max</span> <span class="o">=</span> <span class="n">_validate_area_max</span><span class="p">(</span><span class="n">ds_model</span><span class="p">,</span> <span class="n">flwdir</span><span class="p">,</span> <span class="n">area_max</span><span class="p">)</span>
 
-    <span class="c1"># Derive subbasins</span>
-    <span class="k">if</span> <span class="n">connection_method</span> <span class="o">==</span> <span class="s2">"subbasin_area"</span><span class="p">:</span>
-        <span class="n">da_subbasins</span> <span class="o">=</span> <span class="n">flwdir_mask_to_subbasins</span><span class="p">(</span>
-            <span class="n">flwdir_mask</span><span class="o">=</span><span class="n">flwdir_mask</span><span class="p">,</span> <span class="n">area_max</span><span class="o">=</span><span class="n">area_max</span><span class="p">,</span> <span class="n">ds_model</span><span class="o">=</span><span class="n">ds_model</span>
-        <span class="p">)</span>
-    <span class="k">elif</span> <span class="n">connection_method</span> <span class="o">==</span> <span class="s2">"nodes"</span><span class="p">:</span>
-        <span class="n">da_subbasins</span> <span class="o">=</span> <span class="n">connect_nodes</span><span class="p">(</span>
-            <span class="n">ds_model</span><span class="o">=</span><span class="n">ds_model</span><span class="p">,</span>
-            <span class="n">gdf_riv</span><span class="o">=</span><span class="n">gdf_riv</span><span class="p">,</span>
-            <span class="n">flwdir</span><span class="o">=</span><span class="n">flwdir</span><span class="p">,</span>
-            <span class="n">flwdir_mask</span><span class="o">=</span><span class="n">flwdir_mask</span><span class="p">,</span>
-            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="c1"># merge multilinestrings in gdf_riv to linestrings to ease processing later on</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">gdf_riv</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">geom</span><span class="p">:</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geom</span><span class="p">,</span> <span class="n">MultiLineString</span><span class="p">))):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+                <span class="s2">"'gdf_riv' contains MultiLineStrings which will be converted into"</span>
+                <span class="s2">"LineStrings."</span>
+            <span class="p">)</span>
+            <span class="n">gdf_riv</span> <span class="o">=</span> <span class="n">gdf_riv</span><span class="o">.</span><span class="n">explode</span><span class="p">(</span><span class="n">index_parts</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-    <span class="c1"># Check if the output is not covering the entire model domain</span>
-    <span class="n">valid_subbasins</span> <span class="o">=</span> <span class="p">(</span><span class="n">da_subbasins</span> <span class="o">!=</span> <span class="n">da_subbasins</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">nodata</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-    <span class="n">valid_basinmask</span> <span class="o">=</span> <span class="p">(</span><span class="n">ds_model</span><span class="p">[</span><span class="s2">"flwdir"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">ds_model</span><span class="p">[</span><span class="s2">"flwdir"</span><span class="p">]</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">nodata</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="c1"># Basin mask and clip river geometry</span>
+        <span class="n">basin_mask</span> <span class="o">=</span> <span class="n">ds_model</span><span class="p">[</span><span class="s2">"basins"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">basin_buffer_cells</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">basin_mask</span> <span class="o">=</span> <span class="n">buffer_basin_mask</span><span class="p">(</span>
+                <span class="n">basin_mask</span><span class="o">=</span><span class="n">basin_mask</span><span class="p">,</span> <span class="n">basin_buffer_cells</span><span class="o">=</span><span class="n">basin_buffer_cells</span>
+            <span class="p">)</span>
+        <span class="n">gdf_riv</span> <span class="o">=</span> <span class="n">gdf_riv</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">basin_mask</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">vectorize</span><span class="p">())</span>
 
-    <span class="k">if</span> <span class="n">valid_subbasins</span> <span class="o">&gt;=</span> <span class="n">valid_basinmask</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">"The entire model domain is assigned to subbasins. If this should not be "</span>
-            <span class="s2">"the case, try setting other parameter values or modifying 'gdf_riv'."</span>
-        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">connection_method</span> <span class="o">==</span> <span class="s2">"subbasin_area"</span> <span class="ow">or</span> <span class="n">add_tributaries</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">riv1d</span> <span class="o">=</span> <span class="n">subbasin_preprocess_river_geometry</span><span class="p">(</span>
+                <span class="n">gdf_riv</span><span class="o">=</span><span class="n">gdf_riv</span><span class="p">,</span>
+                <span class="n">basin_buffer_cells</span><span class="o">=</span><span class="n">basin_buffer_cells</span><span class="p">,</span>
+                <span class="n">geom_snapping_tolerance</span><span class="o">=</span><span class="n">geom_snapping_tolerance</span><span class="p">,</span>
+            <span class="p">)</span>
+
+            <span class="c1"># Obtain flwdir_mask from 'riv1d'</span>
+            <span class="n">flwdir_mask</span><span class="p">,</span> <span class="n">gdf_tributaries</span> <span class="o">=</span> <span class="n">connect_subbasin_area</span><span class="p">(</span>
+                <span class="n">ds_model</span><span class="o">=</span><span class="n">ds_model</span><span class="p">,</span>
+                <span class="n">riv1d</span><span class="o">=</span><span class="n">riv1d</span><span class="p">,</span>
+                <span class="n">flwdir</span><span class="o">=</span><span class="n">flwdir</span><span class="p">,</span>
+                <span class="n">area_max</span><span class="o">=</span><span class="n">area_max</span><span class="p">,</span>
+                <span class="n">include_river_boundaries</span><span class="o">=</span><span class="n">include_river_boundaries</span><span class="p">,</span>
+                <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Use the entire model as flwdir_mask</span>
+            <span class="n">flwdir_mask</span><span class="p">,</span> <span class="n">gdf_tributaries</span> <span class="o">=</span> <span class="n">flwdir</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">()</span>
+
+        <span class="c1"># Derive subbasins</span>
+        <span class="k">if</span> <span class="n">connection_method</span> <span class="o">==</span> <span class="s2">"subbasin_area"</span><span class="p">:</span>
+            <span class="n">da_subbasins</span> <span class="o">=</span> <span class="n">flwdir_mask_to_subbasins</span><span class="p">(</span>
+                <span class="n">flwdir_mask</span><span class="o">=</span><span class="n">flwdir_mask</span><span class="p">,</span> <span class="n">area_max</span><span class="o">=</span><span class="n">area_max</span><span class="p">,</span> <span class="n">ds_model</span><span class="o">=</span><span class="n">ds_model</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">connection_method</span> <span class="o">==</span> <span class="s2">"nodes"</span><span class="p">:</span>
+            <span class="n">da_subbasins</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">connect_nodes</span><span class="p">(</span>
+                <span class="n">ds_model</span><span class="o">=</span><span class="n">ds_model</span><span class="p">,</span>
+                <span class="n">gdf_nodes</span><span class="o">=</span><span class="n">derive_river_nodes</span><span class="p">(</span><span class="n">gdf_riv</span><span class="p">),</span>
+                <span class="n">flwdir</span><span class="o">=</span><span class="n">flwdir</span><span class="p">,</span>
+                <span class="n">flwdir_mask</span><span class="o">=</span><span class="n">flwdir_mask</span><span class="p">,</span>
+                <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="c1"># Check if the output is not covering the entire model domain</span>
+        <span class="n">valid_subbasins</span> <span class="o">=</span> <span class="p">(</span><span class="n">da_subbasins</span> <span class="o">!=</span> <span class="n">da_subbasins</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">nodata</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">valid_basinmask</span> <span class="o">=</span> <span class="p">(</span><span class="n">ds_model</span><span class="p">[</span><span class="s2">"flwdir"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">ds_model</span><span class="p">[</span><span class="s2">"flwdir"</span><span class="p">]</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">nodata</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">valid_subbasins</span> <span class="o">&gt;=</span> <span class="n">valid_basinmask</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"The entire model domain is assigned to subbasins. If this should not "</span>
+                <span class="s2">"be the case, try setting other parameter values or modifying "</span>
+                <span class="s2">"'gdf_riv'."</span>
+            <span class="p">)</span>
 
     <span class="c1"># Check if all subbasins have a wflow river cell</span>
     <span class="n">gdf_subcatch</span> <span class="o">=</span> <span class="n">da_subbasins</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">vectorize</span><span class="p">()</span>

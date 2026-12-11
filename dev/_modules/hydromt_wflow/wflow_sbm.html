@@ -4056,6 +4056,7 @@
         <span class="n">mapname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"1dmodel"</span><span class="p">,</span>
         <span class="n">update_toml</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">toml_output</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"netcdf_scalar"</span><span class="p">,</span>
+        <span class="n">id_column</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -4072,7 +4073,10 @@
 <span class="sd">            subcatchments are derived based on the 1driver nodes (used as</span>
 <span class="sd">            gauges locations). With this method, large tributaries can also be derived</span>
 <span class="sd">            separately using the `add_tributaries` option and adding a `area_max`</span>
-<span class="sd">            threshold for the tributaries.</span>
+<span class="sd">            threshold for the tributaries. The nodes can also be provided directly as</span>
+<span class="sd">            Point geometries in `river1d_fn` instead of river lines, in which case</span>
+<span class="sd">            `id_column` sets the subbasin and gauge IDs and the subbasins may cover</span>
+<span class="sd">            the entire wflow model.</span>
 
 <span class="sd">        If `add_tributary` option is on, you can decide to include or exclude the</span>
 <span class="sd">        upstream boundary of the 1d river as an additional tributary using the</span>
@@ -4097,7 +4101,8 @@
 <span class="sd">        * **subcatchment_river_{mapname}** map/geom:  connection subbasins between</span>
 <span class="sd">          wflow and the 1D model for river cells only.</span>
 <span class="sd">        * **gauges_{mapname}** map/geom, optional: outlets of the tributaries</span>
-<span class="sd">          flowing into the 1D model.</span>
+<span class="sd">          flowing into the 1D model, or all snapped nodes when Point geometries are</span>
+<span class="sd">          provided.</span>
 
 <span class="sd">        Required setup methods:</span>
 
@@ -4106,8 +4111,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        river1d_fn : str, Path, gpd.GeoDataFrame</span>
-<span class="sd">            GeodataFrame with the 1D model river network and nodes where to derive</span>
-<span class="sd">            subbasins for connection_method **nodes**.</span>
+<span class="sd">            GeodataFrame with the 1D model river network, or with the Point geometries</span>
+<span class="sd">            of the 1D model nodes for connection_method **nodes**.</span>
 <span class="sd">        connection_method : str, default subbasin_area</span>
 <span class="sd">            Method to connect wflow to the 1D model. Available methods are {</span>
 <span class="sd">                'subbasin_area', 'nodes'}.</span>
@@ -4139,6 +4144,11 @@
 <span class="sd">            One of ['csv', 'netcdf_scalar', None] to update [output.csv] or</span>
 <span class="sd">            [output.netcdf_scalar] section of wflow toml file or do nothing. By</span>
 <span class="sd">            default, 'netcdf_scalar'.</span>
+<span class="sd">        id_column : str, optional</span>
+<span class="sd">            Column of the Point geometries in `river1d_fn` with the integer IDs (eg the</span>
+<span class="sd">            1D model node IDs) used as subbasin and gauge values. Only used if</span>
+<span class="sd">            `river1d_fn` contains Point geometries, by default the points are numbered</span>
+<span class="sd">            from 1.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Additional keyword arguments passed to the snapping method</span>
 <span class="sd">            hydromt.flw.gauge_map. See its documentation for more information.</span>
@@ -4172,6 +4182,7 @@
             <span class="n">geom_snapping_tolerance</span><span class="o">=</span><span class="n">geom_snapping_tolerance</span><span class="p">,</span>
             <span class="n">add_tributaries</span><span class="o">=</span><span class="n">add_tributaries</span><span class="p">,</span>
             <span class="n">include_river_boundaries</span><span class="o">=</span><span class="n">include_river_boundaries</span><span class="p">,</span>
+            <span class="n">id_column</span><span class="o">=</span><span class="n">id_column</span><span class="p">,</span>
             <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
         <span class="p">)</span>
 
