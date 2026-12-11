@@ -555,14 +555,32 @@ class WflowSbmModel(WflowBaseModel):
 
         if floodplain_type == "1d":
             # Add states
-            self.config.set(
-                "state.variables.floodplain_water__instantaneous_volume_flow_rate",
-                "floodplain_instantaneous_q",
-            )
-            self.config.set(
-                "state.variables.floodplain_water__depth",
-                "floodplain_h",
-            )
+            if river_routing == "kinematic_wave":
+                self.config.set(
+                    "state.variables.floodplain_water__volume",
+                    "floodplain_storage",
+                )
+                self.config.remove(
+                    "state.variables.floodplain_water__instantaneous_volume_flow_rate",
+                    errors="ignore",
+                )
+                self.config.remove(
+                    "state.variables.floodplain_water__depth",
+                    errors="ignore",
+                )
+            else:
+                self.config.set(
+                    "state.variables.floodplain_water__instantaneous_volume_flow_rate",
+                    "floodplain_instantaneous_q",
+                )
+                self.config.set(
+                    "state.variables.floodplain_water__depth",
+                    "floodplain_h",
+                )
+                self.config.remove(
+                    "state.variables.floodplain_water__volume",
+                    errors="ignore",
+                )
             self.config.set(
                 "state.variables.land_surface_water__instantaneous_volume_flow_rate",
                 "land_instantaneous_q",
@@ -607,6 +625,10 @@ class WflowSbmModel(WflowBaseModel):
             )
             self.config.remove(
                 "state.variables.floodplain_water__depth",
+                errors="ignore",
+            )
+            self.config.remove(
+                "state.variables.floodplain_water__volume",
                 errors="ignore",
             )
             # Remove from output.netcdf_grid section
