@@ -18,7 +18,7 @@ Added
 - **setup_soilmaps**: Added support to estimate field capacity based on a PTF using soilgrids data. PTF is based on Tóth et al. (2015), similar to the PTF for theta_s. (#797)
 - **setup_lulcmaps**, **setup_lulcmaps_from_vector** and **setup_lulcmaps_with_paddy**: docstrings now link to the default lookup tables on GitHub and to the parameter lookup tables documentation.
 - **setup_1dmodel_connection**: the ``nodes`` connection method now also accepts Point geometries (eg the nodes of a Ribasim model) instead of river lines. The ``id_column`` option uses the 1D model node IDs as subcatchment and gauge IDs, the subbasins may cover the entire wflow model and a discharge gauge is added at every point.
-- **setup_rivers**, **setup_floodplains**, **setup_cold_states**: added support for Wflow v1.1 ``manning_staggered`` river routing and ``kinematic_wave`` 1D floodplain states. (#802)
+- **setup_rivers**, **setup_floodplains**, **setup_cold_states**: added support for Wflow v1.1 ``manning_staggered`` river routing and ``kinematic_wave`` 1D floodplain states. (#897)
 
 Fixed
 -----
@@ -33,6 +33,7 @@ Fixed
 - Map ``vegetation_gap_fraction`` to ``vegetation_canopy__gap_fraction`` and
   ``vegetation_water_storage`` to ``vegetation_water__storage_capacity`` for SBM models,
   in the naming table and in the v0 to v1 upgrade. Issue #854 (#885)
+- **setup_cold_states**: fixed ``grid_from_constant`` keyword arguments (``constant`` and ``mask_name``) when generating cold states for paddy fields and constant-value glacier stores (#897).
 
 Removed
 -------
