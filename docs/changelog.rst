@@ -17,6 +17,7 @@ Added
 - **setup_map_sum**: method to prepare a map by summing layers in staticmaps.
 - **setup_soilmaps**: Added support to estimate field capacity based on a PTF using soilgrids data. PTF is based on Tóth et al. (2015), similar to the PTF for theta_s. (#797)
 - **setup_lulcmaps**, **setup_lulcmaps_from_vector** and **setup_lulcmaps_with_paddy**: docstrings now link to the default lookup tables on GitHub and to the parameter lookup tables documentation.
+- **setup_1dmodel_connection**: the ``nodes`` connection method now also accepts Point geometries (eg the nodes of a Ribasim model) instead of river lines. The ``id_column`` option uses the 1D model node IDs as subcatchment and gauge IDs, the subbasins may cover the entire wflow model and a discharge gauge is added at every point.
 
 Fixed
 -----
