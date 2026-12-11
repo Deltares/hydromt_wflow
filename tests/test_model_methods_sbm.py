@@ -532,8 +532,46 @@ def test_setup_rootzoneclim(example_wflow_model: WflowSbmModel, test_data_dir: P
     ] == pytest.approx(107.12276256619255, abs=0.5)
 
 
+@pytest.mark.parametrize(
+    ("river_routing", "expected_states", "absent_states"),
+    [
+        pytest.param(
+            "local_inertial",
+            {
+                "state.variables.floodplain_water__instantaneous_volume_flow_rate": "floodplain_instantaneous_q",
+                "state.variables.floodplain_water__depth": "floodplain_h",
+            },
+            ["state.variables.floodplain_water__volume"],
+            id="local_inertial",
+        ),
+        pytest.param(
+            "manning_staggered",
+            {
+                "state.variables.floodplain_water__instantaneous_volume_flow_rate": "floodplain_instantaneous_q",
+                "state.variables.floodplain_water__depth": "floodplain_h",
+            },
+            ["state.variables.floodplain_water__volume"],
+            id="manning_staggered",
+        ),
+        pytest.param(
+            "kinematic_wave",
+            {
+                "state.variables.floodplain_water__volume": "floodplain_storage",
+            },
+            [
+                "state.variables.floodplain_water__instantaneous_volume_flow_rate",
+                "state.variables.floodplain_water__depth",
+            ],
+            id="kinematic_wave",
+        ),
+    ],
+)
 def test_setup_floodplains_1d(
-    example_wflow_model: WflowSbmModel, floodplain1d_testdata
+    river_routing: str,
+    expected_states: dict[str, str],
+    absent_states: list[str],
+    example_wflow_model: WflowSbmModel,
+    floodplain1d_testdata,
 ):
     flood_depths = [0.5, 1.0, 1.5, 2.0, 2.5]
 
@@ -546,7 +584,7 @@ def test_setup_floodplains_1d(
         min_rivwth=30,
         slope_len=2000,
         smooth_len=5000,
-        river_routing="local_inertial",
+        river_routing=river_routing,
         elevtn_map="land_elevation",
     )
 
@@ -584,17 +622,10 @@ def test_setup_floodplains_1d(
     )
 
     # Check states in config
-    assert (
-        example_wflow_model.config.get_value(
-            "state.variables.floodplain_water__instantaneous_volume_flow_rate"
-        )
-        == "floodplain_instantaneous_q"
-    )
-
-    assert (
-        example_wflow_model.config.get_value("state.variables.floodplain_water__depth")
-        == "floodplain_h"
-    )
+    for key, expected_val in expected_states.items():
+        assert example_wflow_model.config.get_value(key) == expected_val
+    for key in absent_states:
+        assert example_wflow_model.config.get_value(key) is None
 
     assert (
         example_wflow_model.config.get_value(
@@ -1583,7 +1614,55 @@ def test_setup_ponding_from_thresholds_with_mask(
     assert num_pond_cells > 0  # 146
 
 
-def test_setup_cold_states(example_wflow_model: WflowSbmModel, tmp_path: Path):
+@pytest.mark.parametrize(
+    ("river_routing", "expected_states", "absent_vars"),
+    [
+        pytest.param(
+            "kinematic_wave",
+            {"state.variables.floodplain_water__volume": "floodplain_storage"},
+            ["floodplain_instantaneous_q", "floodplain_h"],
+            id="kinematic_wave",
+        ),
+        pytest.param(
+            "manning_staggered",
+            {
+                "state.variables.floodplain_water__instantaneous_volume_flow_rate": "floodplain_instantaneous_q",
+                "state.variables.floodplain_water__depth": "floodplain_h",
+            },
+            ["floodplain_storage"],
+            id="manning_staggered",
+        ),
+        pytest.param(
+            "local_inertial",
+            {
+                "state.variables.floodplain_water__instantaneous_volume_flow_rate": "floodplain_instantaneous_q",
+                "state.variables.floodplain_water__depth": "floodplain_h",
+            },
+            ["floodplain_storage"],
+            id="local_inertial",
+        ),
+    ],
+)
+def test_setup_cold_states_floodplain_1d(
+    river_routing: str,
+    expected_states: dict[str, str],
+    absent_vars: list[str],
+    example_wflow_model: WflowSbmModel,
+):
+    example_wflow_model.config.set("model.floodplain_1d__flag", True)
+    example_wflow_model.config.set("model.river_routing", river_routing)
+
+    example_wflow_model.setup_cold_states()
+
+    for config_key, var_name in expected_states.items():
+        assert var_name in example_wflow_model.states.data
+        assert example_wflow_model.config.get_value(config_key) == var_name
+    for var_name in absent_vars:
+        assert var_name not in example_wflow_model.states.data
+
+
+def test_setup_cold_states_sbm(example_wflow_model: WflowSbmModel, tmp_path: Path):
+    """Test setup_cold_states for the SBM model, without floodplain 1D."""
     # Create states
     example_wflow_model.setup_cold_states()
     states = example_wflow_model.states.data.copy()

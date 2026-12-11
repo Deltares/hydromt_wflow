@@ -19,7 +19,7 @@ def prepare_cold_states(
     mask_name_river: str = "river_mask",
 ) -> tuple[xr.Dataset, dict[str, str]]:
     """
-    Prepare cold states for Wflow.
+    Prepare cold states dataset and state config entries for Wflow SBM.
 
     Compute cold states variables:
 
@@ -37,6 +37,12 @@ def prepare_cold_states(
     * **land_instantaneous_q** or **land_instantaneous_qx**+**land_instantaneous_qy**:
       overland flow for kinwave [m3/s] or overland flow in x/y directions for
       local_inertial [m3/s]
+
+    If 1D floodplains, also adds:
+
+    * **floodplain_storage**: floodplain water volume [m3] (for kinematic_wave)
+    * **floodplain_instantaneous_q** and **floodplain_h**: floodplain discharge [m3/s]
+      and water depth [m] (for local_inertial and manning_staggered)
 
     If reservoirs, also adds:
 
@@ -224,11 +230,18 @@ def prepare_cold_states(
     zeromap_riv = ["river_instantaneous_q", "river_h"]
     # 1D floodplain
     if config["model"].get("floodplain_1d__flag", False):
-        zeromap_riv.extend(["floodplain_instantaneous_q", "floodplain_h"])
-        states_config[
-            "state.variables.floodplain_water__instantaneous_volume_flow_rate"
-        ] = "floodplain_instantaneous_q"
-        states_config["state.variables.floodplain_water__depth"] = "floodplain_h"
+        river_routing = config["model"].get("river_routing", "kinematic_wave")
+        if river_routing == "kinematic_wave":
+            zeromap_riv.append("floodplain_storage")
+            states_config["state.variables.floodplain_water__volume"] = (
+                "floodplain_storage"
+            )
+        else:
+            zeromap_riv.extend(["floodplain_instantaneous_q", "floodplain_h"])
+            states_config[
+                "state.variables.floodplain_water__instantaneous_volume_flow_rate"
+            ] = "floodplain_instantaneous_q"
+            states_config["state.variables.floodplain_water__depth"] = "floodplain_h"
     for var in zeromap_riv:
         value = 0.0
         da_param = grid_from_constant(
