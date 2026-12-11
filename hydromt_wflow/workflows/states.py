@@ -155,11 +155,11 @@ def _prepare_glaciers(
     else:
         glacstore = grid_from_constant(
             ds_like,
-            value=5500.0,
+            constant=5500.0,
             name="glacier_leq_depth",
             nodata=NODATA,
             dtype=DTYPE,
-            mask=mask_name_land,
+            mask_name=mask_name_land,
         )
     return (
         {"glacier_leq_depth": glacstore},
@@ -178,11 +178,11 @@ def _prepare_paddy(
 
     h_paddy = grid_from_constant(
         ds_like,
-        value=0.0,
+        constant=0.0,
         name="demand_paddy_h",
         nodata=NODATA,
         dtype=DTYPE,
-        mask=mask_name_land,
+        mask_name=mask_name_land,
     )
     return (
         {"demand_paddy_h": h_paddy},
