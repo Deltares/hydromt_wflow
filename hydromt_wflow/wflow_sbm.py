@@ -750,8 +750,16 @@ class WflowSbmModel(WflowBaseModel):
         fraction : float | None, optional
             Minimum fraction of reservoir area within a grid cell, by default 0.1.
             Use None to rely only on all_touched rasterization.
+        predicate : str, optional
+            Spatial predicate used to select the reservoirs of ``reservoirs_fn``
+            against the model basins, passed to
+            hydromt.DataCatalog.get_geodataframe(). By default 'contains': only
+            reservoirs that lie entirely within the basins are selected. Use
+            'intersects' to also select reservoirs that cross the basin boundary.
+            Options are {'intersects', 'within', 'contains', 'overlaps', 'crosses',
+            'touches'}.
         kwargs: optional
-            Keyword arguments passed to the method
+            Other keyword arguments, passed as ``source_kwargs`` to the method
             hydromt.DataCatalog.get_geodataframe()
         """  # noqa: E501
         # retrieve data for basin
@@ -1039,8 +1047,16 @@ class WflowSbmModel(WflowBaseModel):
         fraction : float | None, optional
             Minimum fraction of reservoir area within a grid cell, by default 0.1.
             Use None to rely only on all_touched rasterization.
+        predicate : str, optional
+            Spatial predicate used to select the reservoirs of ``reservoirs_fn``
+            against the model basins, passed to
+            hydromt.DataCatalog.get_geodataframe(). By default 'contains': only
+            reservoirs that lie entirely within the basins are selected. Use
+            'intersects' to also select reservoirs that cross the basin boundary.
+            Options are {'intersects', 'within', 'contains', 'overlaps', 'crosses',
+            'touches'}.
         kwargs: optional
-            Keyword arguments passed to the method
+            Other keyword arguments, passed as ``source_kwargs`` to the method
             hydromt.DataCatalog.get_geodataframe()
         """  # noqa: E501
         # retrieve data for basin
