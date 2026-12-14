@@ -1,5 +1,7 @@
 """Workflow for wflow model states."""
 
+from typing import Any
+
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -10,16 +12,31 @@ from hydromt_wflow.utils import get_grid_from_config
 
 __all__ = ["prepare_cold_states"]
 
-NODATA = -9999.0
-DTYPE = "float32"
+NODATA: float = -9999.0
+DTYPE: str = "float32"
 
 
 def _prepare_soil_saturated_depth(
     ds_like: xr.Dataset,
-    config: dict,
+    config: dict[str, Any],
     mask_name_land: str,
 ) -> xr.DataArray:
-    """Compute initial saturated store depth [mm]."""
+    """Compute initial saturated store depth [mm].
+
+    Parameters
+    ----------
+    ds_like : xr.Dataset
+        Dataset containing the staticmaps grid and soil variables.
+    config : dict[str, Any]
+        Wflow configuration dictionary.
+    mask_name_land : str
+        Name of the land mask variable in ``ds_like``.
+
+    Returns
+    -------
+    xr.DataArray
+        Initial saturated store depth [mm].
+    """
     st = get_grid_from_config("soil__thickness", config=config, grid=ds_like)
     ts = get_grid_from_config(
         "soil_water__saturated_volume_fraction", config=config, grid=ds_like
@@ -35,12 +52,31 @@ def _prepare_soil_saturated_depth(
 
 def _prepare_subsurface_q(
     ds_like: xr.Dataset,
-    config: dict,
+    config: dict[str, Any],
     swd: xr.DataArray,
     mask_name_land: str,
     timestepsecs: float,
 ) -> xr.DataArray:
-    """Compute initial lateral subsurface flow [m3/d]."""
+    """Compute initial lateral subsurface flow [m3/d].
+
+    Parameters
+    ----------
+    ds_like : xr.Dataset
+        Dataset containing the staticmaps grid and soil/topography variables.
+    config : dict[str, Any]
+        Wflow configuration dictionary.
+    swd : xr.DataArray
+        Initial saturated store depth [mm].
+    mask_name_land : str
+        Name of the land mask variable in ``ds_like``.
+    timestepsecs : float
+        Model timestep duration in seconds.
+
+    Returns
+    -------
+    xr.DataArray
+        Initial lateral subsurface flow [m3/d].
+    """
     st = get_grid_from_config("soil__thickness", config=config, grid=ds_like)
     ts = get_grid_from_config(
         "soil_water__saturated_volume_fraction", config=config, grid=ds_like
@@ -77,10 +113,27 @@ def _prepare_subsurface_q(
 
 def _prepare_rivers(
     ds_like: xr.Dataset,
-    config: dict,
+    config: dict[str, Any],
     mask_name_river: str,
 ) -> tuple[dict[str, xr.DataArray], dict[str, str]]:
-    """Prepare river and optional 1D floodplain cold states."""
+    """Prepare river and optional 1D floodplain cold states.
+
+    Parameters
+    ----------
+    ds_like : xr.Dataset
+        Dataset containing the staticmaps grid and river mask.
+    config : dict[str, Any]
+        Wflow configuration dictionary.
+    mask_name_river : str
+        Name of the river mask variable in ``ds_like``.
+
+    Returns
+    -------
+    dict[str, xr.DataArray]
+        Mapping of river/floodplain state variable names to DataArrays.
+    dict[str, str]
+        Additional Wflow state configuration entries for 1D floodplains.
+    """
     zeromap_riv = ["river_instantaneous_q", "river_h"]
     riv_states_config: dict[str, str] = {}
 
@@ -117,9 +170,24 @@ def _prepare_rivers(
 
 def _prepare_reservoirs(
     ds_like: xr.Dataset,
-    config: dict,
+    config: dict[str, Any],
 ) -> tuple[dict[str, xr.DataArray], dict[str, str]]:
-    """Prepare optional reservoir cold states."""
+    """Prepare optional reservoir cold states.
+
+    Parameters
+    ----------
+    ds_like : xr.Dataset
+        Dataset containing the staticmaps grid and optional reservoir variables.
+    config : dict[str, Any]
+        Wflow configuration dictionary.
+
+    Returns
+    -------
+    dict[str, xr.DataArray]
+        Mapping of reservoir state variable names to DataArrays (empty if disabled).
+    dict[str, str]
+        Wflow state configuration entries for reservoirs (empty if disabled).
+    """
     if not config["model"].get("reservoir__flag", False):
         return {}, {}
 
@@ -138,10 +206,27 @@ def _prepare_reservoirs(
 
 def _prepare_glaciers(
     ds_like: xr.Dataset,
-    config: dict,
+    config: dict[str, Any],
     mask_name_land: str,
 ) -> tuple[dict[str, xr.DataArray], dict[str, str]]:
-    """Prepare optional glacier cold states."""
+    """Prepare optional glacier cold states.
+
+    Parameters
+    ----------
+    ds_like : xr.Dataset
+        Dataset containing the staticmaps grid and optional glacier variables.
+    config : dict[str, Any]
+        Wflow configuration dictionary.
+    mask_name_land : str
+        Name of the land mask variable in ``ds_like``.
+
+    Returns
+    -------
+    dict[str, xr.DataArray]
+        Mapping of glacier state variable names to DataArrays (empty if disabled).
+    dict[str, str]
+        Wflow state configuration entries for glaciers (empty if disabled).
+    """
     if not config["model"].get("glacier__flag", False):
         return {}, {}
 
@@ -169,10 +254,27 @@ def _prepare_glaciers(
 
 def _prepare_paddy(
     ds_like: xr.Dataset,
-    config: dict,
+    config: dict[str, Any],
     mask_name_land: str,
 ) -> tuple[dict[str, xr.DataArray], dict[str, str]]:
-    """Prepare optional paddy cold states."""
+    """Prepare optional paddy cold states.
+
+    Parameters
+    ----------
+    ds_like : xr.Dataset
+        Dataset containing the staticmaps grid and land mask.
+    config : dict[str, Any]
+        Wflow configuration dictionary.
+    mask_name_land : str
+        Name of the land mask variable in ``ds_like``.
+
+    Returns
+    -------
+    dict[str, xr.DataArray]
+        Mapping of paddy state variable names to DataArrays (empty if disabled).
+    dict[str, str]
+        Wflow state configuration entries for paddy fields (empty if disabled).
+    """
     if not config["model"].get("water_demand.paddy__flag", False):
         return {}, {}
 
@@ -192,8 +294,8 @@ def _prepare_paddy(
 
 def prepare_cold_states(
     ds_like: xr.Dataset,
-    config: dict,
-    timestamp: str = None,
+    config: dict[str, Any],
+    timestamp: str | pd.Timestamp | None = None,
     mask_name_land: str = "subcatchment",
     mask_name_river: str = "river_mask",
 ) -> tuple[xr.Dataset, dict[str, str]]:
@@ -249,9 +351,9 @@ def prepare_cold_states(
 
         * Optional variables (exact name from the wflow config):
             glacierstore, reservoir_water_surface__initial_elevation
-    config : dict
+    config : dict[str, Any]
         Wflow configuration dictionary.
-    timestamp : str, optional
+    timestamp : str | pd.Timestamp | None, optional
         Timestamp of the cold states. By default uses the starttime
         from the config.
     mask_name_land : str, optional
@@ -265,7 +367,7 @@ def prepare_cold_states(
     -------
     xr.Dataset
         Dataset containing the cold states.
-    dict
+    dict[str, str]
         Config dictionary with the cold states variable names.
     """
     # Times
