@@ -553,34 +553,22 @@ class WflowSbmModel(WflowBaseModel):
         logger.info(f'Update wflow config model.land_routing="{land_routing}"')
         self.config.set("model.land_routing", land_routing)
 
+        floodplain_q_state = (
+            "state.variables.floodplain_water__instantaneous_volume_flow_rate"
+        )
+        floodplain_h_state = "state.variables.floodplain_water__depth"
+        floodplain_vol_state = "state.variables.floodplain_water__volume"
+
         if floodplain_type == "1d":
             # Add states
             if river_routing == "kinematic_wave":
-                self.config.set(
-                    "state.variables.floodplain_water__volume",
-                    "floodplain_storage",
-                )
-                self.config.remove(
-                    "state.variables.floodplain_water__instantaneous_volume_flow_rate",
-                    errors="ignore",
-                )
-                self.config.remove(
-                    "state.variables.floodplain_water__depth",
-                    errors="ignore",
-                )
+                self.config.set(floodplain_vol_state, "floodplain_storage")
+                self.config.remove(floodplain_q_state, errors="ignore")
+                self.config.remove(floodplain_h_state, errors="ignore")
             else:
-                self.config.set(
-                    "state.variables.floodplain_water__instantaneous_volume_flow_rate",
-                    "floodplain_instantaneous_q",
-                )
-                self.config.set(
-                    "state.variables.floodplain_water__depth",
-                    "floodplain_h",
-                )
-                self.config.remove(
-                    "state.variables.floodplain_water__volume",
-                    errors="ignore",
-                )
+                self.config.set(floodplain_q_state, "floodplain_instantaneous_q")
+                self.config.set(floodplain_h_state, "floodplain_h")
+                self.config.remove(floodplain_vol_state, errors="ignore")
             self.config.set(
                 "state.variables.land_surface_water__instantaneous_volume_flow_rate",
                 "land_instantaneous_q",
@@ -619,18 +607,9 @@ class WflowSbmModel(WflowBaseModel):
                 "state.variables.land_surface_water__instantaneous_volume_flow_rate",
                 errors="ignore",
             )
-            self.config.remove(
-                "state.variables.floodplain_water__instantaneous_volume_flow_rate",
-                errors="ignore",
-            )
-            self.config.remove(
-                "state.variables.floodplain_water__depth",
-                errors="ignore",
-            )
-            self.config.remove(
-                "state.variables.floodplain_water__volume",
-                errors="ignore",
-            )
+            self.config.remove(floodplain_q_state, errors="ignore")
+            self.config.remove(floodplain_h_state, errors="ignore")
+            self.config.remove(floodplain_vol_state, errors="ignore")
             # Remove from output.netcdf_grid section
             self.config.remove(
                 "output.netcdf_grid.variables.land_surface_water__instantaneous_volume_flow_rate",
