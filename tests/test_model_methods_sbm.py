@@ -556,7 +556,7 @@ def test_setup_rootzoneclim(example_wflow_model: WflowSbmModel, test_data_dir: P
         pytest.param(
             "kinematic_wave",
             {
-                "state.variables.floodplain_water__volume": "floodplain_storage",
+                "state.variables.floodplain_water__volume": "floodplain_water_volume",
             },
             [
                 "state.variables.floodplain_water__instantaneous_volume_flow_rate",
@@ -1619,7 +1619,7 @@ def test_setup_ponding_from_thresholds_with_mask(
     [
         pytest.param(
             "kinematic_wave",
-            {"state.variables.floodplain_water__volume": "floodplain_storage"},
+            {"state.variables.floodplain_water__volume": "floodplain_water_volume"},
             ["floodplain_instantaneous_q", "floodplain_h"],
             id="kinematic_wave",
         ),
@@ -1629,7 +1629,7 @@ def test_setup_ponding_from_thresholds_with_mask(
                 "state.variables.floodplain_water__instantaneous_volume_flow_rate": "floodplain_instantaneous_q",
                 "state.variables.floodplain_water__depth": "floodplain_h",
             },
-            ["floodplain_storage"],
+            ["floodplain_water_volume"],
             id="manning_staggered",
         ),
         pytest.param(
@@ -1638,7 +1638,7 @@ def test_setup_ponding_from_thresholds_with_mask(
                 "state.variables.floodplain_water__instantaneous_volume_flow_rate": "floodplain_instantaneous_q",
                 "state.variables.floodplain_water__depth": "floodplain_h",
             },
-            ["floodplain_storage"],
+            ["floodplain_water_volume"],
             id="local_inertial",
         ),
     ],

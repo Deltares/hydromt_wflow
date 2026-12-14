@@ -562,7 +562,7 @@ class WflowSbmModel(WflowBaseModel):
         if floodplain_type == "1d":
             # Add states
             if river_routing == "kinematic_wave":
-                self.config.set(floodplain_vol_state, "floodplain_storage")
+                self.config.set(floodplain_vol_state, "floodplain_water_volume")
                 self.config.remove(floodplain_q_state, errors="ignore")
                 self.config.remove(floodplain_h_state, errors="ignore")
             else:

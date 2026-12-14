@@ -90,8 +90,8 @@ def test_prepare_subsurface_q(ds_like: xr.Dataset, base_config: dict):
         ),
         pytest.param(
             {"floodplain_1d__flag": True, "river_routing": "kinematic_wave"},
-            {"river_instantaneous_q", "river_h", "floodplain_storage"},
-            {"state.variables.floodplain_water__volume": "floodplain_storage"},
+            {"river_instantaneous_q", "river_h", "floodplain_water_volume"},
+            {"state.variables.floodplain_water__volume": "floodplain_water_volume"},
             id="floodplain_1d_kinematic_wave",
         ),
         pytest.param(

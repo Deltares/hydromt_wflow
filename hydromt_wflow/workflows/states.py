@@ -87,9 +87,9 @@ def _prepare_rivers(
     if config["model"].get("floodplain_1d__flag", False):
         river_routing = config["model"].get("river_routing", "kinematic_wave")
         if river_routing == "kinematic_wave":
-            zeromap_riv.append("floodplain_storage")
+            zeromap_riv.append("floodplain_water_volume")
             riv_states_config["state.variables.floodplain_water__volume"] = (
-                "floodplain_storage"
+                "floodplain_water_volume"
             )
         else:
             zeromap_riv.extend(["floodplain_instantaneous_q", "floodplain_h"])
@@ -219,7 +219,7 @@ def prepare_cold_states(
 
     If 1D floodplains, also adds:
 
-    * **floodplain_storage**: floodplain water volume [m3] (for kinematic_wave)
+    * **floodplain_water_volume**: floodplain water volume [m3] (for kinematic_wave)
     * **floodplain_instantaneous_q** and **floodplain_h**: floodplain discharge [m3/s]
       and water depth [m] (for local_inertial and manning_staggered)
 
