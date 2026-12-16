@@ -23,6 +23,9 @@ def _prepare_soil_saturated_depth(
 ) -> xr.DataArray:
     """Compute initial saturated store depth [mm].
 
+    Calculate maximum soil water storage depth [mm], based on
+    Vertessy & Elsenbeer 1999, with a 0.85 scaling factor.
+
     Parameters
     ----------
     ds_like : xr.Dataset
@@ -230,22 +233,14 @@ def _prepare_glaciers(
     if not config["model"].get("glacier__flag", False):
         return {}, {}
 
-    gs_vn = get_grid_from_config(
+    glacstore = get_grid_from_config(
         "glacier_ice__initial_leq_depth",
         config=config,
         grid=ds_like,
+        nodata=NODATA,
+        mask_name=mask_name_land,
+        fallback=5500.0,
     )
-    if gs_vn.name in ds_like:
-        glacstore = ds_like[gs_vn.name]
-    else:
-        glacstore = grid_from_constant(
-            ds_like,
-            constant=5500.0,
-            name="glacier_leq_depth",
-            nodata=NODATA,
-            dtype=DTYPE,
-            mask_name=mask_name_land,
-        )
     return (
         {"glacier_leq_depth": glacstore},
         {"state.variables.glacier_ice__leq_depth": "glacier_leq_depth"},

@@ -171,9 +171,20 @@ def test_prepare_glaciers_from_grid(ds_like: xr.Dataset, base_config: dict):
     )
 
 
-def test_prepare_glaciers_constant_fallback(ds_like: xr.Dataset, base_config: dict):
+def test_prepare_glaciers_from_constant(ds_like: xr.Dataset, base_config: dict):
     base_config["model"]["glacier__flag"] = True
-    base_config["input"]["static"]["glacier_ice__initial_leq_depth"] = {"value": 5500.0}
+    base_config["input"]["static"]["glacier_ice__initial_leq_depth"] = {"value": 3000.0}
+    glac_vars, glac_cfg = _prepare_glaciers(ds_like, base_config, "subcatchment")
+
+    assert glac_cfg == {"state.variables.glacier_ice__leq_depth": "glacier_leq_depth"}
+    da = glac_vars["glacier_leq_depth"]
+    expected = np.array([[3000.0, 3000.0], [3000.0, NODATA]], dtype=DTYPE)
+    np.testing.assert_allclose(da.values, expected)
+
+
+def test_prepare_glaciers_missing_fallback(ds_like: xr.Dataset, base_config: dict):
+    base_config["model"]["glacier__flag"] = True
+    base_config["input"]["static"].pop("glacier_ice__initial_leq_depth")
     glac_vars, glac_cfg = _prepare_glaciers(ds_like, base_config, "subcatchment")
 
     assert glac_cfg == {"state.variables.glacier_ice__leq_depth": "glacier_leq_depth"}
