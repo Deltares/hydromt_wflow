@@ -29,7 +29,7 @@ It is divided into two main parts:
 
         :octicon:`file-moved;5em;sd-text-icon blue-icon`
         +++
-        Migrating to Wflow.jl v1.0.0
+        Migrating to Wflow.jl v1
 
 Users migrating from earlier versions of HydroMT-Wflow or Wflow.jl should follow these general steps:
 
