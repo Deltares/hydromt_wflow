@@ -439,7 +439,7 @@ def UsleK_Renard(clay, silt):
         0.01
         * (clay * math.log(0.001) + silt * math.log(0.025) + sand * math.log(0.999))
     )
-    usleK = 0.0034 + 0.0405 * np.exp(-0.5 * ((np.log(Dg) + 1.659) / 0.7101) ** 2)
+    usleK = 0.0034 + 0.0405 * np.exp(-0.5 * ((np.log10(Dg) + 1.659) / 0.7101) ** 2)
 
     return usleK
 
