@@ -340,8 +340,17 @@ def test_setup_subbasins(example_wflow_model: WflowSbmModel):
     assert len(gdf) == 6
 
 
-@pytest.mark.parametrize("elevtn_map", ["land_elevation", "meta_subgrid_elevation"])
-def test_setup_rivers(elevtn_map, floodplain1d_testdata, example_wflow_model):
+@pytest.mark.parametrize(
+    ("river_routing", "elevtn_map"),
+    [
+        ("local_inertial", "land_elevation"),
+        ("local_inertial", "meta_subgrid_elevation"),
+        ("manning_staggered", "land_elevation"),
+    ],
+)
+def test_setup_rivers(
+    river_routing, elevtn_map, floodplain1d_testdata, example_wflow_model
+):
     example_wflow_model.setup_rivers(
         hydrography_fn="merit_hydro",
         river_geom_fn="hydro_rivers_lin",
@@ -351,7 +360,7 @@ def test_setup_rivers(elevtn_map, floodplain1d_testdata, example_wflow_model):
         min_rivwth=30,
         slope_len=2000,
         smooth_len=5000,
-        river_routing="local_inertial",
+        river_routing=river_routing,
         elevtn_map=elevtn_map,
         output_names={},
     )
@@ -362,9 +371,7 @@ def test_setup_rivers(elevtn_map, floodplain1d_testdata, example_wflow_model):
     }[elevtn_map]
 
     assert mapname in example_wflow_model.staticmaps.data
-    assert (
-        example_wflow_model.config.get_value("model.river_routing") == "local_inertial"
-    )
+    assert example_wflow_model.config.get_value("model.river_routing") == river_routing
     assert (
         example_wflow_model.config.get_value("input.static.river_bank_water__elevation")
         == mapname

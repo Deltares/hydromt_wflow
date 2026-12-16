@@ -490,6 +490,9 @@ WFLOW_STATES_NAMES: dict[str, dict[str, str | None]] = {
     "floodplain_h": {
         "wflow_name": "floodplain_water__depth",
     },
+    "floodplain_water_volume": {
+        "wflow_name": "floodplain_water__volume",
+    },
     "lake_water_level": {
         "wflow_name": "reservoir_water_surface__elevation",
     },

@@ -340,6 +340,7 @@ def get_grid_from_config(
     abs_path: bool = False,
     nodata: int | float = -9999,
     mask_name: str | None = None,
+    fallback: int | float | None = None,
 ) -> xr.DataArray:
     """
     Get actual grid values from config including scale and offset.
@@ -364,6 +365,9 @@ def get_grid_from_config(
     mask_name: str, optional
         Name of the mask variable in grid. Used only if the variable in config is
         described using value only.
+    fallback: int or float, optional
+        Constant value to use if ``var_name`` is not found in ``config``. If
+        ``None`` (default), a ``ValueError`` is raised instead.
 
     Returns
     -------
@@ -389,7 +393,10 @@ def get_grid_from_config(
         # try with input.static.var.value
         var = config["input"]["static"].get(f"{var_name}.value", None)
     if var is None:
-        raise ValueError(f"variable {var_name} not found in config.")
+        if fallback is not None:
+            var = fallback
+        else:
+            raise ValueError(f"variable {var_name} not found in config.")
 
     # direct map in grid
     if isinstance(var, str):
