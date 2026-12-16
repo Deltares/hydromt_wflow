@@ -250,7 +250,7 @@ Defines initial hydrological state variables such as soil moisture and groundwat
       - Required Setup Method
     * - :py:meth:`~WflowSbmModel.setup_cold_states`
       -  Setup wflow cold states based on data in staticmaps.
-      - :py:meth:`~WflowSbmModel.setup_soilmaps`, :py:meth:`~WflowSbmModel.setup_constant_pars`, :py:meth:`~WflowSbmModel.setup_reservoirs_no_control`, :py:meth:`~WflowSbmModel.setup_reservoirs_simple_control`, :py:meth:`~WflowSbmModel.setup_glaciers`, :py:meth:`~WflowSbmModel.setup_irrigation` or equivalent
+      - :py:meth:`~WflowSbmModel.setup_soilmaps`, :py:meth:`~WflowSbmModel.setup_constant_pars`, :py:meth:`~WflowSbmModel.setup_floodplains`, :py:meth:`~WflowSbmModel.setup_reservoirs_no_control`, :py:meth:`~WflowSbmModel.setup_reservoirs_simple_control`, :py:meth:`~WflowSbmModel.setup_glaciers`, :py:meth:`~WflowSbmModel.setup_irrigation` or equivalent
 
 Output Locations
 ----------------
@@ -290,7 +290,7 @@ Additional high-level utilities to modify model geometry, link external models, 
       - Explanation
       - Required Setup Method
     * - :py:meth:`~WflowSbmModel.setup_1dmodel_connection`
-      -  Setup subbasins and gauges to save results from wflow to be used in 1D river models.
+      -  Setup subbasins and gauges to save results from wflow to be used in 1D river or network models (from river lines or node points).
       - :py:meth:`~WflowSbmModel.setup_rivers`
     * - :py:meth:`~WflowSbmModel.setup_grid_from_raster`
       -  Setup staticmaps from raster to add parameters from direct data.
