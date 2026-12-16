@@ -11,38 +11,40 @@ Unreleased
 
 Added
 -----
-- **setup_agroforestry**: possibility to convert only selected landuse classes to agroforestry within polygons.
+- **setup_agroforestry**: possibility to convert only selected landuse classes to agroforestry within polygons. (#844)
 - **setup_ponding_from_map** and **setup_ponding_from_thresholds**: methods to prepare ponding level based on a raster/vector
-  location map or based on landuse/hydrography thresholds. PR #846
-- **setup_map_sum**: method to prepare a map by summing layers in staticmaps.
+  location map or based on landuse/hydrography thresholds. (#846)
+- **setup_map_sum**: method to prepare a map by summing layers in staticmaps. (#853)
 - **setup_soilmaps**: Added support to estimate field capacity based on a PTF using soilgrids data. PTF is based on Tóth et al. (2015), similar to the PTF for theta_s. (#797)
-- **setup_lulcmaps**, **setup_lulcmaps_from_vector** and **setup_lulcmaps_with_paddy**: docstrings now link to the default lookup tables on GitHub and to the parameter lookup tables documentation.
-- **setup_1dmodel_connection**: the ``nodes`` connection method now also accepts Point geometries (eg the nodes of a Ribasim model) instead of river lines. The ``id_column`` option uses the 1D model node IDs as subcatchment and gauge IDs, the subbasins may cover the entire wflow model and a discharge gauge is added at every point.
+- **setup_lulcmaps**, **setup_lulcmaps_from_vector** and **setup_lulcmaps_with_paddy**: docstrings now link to the default lookup tables on GitHub and to the parameter lookup tables documentation. (#884)
+- **setup_1dmodel_connection**: the ``nodes`` connection method now also accepts Point geometries (eg the nodes of a Ribasim model) instead of river lines. The ``id_column`` option uses the 1D model node IDs as subcatchment and gauge IDs, the subbasins may cover the entire wflow model and a discharge gauge is added at every point. (#871)
+- **setup_floodplains** (1D): now sets the Wflow.jl ``floodplain_bottom_surface__slope`` config entry, pointing to the river slope map since the floodplain slope is for now assumed equal to the river slope. (#831)
+- **setup_floodplains**: 1D floodplains are now also supported with ``river_routing`` set to "kinematic_wave" and "manning_staggered". 2D floodplains still require "local_inertial". (#831)
 - **setup_rivers**, **setup_floodplains**, **setup_cold_states**: added support for Wflow v1.1 ``manning_staggered`` river routing and ``kinematic_wave`` 1D floodplain states. (#897)
 
 Fixed
 -----
 - **setup_reservoirs_simple_control**: Global Water Watch has shut down; selecting
   ``timeseries_fn="gww"`` now logs an error and falls back to the reservoir database
-  attributes (``timeseries_fn=None``). Use ``jrc`` for reservoir time series.
+  attributes (``timeseries_fn=None``). Use ``jrc`` for reservoir time series. (#878)
 - **setup_reservoirs_simple_control**: log a warning that JRC time series retrieved via
-  hydroengine do not include the most recent years (2022-2024) of the dataset.
-- **setup_temp_pet_forcing**: use xarray's rename method to rename DataArrays instead of setting the name attribute to prevent errors.
-- Remove the trailing space from the Wflow standard name for ``pits`` (``basin_pit_location__mask``), in the naming table and in the v0 to v1 upgrade. Issue #872
-- Map ``river_bed_infiltration_conductance`` to ``river_water__infiltration_conductance`` and ``river_bed_exfiltration_conductance`` to ``river_water__exfiltration_conductance``; the two were swapped. Issue #873
+  hydroengine do not include the most recent years (2022-2024) of the dataset. (#878)
+- **setup_temp_pet_forcing**: use xarray's rename method to rename DataArrays instead of setting the name attribute to prevent errors. (#848)
+- Remove the trailing space from the Wflow standard name for ``pits`` (``basin_pit_location__mask``), in the naming table and in the v0 to v1 upgrade. Issue #872 (#881)
+- Map ``river_bed_infiltration_conductance`` to ``river_water__infiltration_conductance`` and ``river_bed_exfiltration_conductance`` to ``river_water__exfiltration_conductance``; the two were swapped. Issue #873 (#882)
 - Map ``vegetation_gap_fraction`` to ``vegetation_canopy__gap_fraction`` and
   ``vegetation_water_storage`` to ``vegetation_water__storage_capacity`` for SBM models,
   in the naming table and in the v0 to v1 upgrade. Issue #854 (#885)
-- **setup_cold_states**: fixed ``grid_from_constant`` keyword arguments (``constant`` and ``mask_name``) when generating cold states for paddy fields and constant-value glacier stores (#897).
+- **setup_cold_states**: fixed ``grid_from_constant`` keyword arguments (``constant`` and ``mask_name``) when generating cold states for paddy fields and constant-value glacier stores. (#897)
 
 Removed
 -------
-- Removed the Wflow.jl ``subsurface_water__specific_yield`` parameter mapping, which was replaced in Wflow.jl v1.1 by drainable and dynamic fillable porosity.
+- Removed the Wflow.jl ``subsurface_water__specific_yield`` parameter mapping, which was replaced in Wflow.jl v1.1 by drainable and dynamic fillable porosity. (#892)
 
 Changed
 -------
-- Changed the default Feddes critical pressure head ``h2`` from -100 cm to -25 cm in the v1.0 land-use mapping tables.
-- Updated slope standard names for Wflow.jl v1.1: renamed ``river__slope`` to ``river_bottom_surface__slope`` (SBM and sediment) and added default ``subsurface_bottom_surface__slope = "land_slope"`` for SBM models, including v1.0 to v1.1 config upgrades. (#851)
+- Changed the default Feddes critical pressure head ``h2`` from -100 cm to -25 cm in the v1.0 land-use mapping tables. (#884)
+- Updated slope standard names for Wflow.jl v1.1: renamed ``river__slope`` to ``river_bottom_surface__slope`` (SBM and sediment) and added default ``subsurface_bottom_surface__slope = "land_slope"`` for SBM models, including v1.0 to v1.1 config upgrades. Issue #851 (#892)
 
 v1.1.0 (18 August 2026)
 =======================
@@ -56,8 +58,6 @@ Added
 - Added ability for users to exclude reservoirs that are outside of the river network, using `exclude_outside_reservoirs` flag. (#777)
 - Added a configurable fraction parameter to exclude cells that have less than a minimum threshold coverage by a waterbody when deriving the area of reservoirs in ``hydromt_wflow.workflows.reservoirs`` (#796)
 - Added ``hydromt_wflow upgrade`` CLI command that copies a model to a new directory and upgrades it to the latest Wflow.jl version without requiring a model instance. (#815)
-- **setup_floodplains** (1D) now sets the Wflow.jl ``floodplain_bottom_surface__slope`` config entry, pointing to the river slope map since the floodplain slope is for now assumed equal to the river slope.
-- **setup_floodplains**: 1D floodplains are now also supported with ``river_routing`` set to "kinematic_wave" and "manning_staggered". 2D floodplains still require "local_inertial".
 
 Fixed
 -----

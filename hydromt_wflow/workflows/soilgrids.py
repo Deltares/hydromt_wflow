@@ -499,13 +499,10 @@ def soilgrids(
     producing quality-assessed soil information for the globe. SOIL Discussions,
     pp.1-37. https://doi.org/10.5194/soil-2020-65.
 
-    A ``soil_mapping`` table can optionally be provided to derive parameters based
-    on soil texture classes. A default table *soil_mapping_default* is available
-    to derive the infiltration capacity of the soil.
-
     The following soil parameter maps are calculated:
 
         - **theta_s** : average saturated soil water content [m3/m3]
+        - **theta_fc** : average field capacity [m3/m3]
         - **theta_r** : average residual water content [m3/m3]
         - **ksat_vertical** : vertical saturated hydraulic conductivity at soil
             surface [mm/day]
