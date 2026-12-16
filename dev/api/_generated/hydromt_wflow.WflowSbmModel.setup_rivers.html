@@ -700,9 +700,10 @@ h = hc*Qbf**hp, which is based on qbankfull discharge from the nearest river
 segment in <code class="docutils literal notranslate"><span class="pre">river_geom_fn</span></code> and takes optional arguments for the hc
 (default = 0.27) and hp (default = 0.30) parameters. For other methods see
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">hydromt.workflows.river_depth()</span></code>.</p>
-<p>If <code class="docutils literal notranslate"><span class="pre">river_routing</span></code> is set to “local_inertial”, the bankfull elevation map
-can be conditioned based on the average cell elevation (“land_elevation”)
-or subgrid outlet pixel elevation (“meta_subgrid_elevation”).
+<p>If <code class="docutils literal notranslate"><span class="pre">river_routing</span></code> is set to “local_inertial” or “manning_staggered”,
+the bankfull elevation map can be conditioned based on the average cell
+elevation (“land_elevation”) or subgrid outlet pixel elevation
+(“meta_subgrid_elevation”).
 The subgrid elevation might provide a better representation
 of the river elevation profile, however in combination with
 local_inertial land routing (see <a class="reference internal" href="hydromt_wflow.WflowSbmModel.setup_floodplains.html#hydromt_wflow.WflowSbmModel.setup_floodplains" title="hydromt_wflow.WflowSbmModel.setup_floodplains"><code class="xref py py-meth docutils literal notranslate"><span class="pre">setup_floodplains()</span></code></a>)
@@ -748,7 +749,7 @@ For details about the river length smoothing,
 see <code class="xref py py-meth docutils literal notranslate"><span class="pre">pyflwdir.FlwdirRaster.smooth_rivlen()</span></code></p></li>
 <li><p><strong>rivdph_method</strong> (<em>{'gvf'</em><em>, </em><em>'manning'</em><em>, </em><em>'powlaw'}</em>) – see <code class="xref py py-meth docutils literal notranslate"><span class="pre">hydromt.workflows.river_depth()</span></code> for details, by default
 “powlaw”</p></li>
-<li><p><strong>river_routing</strong> (<em>{'kinematic_wave'</em><em>, </em><em>'local_inertial'}</em>) – Routing methodology to be used, by default “kinematic_wave”.</p></li>
+<li><p><strong>river_routing</strong> (<em>{'kinematic_wave'</em><em>, </em><em>'local_inertial'</em><em>, </em><em>'manning_staggered'}</em>) – Routing methodology to be used, by default “kinematic_wave”.</p></li>
 <li><p><strong>smooth_len</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Length [m] over which to smooth the output river width and depth,
 by default 5e3</p></li>
 <li><p><strong>min_rivdph</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Minimum river depth [m], by default 1.0</p></li>

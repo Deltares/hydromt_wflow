@@ -427,6 +427,8 @@
   <h1>Source code for hydromt_wflow.workflows.states</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Workflow for wflow model states."""</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
@@ -437,18 +439,292 @@
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"prepare_cold_states"</span><span class="p">]</span>
 
+<span class="n">NODATA</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="o">-</span><span class="mf">9999.0</span>
+<span class="n">DTYPE</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"float32"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_soil_saturated_depth</span><span class="p">(</span>
+    <span class="n">ds_like</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">mask_name_land</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Compute initial saturated store depth [mm].</span>
+
+<span class="sd">    Calculate maximum soil water storage depth [mm], based on</span>
+<span class="sd">    Vertessy &amp; Elsenbeer 1999, with a 0.85 scaling factor.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ds_like : xr.Dataset</span>
+<span class="sd">        Dataset containing the staticmaps grid and soil variables.</span>
+<span class="sd">    config : dict[str, Any]</span>
+<span class="sd">        Wflow configuration dictionary.</span>
+<span class="sd">    mask_name_land : str</span>
+<span class="sd">        Name of the land mask variable in ``ds_like``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    xr.DataArray</span>
+<span class="sd">        Initial saturated store depth [mm].</span>
+<span class="sd">    """</span>
+    <span class="n">st</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span><span class="s2">"soil__thickness"</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">)</span>
+    <span class="n">ts</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
+        <span class="s2">"soil_water__saturated_volume_fraction"</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span>
+    <span class="p">)</span>
+    <span class="n">tr</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
+        <span class="s2">"soil_water__residual_volume_fraction"</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span>
+    <span class="p">)</span>
+    <span class="n">swd</span> <span class="o">=</span> <span class="mf">0.85</span> <span class="o">*</span> <span class="n">st</span> <span class="o">*</span> <span class="p">(</span><span class="n">ts</span> <span class="o">-</span> <span class="n">tr</span><span class="p">)</span>
+    <span class="n">swd</span> <span class="o">=</span> <span class="n">swd</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ds_like</span><span class="p">[</span><span class="n">mask_name_land</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">NODATA</span><span class="p">)</span>
+    <span class="n">swd</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">set_nodata</span><span class="p">(</span><span class="n">NODATA</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">swd</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_subsurface_q</span><span class="p">(</span>
+    <span class="n">ds_like</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">swd</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span>
+    <span class="n">mask_name_land</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">timestepsecs</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Compute initial lateral subsurface flow [m3/d].</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ds_like : xr.Dataset</span>
+<span class="sd">        Dataset containing the staticmaps grid and soil/topography variables.</span>
+<span class="sd">    config : dict[str, Any]</span>
+<span class="sd">        Wflow configuration dictionary.</span>
+<span class="sd">    swd : xr.DataArray</span>
+<span class="sd">        Initial saturated store depth [mm].</span>
+<span class="sd">    mask_name_land : str</span>
+<span class="sd">        Name of the land mask variable in ``ds_like``.</span>
+<span class="sd">    timestepsecs : float</span>
+<span class="sd">        Model timestep duration in seconds.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    xr.DataArray</span>
+<span class="sd">        Initial lateral subsurface flow [m3/d].</span>
+<span class="sd">    """</span>
+    <span class="n">st</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span><span class="s2">"soil__thickness"</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">)</span>
+    <span class="n">ts</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
+        <span class="s2">"soil_water__saturated_volume_fraction"</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span>
+    <span class="p">)</span>
+    <span class="n">tr</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
+        <span class="s2">"soil_water__residual_volume_fraction"</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span>
+    <span class="p">)</span>
+    <span class="n">ksh</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
+        <span class="s2">"subsurface_water__horizontal_to_vertical_saturated_hydraulic_conductivity_ratio"</span><span class="p">,</span>
+        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
+        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">ksv</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
+        <span class="s2">"soil_surface_water__vertical_saturated_hydraulic_conductivity"</span><span class="p">,</span>
+        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
+        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
+        <span class="s2">"soil_water__vertical_saturated_hydraulic_conductivity_scale_parameter"</span><span class="p">,</span>
+        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
+        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">sl</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span><span class="s2">"land_surface__slope"</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">)</span>
+
+    <span class="n">zi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">st</span> <span class="o">-</span> <span class="n">swd</span> <span class="o">/</span> <span class="p">(</span><span class="n">ts</span> <span class="o">-</span> <span class="n">tr</span><span class="p">))</span>
+    <span class="n">kh0</span> <span class="o">=</span> <span class="n">ksh</span> <span class="o">*</span> <span class="n">ksv</span> <span class="o">*</span> <span class="mf">0.001</span> <span class="o">*</span> <span class="p">(</span><span class="mi">86400</span> <span class="o">/</span> <span class="n">timestepsecs</span><span class="p">)</span>
+    <span class="n">ssf</span> <span class="o">=</span> <span class="p">(</span><span class="n">kh0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mf">0.00001</span><span class="p">,</span> <span class="n">sl</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">f</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">f</span> <span class="o">*</span> <span class="mi">1000</span> <span class="o">*</span> <span class="n">zi</span> <span class="o">*</span> <span class="mf">0.001</span><span class="p">)</span>
+    <span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">f</span> <span class="o">*</span> <span class="mi">1000</span> <span class="o">*</span> <span class="n">st</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">ds_like</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">area_grid</span><span class="p">()))</span>
+    <span class="n">ssf</span> <span class="o">=</span> <span class="n">ssf</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ds_like</span><span class="p">[</span><span class="n">mask_name_land</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">NODATA</span><span class="p">)</span>
+    <span class="n">ssf</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">set_nodata</span><span class="p">(</span><span class="n">NODATA</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ssf</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_rivers</span><span class="p">(</span>
+    <span class="n">ds_like</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">mask_name_river</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Prepare river and optional 1D floodplain cold states.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ds_like : xr.Dataset</span>
+<span class="sd">        Dataset containing the staticmaps grid and river mask.</span>
+<span class="sd">    config : dict[str, Any]</span>
+<span class="sd">        Wflow configuration dictionary.</span>
+<span class="sd">    mask_name_river : str</span>
+<span class="sd">        Name of the river mask variable in ``ds_like``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict[str, xr.DataArray]</span>
+<span class="sd">        Mapping of river/floodplain state variable names to DataArrays.</span>
+<span class="sd">    dict[str, str]</span>
+<span class="sd">        Additional Wflow state configuration entries for 1D floodplains.</span>
+<span class="sd">    """</span>
+    <span class="n">zeromap_riv</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"river_instantaneous_q"</span><span class="p">,</span> <span class="s2">"river_h"</span><span class="p">]</span>
+    <span class="n">riv_states_config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"floodplain_1d__flag"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="n">river_routing</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"river_routing"</span><span class="p">,</span> <span class="s2">"kinematic_wave"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">river_routing</span> <span class="o">==</span> <span class="s2">"kinematic_wave"</span><span class="p">:</span>
+            <span class="n">zeromap_riv</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"floodplain_water_volume"</span><span class="p">)</span>
+            <span class="n">riv_states_config</span><span class="p">[</span><span class="s2">"state.variables.floodplain_water__volume"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"floodplain_water_volume"</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">zeromap_riv</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"floodplain_instantaneous_q"</span><span class="p">,</span> <span class="s2">"floodplain_h"</span><span class="p">])</span>
+            <span class="n">riv_states_config</span><span class="p">[</span>
+                <span class="s2">"state.variables.floodplain_water__instantaneous_volume_flow_rate"</span>
+            <span class="p">]</span> <span class="o">=</span> <span class="s2">"floodplain_instantaneous_q"</span>
+            <span class="n">riv_states_config</span><span class="p">[</span><span class="s2">"state.variables.floodplain_water__depth"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"floodplain_h"</span>
+            <span class="p">)</span>
+
+    <span class="n">riv_vars</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">zeromap_riv</span><span class="p">:</span>
+        <span class="n">da_param</span> <span class="o">=</span> <span class="n">grid_from_constant</span><span class="p">(</span>
+            <span class="n">ds_like</span><span class="p">,</span>
+            <span class="n">constant</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">var</span><span class="p">,</span>
+            <span class="n">dtype</span><span class="o">=</span><span class="n">DTYPE</span><span class="p">,</span>
+            <span class="n">nodata</span><span class="o">=</span><span class="n">NODATA</span><span class="p">,</span>
+            <span class="n">mask_name</span><span class="o">=</span><span class="n">mask_name_river</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">riv_vars</span><span class="p">[</span><span class="n">var</span><span class="p">]</span> <span class="o">=</span> <span class="n">da_param</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">var</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">riv_vars</span><span class="p">,</span> <span class="n">riv_states_config</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_reservoirs</span><span class="p">(</span>
+    <span class="n">ds_like</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Prepare optional reservoir cold states.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ds_like : xr.Dataset</span>
+<span class="sd">        Dataset containing the staticmaps grid and optional reservoir variables.</span>
+<span class="sd">    config : dict[str, Any]</span>
+<span class="sd">        Wflow configuration dictionary.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict[str, xr.DataArray]</span>
+<span class="sd">        Mapping of reservoir state variable names to DataArrays (empty if disabled).</span>
+<span class="sd">    dict[str, str]</span>
+<span class="sd">        Wflow state configuration entries for reservoirs (empty if disabled).</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"reservoir__flag"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{},</span> <span class="p">{}</span>
+
+    <span class="n">rl</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
+        <span class="s2">"reservoir_water_surface__initial_elevation"</span><span class="p">,</span>
+        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
+        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">rl</span> <span class="o">=</span> <span class="n">rl</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">rl</span> <span class="o">!=</span> <span class="n">rl</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">nodata</span><span class="p">,</span> <span class="n">NODATA</span><span class="p">)</span>
+    <span class="n">rl</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">set_nodata</span><span class="p">(</span><span class="n">NODATA</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="p">{</span><span class="s2">"reservoir_water_level"</span><span class="p">:</span> <span class="n">rl</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"state.variables.reservoir_water_surface__elevation"</span><span class="p">:</span> <span class="s2">"reservoir_water_level"</span><span class="p">},</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_glaciers</span><span class="p">(</span>
+    <span class="n">ds_like</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">mask_name_land</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Prepare optional glacier cold states.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ds_like : xr.Dataset</span>
+<span class="sd">        Dataset containing the staticmaps grid and optional glacier variables.</span>
+<span class="sd">    config : dict[str, Any]</span>
+<span class="sd">        Wflow configuration dictionary.</span>
+<span class="sd">    mask_name_land : str</span>
+<span class="sd">        Name of the land mask variable in ``ds_like``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict[str, xr.DataArray]</span>
+<span class="sd">        Mapping of glacier state variable names to DataArrays (empty if disabled).</span>
+<span class="sd">    dict[str, str]</span>
+<span class="sd">        Wflow state configuration entries for glaciers (empty if disabled).</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"glacier__flag"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{},</span> <span class="p">{}</span>
+
+    <span class="n">glacstore</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
+        <span class="s2">"glacier_ice__initial_leq_depth"</span><span class="p">,</span>
+        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
+        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
+        <span class="n">nodata</span><span class="o">=</span><span class="n">NODATA</span><span class="p">,</span>
+        <span class="n">mask_name</span><span class="o">=</span><span class="n">mask_name_land</span><span class="p">,</span>
+        <span class="n">fallback</span><span class="o">=</span><span class="mf">5500.0</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="p">{</span><span class="s2">"glacier_leq_depth"</span><span class="p">:</span> <span class="n">glacstore</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"state.variables.glacier_ice__leq_depth"</span><span class="p">:</span> <span class="s2">"glacier_leq_depth"</span><span class="p">},</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_paddy</span><span class="p">(</span>
+    <span class="n">ds_like</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">mask_name_land</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Prepare optional paddy cold states.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ds_like : xr.Dataset</span>
+<span class="sd">        Dataset containing the staticmaps grid and land mask.</span>
+<span class="sd">    config : dict[str, Any]</span>
+<span class="sd">        Wflow configuration dictionary.</span>
+<span class="sd">    mask_name_land : str</span>
+<span class="sd">        Name of the land mask variable in ``ds_like``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict[str, xr.DataArray]</span>
+<span class="sd">        Mapping of paddy state variable names to DataArrays (empty if disabled).</span>
+<span class="sd">    dict[str, str]</span>
+<span class="sd">        Wflow state configuration entries for paddy fields (empty if disabled).</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"water_demand.paddy__flag"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{},</span> <span class="p">{}</span>
+
+    <span class="n">h_paddy</span> <span class="o">=</span> <span class="n">grid_from_constant</span><span class="p">(</span>
+        <span class="n">ds_like</span><span class="p">,</span>
+        <span class="n">constant</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"demand_paddy_h"</span><span class="p">,</span>
+        <span class="n">nodata</span><span class="o">=</span><span class="n">NODATA</span><span class="p">,</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="n">DTYPE</span><span class="p">,</span>
+        <span class="n">mask_name</span><span class="o">=</span><span class="n">mask_name_land</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="p">{</span><span class="s2">"demand_paddy_h"</span><span class="p">:</span> <span class="n">h_paddy</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"state.variables.paddy_surface_water__depth"</span><span class="p">:</span> <span class="s2">"demand_paddy_h"</span><span class="p">},</span>
+    <span class="p">)</span>
+
 
 <div class="viewcode-block" id="prepare_cold_states">
 <a class="viewcode-back" href="../../../api/advanced/workflows/_generated/hydromt_wflow.workflows.states.prepare_cold_states.html#hydromt_wflow.workflows.states.prepare_cold_states">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">prepare_cold_states</span><span class="p">(</span>
     <span class="n">ds_like</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
-    <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
-    <span class="n">timestamp</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">timestamp</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">mask_name_land</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"subcatchment"</span><span class="p">,</span>
     <span class="n">mask_name_river</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"river_mask"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Prepare cold states for Wflow.</span>
+<span class="sd">    Prepare cold states dataset and state config entries for Wflow SBM.</span>
 
 <span class="sd">    Compute cold states variables:</span>
 
@@ -466,6 +742,12 @@
 <span class="sd">    * **land_instantaneous_q** or **land_instantaneous_qx**+**land_instantaneous_qy**:</span>
 <span class="sd">      overland flow for kinwave [m3/s] or overland flow in x/y directions for</span>
 <span class="sd">      local_inertial [m3/s]</span>
+
+<span class="sd">    If 1D floodplains, also adds:</span>
+
+<span class="sd">    * **floodplain_water_volume**: floodplain water volume [m3] (for kinematic_wave)</span>
+<span class="sd">    * **floodplain_instantaneous_q** and **floodplain_h**: floodplain discharge [m3/s]</span>
+<span class="sd">      and water depth [m] (for local_inertial and manning_staggered)</span>
 
 <span class="sd">    If reservoirs, also adds:</span>
 
@@ -493,9 +775,9 @@
 
 <span class="sd">        * Optional variables (exact name from the wflow config):</span>
 <span class="sd">            glacierstore, reservoir_water_surface__initial_elevation</span>
-<span class="sd">    config : dict</span>
+<span class="sd">    config : dict[str, Any]</span>
 <span class="sd">        Wflow configuration dictionary.</span>
-<span class="sd">    timestamp : str, optional</span>
+<span class="sd">    timestamp : str | pd.Timestamp | None, optional</span>
 <span class="sd">        Timestamp of the cold states. By default uses the starttime</span>
 <span class="sd">        from the config.</span>
 <span class="sd">    mask_name_land : str, optional</span>
@@ -509,13 +791,9 @@
 <span class="sd">    -------</span>
 <span class="sd">    xr.Dataset</span>
 <span class="sd">        Dataset containing the cold states.</span>
-<span class="sd">    dict</span>
+<span class="sd">    dict[str, str]</span>
 <span class="sd">        Config dictionary with the cold states variable names.</span>
 <span class="sd">    """</span>
-    <span class="c1"># Defaults</span>
-    <span class="n">nodata</span> <span class="o">=</span> <span class="o">-</span><span class="mf">9999.0</span>
-    <span class="n">dtype</span> <span class="o">=</span> <span class="s2">"float32"</span>
-
     <span class="c1"># Times</span>
     <span class="k">if</span> <span class="n">timestamp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># states time = starttime for Wflow.jl &gt; 0.7.0)</span>
@@ -577,8 +855,8 @@
             <span class="n">ds_like</span><span class="p">,</span>
             <span class="n">constant</span><span class="o">=</span><span class="n">value</span><span class="p">,</span>
             <span class="n">name</span><span class="o">=</span><span class="n">var</span><span class="p">,</span>
-            <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span>
-            <span class="n">nodata</span><span class="o">=</span><span class="n">nodata</span><span class="p">,</span>
+            <span class="n">dtype</span><span class="o">=</span><span class="n">DTYPE</span><span class="p">,</span>
+            <span class="n">nodata</span><span class="o">=</span><span class="n">NODATA</span><span class="p">,</span>
             <span class="n">mask_name</span><span class="o">=</span><span class="n">mask_name_land</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">ds_out</span><span class="p">[</span><span class="n">var</span><span class="p">]</span> <span class="o">=</span> <span class="n">da_param</span>
@@ -590,137 +868,28 @@
         <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
         <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">usld</span> <span class="o">=</span> <span class="n">full_like</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">nodata</span><span class="o">=</span><span class="n">nodata</span><span class="p">)</span>
+    <span class="n">usld</span> <span class="o">=</span> <span class="n">full_like</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">nodata</span><span class="o">=</span><span class="n">NODATA</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">sl</span> <span class="ow">in</span> <span class="n">usld</span><span class="p">[</span><span class="s2">"layer"</span><span class="p">]:</span>
-        <span class="n">usld</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">layer</span><span class="o">=</span><span class="n">sl</span><span class="p">)]</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ds_like</span><span class="p">[</span><span class="n">mask_name_land</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">nodata</span><span class="p">)</span>
+        <span class="n">usld</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">layer</span><span class="o">=</span><span class="n">sl</span><span class="p">)]</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ds_like</span><span class="p">[</span><span class="n">mask_name_land</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">NODATA</span><span class="p">)</span>
     <span class="n">ds_out</span><span class="p">[</span><span class="s2">"soil_unsaturated_depth"</span><span class="p">]</span> <span class="o">=</span> <span class="n">usld</span>
 
     <span class="c1"># Compute other soil states</span>
-    <span class="c1"># Get required variables from config</span>
-    <span class="n">st</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
-        <span class="s2">"soil__thickness"</span><span class="p">,</span>
-        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
-        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">ts</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
-        <span class="s2">"soil_water__saturated_volume_fraction"</span><span class="p">,</span>
-        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
-        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">tr</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
-        <span class="s2">"soil_water__residual_volume_fraction"</span><span class="p">,</span>
-        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
-        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">ksh</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
-        <span class="s2">"subsurface_water__horizontal_to_vertical_saturated_hydraulic_conductivity_ratio"</span><span class="p">,</span>
-        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
-        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">ksv</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
-        <span class="s2">"soil_surface_water__vertical_saturated_hydraulic_conductivity"</span><span class="p">,</span>
-        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
-        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">f</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
-        <span class="s2">"soil_water__vertical_saturated_hydraulic_conductivity_scale_parameter"</span><span class="p">,</span>
-        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
-        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">sl</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
-        <span class="s2">"land_surface__slope"</span><span class="p">,</span>
-        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
-        <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
-    <span class="p">)</span>
-
-    <span class="c1"># soil_saturated_depth</span>
-    <span class="n">swd</span> <span class="o">=</span> <span class="mf">0.85</span> <span class="o">*</span> <span class="n">st</span> <span class="o">*</span> <span class="p">(</span><span class="n">ts</span> <span class="o">-</span> <span class="n">tr</span><span class="p">)</span>
-    <span class="n">swd</span> <span class="o">=</span> <span class="n">swd</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ds_like</span><span class="p">[</span><span class="n">mask_name_land</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">nodata</span><span class="p">)</span>
-    <span class="n">swd</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">set_nodata</span><span class="p">(</span><span class="n">nodata</span><span class="p">)</span>
+    <span class="n">swd</span> <span class="o">=</span> <span class="n">_prepare_soil_saturated_depth</span><span class="p">(</span><span class="n">ds_like</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">mask_name_land</span><span class="p">)</span>
     <span class="n">ds_out</span><span class="p">[</span><span class="s2">"soil_saturated_depth"</span><span class="p">]</span> <span class="o">=</span> <span class="n">swd</span>
+    <span class="n">ds_out</span><span class="p">[</span><span class="s2">"subsurface_q"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_prepare_subsurface_q</span><span class="p">(</span>
+        <span class="n">ds_like</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">swd</span><span class="p">,</span> <span class="n">mask_name_land</span><span class="p">,</span> <span class="n">timestepsecs</span>
+    <span class="p">)</span>
 
-    <span class="c1"># subsurface_q</span>
-    <span class="n">zi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">st</span> <span class="o">-</span> <span class="n">swd</span> <span class="o">/</span> <span class="p">(</span><span class="n">ts</span> <span class="o">-</span> <span class="n">tr</span><span class="p">))</span>
-    <span class="n">kh0</span> <span class="o">=</span> <span class="n">ksh</span> <span class="o">*</span> <span class="n">ksv</span> <span class="o">*</span> <span class="mf">0.001</span> <span class="o">*</span> <span class="p">(</span><span class="mi">86400</span> <span class="o">/</span> <span class="n">timestepsecs</span><span class="p">)</span>
-    <span class="n">ssf</span> <span class="o">=</span> <span class="p">(</span><span class="n">kh0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mf">0.00001</span><span class="p">,</span> <span class="n">sl</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">f</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">f</span> <span class="o">*</span> <span class="mi">1000</span> <span class="o">*</span> <span class="n">zi</span> <span class="o">*</span> <span class="mf">0.001</span><span class="p">)</span>
-    <span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">f</span> <span class="o">*</span> <span class="mi">1000</span> <span class="o">*</span> <span class="n">st</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">ds_like</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">area_grid</span><span class="p">()))</span>
-    <span class="n">ssf</span> <span class="o">=</span> <span class="n">ssf</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ds_like</span><span class="p">[</span><span class="n">mask_name_land</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">nodata</span><span class="p">)</span>
-    <span class="n">ssf</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">set_nodata</span><span class="p">(</span><span class="n">nodata</span><span class="p">)</span>
-    <span class="n">ds_out</span><span class="p">[</span><span class="s2">"subsurface_q"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ssf</span>
-
-    <span class="c1"># River</span>
-    <span class="n">zeromap_riv</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"river_instantaneous_q"</span><span class="p">,</span> <span class="s2">"river_h"</span><span class="p">]</span>
-    <span class="c1"># 1D floodplain</span>
-    <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"floodplain_1d__flag"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-        <span class="n">zeromap_riv</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"floodplain_instantaneous_q"</span><span class="p">,</span> <span class="s2">"floodplain_h"</span><span class="p">])</span>
-        <span class="n">states_config</span><span class="p">[</span>
-            <span class="s2">"state.variables.floodplain_water__instantaneous_volume_flow_rate"</span>
-        <span class="p">]</span> <span class="o">=</span> <span class="s2">"floodplain_instantaneous_q"</span>
-        <span class="n">states_config</span><span class="p">[</span><span class="s2">"state.variables.floodplain_water__depth"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"floodplain_h"</span>
-    <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">zeromap_riv</span><span class="p">:</span>
-        <span class="n">value</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="n">da_param</span> <span class="o">=</span> <span class="n">grid_from_constant</span><span class="p">(</span>
-            <span class="n">ds_like</span><span class="p">,</span>
-            <span class="n">constant</span><span class="o">=</span><span class="n">value</span><span class="p">,</span>
-            <span class="n">name</span><span class="o">=</span><span class="n">var</span><span class="p">,</span>
-            <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span>
-            <span class="n">nodata</span><span class="o">=</span><span class="n">nodata</span><span class="p">,</span>
-            <span class="n">mask_name</span><span class="o">=</span><span class="n">mask_name_river</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">da_param</span> <span class="o">=</span> <span class="n">da_param</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">var</span><span class="p">)</span>
-        <span class="n">ds_out</span><span class="p">[</span><span class="n">var</span><span class="p">]</span> <span class="o">=</span> <span class="n">da_param</span>
-
-    <span class="c1"># reservoir</span>
-    <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"reservoir__flag"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-        <span class="n">rl</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
-            <span class="s2">"reservoir_water_surface__initial_elevation"</span><span class="p">,</span>
-            <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
-            <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">rl</span> <span class="o">=</span> <span class="n">rl</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">rl</span> <span class="o">!=</span> <span class="n">rl</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">nodata</span><span class="p">,</span> <span class="n">nodata</span><span class="p">)</span>
-        <span class="n">rl</span><span class="o">.</span><span class="n">raster</span><span class="o">.</span><span class="n">set_nodata</span><span class="p">(</span><span class="n">nodata</span><span class="p">)</span>
-        <span class="n">ds_out</span><span class="p">[</span><span class="s2">"reservoir_water_level"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rl</span>
-
-        <span class="n">states_config</span><span class="p">[</span><span class="s2">"state.variables.reservoir_water_surface__elevation"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="s2">"reservoir_water_level"</span>
-        <span class="p">)</span>
-
-    <span class="c1"># glacier</span>
-    <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"glacier__flag"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-        <span class="n">gs_vn</span> <span class="o">=</span> <span class="n">get_grid_from_config</span><span class="p">(</span>
-            <span class="s2">"glacier_ice__initial_leq_depth"</span><span class="p">,</span>
-            <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
-            <span class="n">grid</span><span class="o">=</span><span class="n">ds_like</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="n">gs_vn</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">ds_like</span><span class="p">:</span>
-            <span class="n">ds_out</span><span class="p">[</span><span class="s2">"glacier_leq_depth"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ds_like</span><span class="p">[</span><span class="n">gs_vn</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">glacstore</span> <span class="o">=</span> <span class="n">grid_from_constant</span><span class="p">(</span>
-                <span class="n">ds_like</span><span class="p">,</span>
-                <span class="n">value</span><span class="o">=</span><span class="mf">5500.0</span><span class="p">,</span>
-                <span class="n">name</span><span class="o">=</span><span class="s2">"glacier_leq_depth"</span><span class="p">,</span>
-                <span class="n">nodata</span><span class="o">=</span><span class="n">nodata</span><span class="p">,</span>
-                <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span>
-                <span class="n">mask</span><span class="o">=</span><span class="n">mask_name_land</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="n">ds_out</span><span class="p">[</span><span class="s2">"glacier_leq_depth"</span><span class="p">]</span> <span class="o">=</span> <span class="n">glacstore</span>
-
-        <span class="n">states_config</span><span class="p">[</span><span class="s2">"state.variables.glacier_ice__leq_depth"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"glacier_leq_depth"</span>
-
-    <span class="c1"># paddy</span>
-    <span class="k">if</span> <span class="n">config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"water_demand.paddy__flag"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-        <span class="n">h_paddy</span> <span class="o">=</span> <span class="n">grid_from_constant</span><span class="p">(</span>
-            <span class="n">ds_like</span><span class="p">,</span>
-            <span class="n">value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-            <span class="n">name</span><span class="o">=</span><span class="s2">"demand_paddy_h"</span><span class="p">,</span>
-            <span class="n">nodata</span><span class="o">=</span><span class="n">nodata</span><span class="p">,</span>
-            <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span>
-            <span class="n">mask</span><span class="o">=</span><span class="n">mask_name_land</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">ds_out</span><span class="p">[</span><span class="s2">"demand_paddy_h"</span><span class="p">]</span> <span class="o">=</span> <span class="n">h_paddy</span>
-
-        <span class="n">states_config</span><span class="p">[</span><span class="s2">"state.variables.paddy_surface_water__depth"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"demand_paddy_h"</span>
+    <span class="c1"># River (with optional 1D floodplain), reservoir, glacier, and paddy</span>
+    <span class="n">component_states</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">_prepare_rivers</span><span class="p">(</span><span class="n">ds_like</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">mask_name_river</span><span class="p">),</span>
+        <span class="n">_prepare_reservoirs</span><span class="p">(</span><span class="n">ds_like</span><span class="p">,</span> <span class="n">config</span><span class="p">),</span>
+        <span class="n">_prepare_glaciers</span><span class="p">(</span><span class="n">ds_like</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">mask_name_land</span><span class="p">),</span>
+        <span class="n">_prepare_paddy</span><span class="p">(</span><span class="n">ds_like</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">mask_name_land</span><span class="p">),</span>
+    <span class="p">]</span>
+    <span class="k">for</span> <span class="n">extra_vars</span><span class="p">,</span> <span class="n">extra_config</span> <span class="ow">in</span> <span class="n">component_states</span><span class="p">:</span>
+        <span class="n">ds_out</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">extra_vars</span><span class="p">)</span>
+        <span class="n">states_config</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">extra_config</span><span class="p">)</span>
 
     <span class="c1"># Add time dimension</span>
     <span class="n">ds_out</span> <span class="o">=</span> <span class="n">ds_out</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="p">[</span><span class="n">timestamp</span><span class="p">]))</span>

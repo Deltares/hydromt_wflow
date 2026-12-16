@@ -778,6 +778,7 @@
     <span class="n">abs_path</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">nodata</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">=</span> <span class="o">-</span><span class="mi">9999</span><span class="p">,</span>
     <span class="n">mask_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">fallback</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Get actual grid values from config including scale and offset.</span>
@@ -802,6 +803,9 @@
 <span class="sd">    mask_name: str, optional</span>
 <span class="sd">        Name of the mask variable in grid. Used only if the variable in config is</span>
 <span class="sd">        described using value only.</span>
+<span class="sd">    fallback: int or float, optional</span>
+<span class="sd">        Constant value to use if ``var_name`` is not found in ``config``. If</span>
+<span class="sd">        ``None`` (default), a ``ValueError`` is raised instead.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -827,7 +831,10 @@
         <span class="c1"># try with input.static.var.value</span>
         <span class="n">var</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"input"</span><span class="p">][</span><span class="s2">"static"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">var_name</span><span class="si">}</span><span class="s2">.value"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">var</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"variable </span><span class="si">{</span><span class="n">var_name</span><span class="si">}</span><span class="s2"> not found in config."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">fallback</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">var</span> <span class="o">=</span> <span class="n">fallback</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"variable </span><span class="si">{</span><span class="n">var_name</span><span class="si">}</span><span class="s2"> not found in config."</span><span class="p">)</span>
 
     <span class="c1"># direct map in grid</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">var</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
