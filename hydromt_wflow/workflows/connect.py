@@ -560,14 +560,14 @@ def wflow_1dmodel_connection(
     connection_method : str, default subbasin_area
         Method to connect wflow to the 1D model. Available methods are
         {'subbasin_area', 'nodes'}.
-    area_max : float, default 10.0
+    area_max : float, default 30.0
         Maximum area [km2] of the subbasins to connect to the 1D model in km2 with
         connection_method **subbasin_area** or
         **nodes** with add_tributaries set to True.
     basin_buffer_cells : int, default 0
         Number of cells to use when clipping the 1d river geometry to the basin extent.
         This can be used to not include river geometries near the basin border.
-    geom_snapping_tolerance : float, default 0.1
+    geom_snapping_tolerance : float, default 0.001
         Distance used to determine whether to snap parts of the 1d river geometry that
         are close to each other. This can be useful if some of the tributaries of the
         1D river are not perfectly connected to the main river.

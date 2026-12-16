@@ -2458,10 +2458,6 @@ clay content 'clyppt_sl*' [%], silt content 'sltppt_sl*' [%], organic carbon con
 'oc_sl*' [%], pH 'ph_sl*' [-], sand content 'sndppt_sl*' [%] and soil thickness \
 'soilthickness' [cm].
 
-        A ``soil_mapping_fn`` can optionally be provided to derive parameters based
-        on soil texture classes. A default table *soil_mapping_default* is available
-        to derive the infiltration capacity of the soil.
-
         The following maps are added to grid:
 
         * **soil_theta_s** map:
@@ -3584,10 +3580,10 @@ using 'variable' argument."
         River edges or river nodes are snapped to the closest downstream wflow river
         cell using the :py:meth:`hydromt.flw.gauge_map` method.
 
-        Optionally, the toml file can also be updated to save lateral.river.inwater to
-        save all river inflows for the subcatchments and lateral.river.q_av for the
-        tributaries using
-        :py:meth:`hydromt_wflow.wflow_base.setup_config_output_timeseries`.
+        Optionally, the toml file can also be updated to save
+        ``river_water__lateral_inflow_volume_flow_rate`` for all river inflows of the
+        subcatchments and ``river_water__volume_flow_rate`` for the tributaries using
+        :py:meth:`~WflowSbmModel.setup_config_output_timeseries`.
 
         Note that if the method is `subbasin_area`, only connecting one continuous
         river1d is supported. To connect several riv1d networks to the same wflow model,
@@ -3615,7 +3611,7 @@ using 'variable' argument."
         connection_method : str, default subbasin_area
             Method to connect wflow to the 1D model. Available methods are {
                 'subbasin_area', 'nodes'}.
-        area_max : float, default 10.0
+        area_max : float, default 30.0
             Maximum area [km2] of the subbasins to connect to the 1D model in km2 with
             connection_method **subbasin_area** or **nodes** with add_tributaries
             set to True.
@@ -3623,7 +3619,7 @@ using 'variable' argument."
             Number of cells to use when clipping the river1d geometry to the basin
             extent. This can be used to not include river geometries near the basin
             border.
-        geom_snapping_tolerance : float, default 0.1
+        geom_snapping_tolerance : float, default 0.001
             Distance used to determine whether to snap parts of the river1d geometry
             that are close to each other. This can be useful if some of the tributaries
             of the 1D river are not perfectly connected to the main river.
@@ -4428,6 +4424,13 @@ using 'variable' argument."
           **land_instantaneous_qy**: overland flow for kinwave [m3/s] or
           overland flow in x/y directions for local_inertial [m3/s]
 
+        If 1D floodplains, also adds:
+
+        * **floodplain_water_volume**: floodplain water volume [m3]
+          (for kinematic_wave)
+        * **floodplain_instantaneous_q** and **floodplain_h**: floodplain discharge
+          [m3/s] and water depth [m] (for local_inertial and manning_staggered)
+
         If reservoirs, also adds:
 
         * **reservoir_water_level**: reservoir water level [m]
@@ -4444,15 +4447,16 @@ using 'variable' argument."
 
         * :py:meth:`~WflowSbmModel.setup_soilmaps`
         * :py:meth:`~WflowSbmModel.setup_constant_pars`
-        * :py:meth:`~WflowSbmModel.setup_lakes`
-        * :py:meth:`~WflowSbmModel.setup_reservoirs`
+        * :py:meth:`~WflowSbmModel.setup_floodplains` (if 1D floodplains)
+        * :py:meth:`~WflowSbmModel.setup_reservoirs_no_control` /
+          :py:meth:`~WflowSbmModel.setup_reservoirs_simple_control`
         * :py:meth:`~WflowSbmModel.setup_glaciers`
         * :py:meth:`~WflowSbmModel.setup_irrigation` or equivalent
 
         Parameters
         ----------
         timestamp : str, optional
-            Timestamp of the cold states. By default uses the (starttime - timestepsecs)
+            Timestamp of the cold states. By default uses the starttime
             from the config.
         """
         states, states_config = workflows.prepare_cold_states(
