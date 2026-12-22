@@ -3902,8 +3902,8 @@ using 'variable' argument."
         mask = self.staticmaps.data[self._MAPS["basins"]].values > 0
 
         # Check data type of precip_fn if it is provided through the data catalog
-        if isinstance(precip_fn, str) and precip_fn in self.data_catalog:
-            _data_type = self.data_catalog[precip_fn].data_type
+        if isinstance(precip_fn, str) and precip_fn in self.data_catalog.sources:
+            _data_type = self.data_catalog.get_source(precip_fn).data_type
         else:
             _data_type = None
 
