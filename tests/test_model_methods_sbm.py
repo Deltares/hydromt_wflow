@@ -733,6 +733,21 @@ def test_setup_precip_from_point_timeseries(
         mean_all = example_wflow_model.forcing.data["precip"].mean().values
         assert int(mean_all * 1000) == test_val[0]
 
+        # Verify that time-first forcing produces the same result as station-first data.
+        if interp_type == "nearest":
+            expected_forcing = example_wflow_model.forcing.data["precip"].copy()
+            time_first = geodataset_precip_stations.transpose("time", "index")
+            example_wflow_model.setup_precip_from_point_timeseries(
+                precip_fn=time_first,
+                precip_stations_fn=None,
+                interp_type=interp_type,
+                buffer=1e6,
+            )
+            np.testing.assert_allclose(
+                example_wflow_model.forcing.data["precip"],
+                expected_forcing,
+            )
+
     # Also include a test for uniform precipitation
     example_wflow_model.setup_precip_from_point_timeseries(
         precip_fn=df_precip_stations.iloc[:, 0].to_frame(),

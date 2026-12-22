@@ -20,6 +20,8 @@ Added
 
 Fixed
 -----
+- **setup_precip_from_point_timeseries**: normalize station/time dimension order
+  when interpolating point timeseries from a GeoDataset. Issue #867
 - **setup_reservoirs_simple_control**: Global Water Watch has shut down; selecting
   ``timeseries_fn="gww"`` now logs an error and falls back to the reservoir database
   attributes (``timeseries_fn=None``). Use ``jrc`` for reservoir time series.

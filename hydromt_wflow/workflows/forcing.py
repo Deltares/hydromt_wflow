@@ -160,6 +160,7 @@ def spatial_interpolation(
 
     # Extract station coordinates
     gdf_stations = forcing.vector.to_gdf()
+    forcing = forcing.transpose(forcing.vector.index_dim, "time")
     src = np.vstack((gdf_stations.geometry.x, gdf_stations.geometry.y)).T
 
     # Some info/checks on the station data
