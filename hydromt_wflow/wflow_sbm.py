@@ -1807,18 +1807,10 @@ class WflowSbmModel(WflowBaseModel):
             )
             # hydromt bug, frac can be > 1
             pond_fraction = pond_fraction.clip(min=0, max=1)
-            # Rasterize to wflow grid
-            pond_data = self.staticmaps.data.raster.rasterize(
-                pond_data,
-                col_name="index",
-                nodata=-9999,
-                all_touched=False,
-            )
+            pond_mask = pond_fraction > 0
         else:
             pond_fraction = None
-
-        # Create pond mask
-        pond_mask = pond_data != pond_data.raster.nodata
+            pond_mask = pond_data != pond_data.raster.nodata
 
         # Create ponding level map
         ponding_level = workflows.ponding_level_from_suitability(

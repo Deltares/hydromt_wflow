@@ -334,6 +334,37 @@ def test_ponding_custom_pond_level(suitability: xr.DataArray, ds_like: xr.Datase
     assert (result <= 0.5).all()
 
 
+def test_ponding_partial_source_extent_is_zero_outside_source(
+    ds_like: xr.Dataset, caplog: pytest.LogCaptureFixture
+):
+    """A location raster that covers part of the domain has no missing output."""
+    source = xr.DataArray(
+        np.ones((2, 2), dtype=np.float32),
+        coords={"y": [1.5, 0.5], "x": [0.5, 1.5]},
+        dims=["y", "x"],
+        name="pond_locations",
+    )
+    source.raster.set_crs(4326)
+    source.raster.set_nodata(-9999)
+
+    target_basin = xr.DataArray(
+        np.ones((3, 3), dtype=np.float32),
+        coords={"y": [2.5, 1.5, 0.5], "x": [0.5, 1.5, 2.5]},
+        dims=["y", "x"],
+        name="basins",
+    )
+    target_basin.raster.set_crs(4326)
+    target_basin.raster.set_nodata(-9999)
+    target = xr.Dataset({"basins": target_basin})
+
+    result = ponding_level_from_suitability(source, target, pond_level=0.2)
+
+    assert "does not cover the entire model domain" in caplog.text
+    assert not np.isnan(result.values).any()
+    assert not (result.values == result.raster.nodata).any()
+    assert (result.sel(x=2.5, y=0.5) == 0.0).item()
+
+
 def test_nbs_raises_with_no_inputs():
     """Calling with no arguments raises a ValueError."""
     with pytest.raises(

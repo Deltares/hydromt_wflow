@@ -358,6 +358,13 @@ def ponding_level_from_suitability(
 
     # Reproject to match Wflow staticmaps grid
     ponding_level = ponding_level.raster.reproject_like(ds_like, method="average")
+    missing = ponding_level == ponding_level.raster.nodata
+    if missing.any():
+        logger.warning(
+            "Provided ponding location raster does not cover the entire model domain. "
+            "Assuming no ponding outside provided raster."
+        )
+        ponding_level = ponding_level.where(~missing, 0.0)
 
     # Scale ponding level by pond fraction if provided
     if pond_fraction is not None:
