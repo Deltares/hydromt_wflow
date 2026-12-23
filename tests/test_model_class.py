@@ -55,30 +55,41 @@ def _plot_grid_diff(
 
         valid = expected.notnull() & actual.notnull()
         diff_plot = (actual - expected).where(valid)
-        not_close = ~np.equal(
-            expected.notnull().to_numpy(), actual.notnull().to_numpy()
+
+        map_expected = ds_expected[var].squeeze().fillna(0)
+        map_actual = ds_actual[var].squeeze().fillna(0)
+
+        not_close = ~np.isclose(
+            map_expected.to_numpy(),
+            map_actual.to_numpy(),
+            atol=1e-3,
+            rtol=1e-3,
         )
-        n_cells = int(np.sum(not_close))
+        n_cells = int(np.count_nonzero(not_close))
 
         if n_cells == 0:
-            # Note: Logic for determining if cells are not close should be the same as what is used in components.test_equal.
             logger.debug(
                 f"Differences in variable '{var}' values are negligible, skipping plot."
             )
             continue
 
+        vmin = float(np.nanmin([expected.min(), actual.min()]))
+        vmax = float(np.nanmax([expected.max(), actual.max()]))
+        dmax = float(np.nanmax(np.abs(diff_plot)))
+
         fig, axes = plt.subplots(1, 3, figsize=(18, 5))
-        expected.plot(ax=axes[0])
+        expected.plot(ax=axes[0], vmin=vmin, vmax=vmax, cmap="viridis")
         axes[0].set_title(f"{var} (expected)")
-        actual.plot(ax=axes[1])
+        actual.plot(ax=axes[1], vmin=vmin, vmax=vmax, cmap="viridis")
         axes[1].set_title(f"{var} (actual)")
-        diff_plot.plot(ax=axes[2])
+        diff_plot.plot(ax=axes[2], vmin=-dmax, vmax=dmax, cmap="RdBu_r")
         axes[2].set_title(f"{var} (actual - expected)")
         fig.tight_layout()
         _out_dir.mkdir(parents=True, exist_ok=True)
         out_path = _out_dir / f"{var}.png"
         fig.savefig(out_path, dpi=150)
         plt.close(fig)
+
         logger.info(f"Saved grid difference plot for variable '{var}' to {out_path}")
 
 
