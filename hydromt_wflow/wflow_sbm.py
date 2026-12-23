@@ -1898,7 +1898,8 @@ class WflowSbmModel(WflowBaseModel):
             provided.
 
             * Required variables: 'elevtn' [m]
-            * Optional variables: 'flwdir', 'lndslp' [m/m], 'hand' [m], 'uparea' [km2]
+            * Optional variables: 'flwdir', 'lndslp' [m/m], 'hand' (Height Above
+              Nearest Drainage, HAND) [m], 'uparea' [km2]
 
         mask_fn: str | Path | gpd.GeoDataFrame | None = None,
             GeoDataFrame or name in data catalog / path to (basin) mask. This is used to
@@ -1917,8 +1918,8 @@ class WflowSbmModel(WflowBaseModel):
             Range of suitable slope values for ponding [m/m], by default None (no
             criterion).
         hand_range : tuple[float, float], optional
-            Range of suitable hand values for ponding [m], by default None (no
-            criterion).
+            Range of suitable Height Above Nearest Drainage (HAND) values for ponding
+            [m], by default None (no criterion).
         pond_level : float, optional
             Ponding level to be assigned to suitable cells, by default 0.2 m.
         river_upa : float, optional
