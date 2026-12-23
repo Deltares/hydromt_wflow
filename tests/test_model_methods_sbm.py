@@ -1427,6 +1427,15 @@ def test_setup_ponding_from_map(
     # between 0 and 0.2 (and nan)
     assert np.unique(pond_map.raster.mask_nodata().values).size > 3
 
+    pond_fraction = example_wflow_model.staticmaps.data.raster.rasterize_geometry(
+        agroforestry_testdata,
+        method="fraction",
+        nodata=0,
+    )
+    assert (
+        pond_map.where(pond_fraction > 0).raster.mask_nodata() > 0
+    ).all().item()
+
     # check number of cells with ponding level > min_pond_level
     num_pond_cells = np.sum(pond_map.raster.mask_nodata().values > 0.000)
     assert num_pond_cells > 0  # 15
