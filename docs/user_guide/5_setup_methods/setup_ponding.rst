@@ -52,12 +52,9 @@ As a start, two methods have been implemented to set up ponding level in hydromt
 
 In ``setup_ponding_from_thresholds``, the suitability map is derived by combining landuse
 classes with elevation criteria. Elevation criteria including ranges in elevation, slope and
-HAND as used in `Gharari et al. (2011) <https://hess.copernicus.org/articles/15/3275/2011/hess-15-3275-2011.pdf>`_
+HAND (Height Above Nearest Drainage) as used in
+`Gharari et al. (2011) <https://hess.copernicus.org/articles/15/3275/2011/hess-15-3275-2011.pdf>`_
 which defines a hydrological landscape classification than can be useful for NBS:
-
-Here, HAND means **Height Above Nearest Drainage**. It describes the height of a location
-above the nearest drainage channel, in metres. Lower HAND values generally represent areas
-closer to drainage channels, such as valleys and wetlands.
 
 - Wetland (flat): HAND < 5.9m & slope < 0.129
 - Wetland (sloped): HAND < 5.9m & slope >= 0.129

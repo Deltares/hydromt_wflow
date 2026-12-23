@@ -1918,8 +1918,8 @@ class WflowSbmModel(WflowBaseModel):
             Range of suitable slope values for ponding [m/m], by default None (no
             criterion).
         hand_range : tuple[float, float], optional
-            Range of suitable Height Above Nearest Drainage (HAND) values for ponding
-            [m], by default None (no criterion).
+            Range of suitable HAND values for ponding [m], by default None (no
+            criterion).
         pond_level : float, optional
             Ponding level to be assigned to suitable cells, by default 0.2 m.
         river_upa : float, optional
