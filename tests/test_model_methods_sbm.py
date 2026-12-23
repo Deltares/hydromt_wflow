@@ -1432,9 +1432,8 @@ def test_setup_ponding_from_map(
         method="fraction",
         nodata=0,
     )
-    assert (
-        pond_map.where(pond_fraction > 0).raster.mask_nodata() > 0
-    ).all().item()
+    covered_cells = pond_fraction.values > 0
+    assert np.all(pond_map.values[covered_cells] > 0)
 
     # check number of cells with ponding level > min_pond_level
     num_pond_cells = np.sum(pond_map.raster.mask_nodata().values > 0.000)
