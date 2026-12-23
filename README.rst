@@ -91,7 +91,7 @@ Dependencies
 ------------
 HydroMT-Wflow builds on the HydroMT core and relies on several excellent open-source packages for geospatial and scientific computing, including:
 
-- **Core Scientific & Data libraries:** `hydromt`, `xarray`, `numpy`, `pandas`, `scipy`, `numba`, `dask`, `bottleneck`, `cftime`, `gwwapi`, `hydroengine`, `pyflwdir`,
+- **Core Scientific & Data libraries:** `hydromt`, `xarray`, `numpy`, `pandas`, `scipy`, `numba`, `dask`, `bottleneck`, `cftime`, `hydroengine`, `pyflwdir`,
 - **Geospatial libraries:** `geopandas`, `shapely`, `rasterio`, `rioxarray`, `pyproj`, `pyogrio`, `cligj`
 - **Configuration, Validation & CLI Tools:** `attrs`, `click`, `click-plugins`, `pydantic`, `pydantic-core`, `pyyaml`, `typing-inspection`, `importlib-metadata`
 - **File IO, Storage & Networking:** `fsspec`, `netcdf4`, `tomli`, `tomli-w`, `requests`, `universal-pathlib`, `urllib3`, `pooch`, `pyet`, `wradlib`
