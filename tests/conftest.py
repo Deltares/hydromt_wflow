@@ -115,7 +115,7 @@ def _configure_logging():
 
 
 @pytest.fixture(scope="session", autouse=True)
-def _configure_pandas_v3():
+def _configure_pandas():
     """
     Configure pandas to use copy-on-write mode for pandas versions < 3.0.
 
@@ -128,6 +128,8 @@ def _configure_pandas_v3():
     """
     if Version(pd.__version__) < Version("3.0.0"):
         pd.options.mode.copy_on_write = True
+    if Version(pd.__version__) >= Version("3.1.0"):
+        pd.set_option("future.infer_freq_returns_offset", True)
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -255,8 +257,7 @@ def globcover_gdf() -> gpd.GeoDataFrame:
     cat = DataCatalog("artifact_data")
     globcover = cat.get_rasterdataset("globcover_2009")
     globcover_gdf = globcover.raster.vectorize()
-    globcover_gdf.rename(columns={"value": "landuse"}, inplace=True)
-    return globcover_gdf
+    return globcover_gdf.rename(columns={"value": "landuse"})
 
 
 @pytest.fixture
@@ -278,9 +279,25 @@ def agroforestry_testdata() -> gpd.GeoDataFrame:
 
 
 @pytest.fixture
+def pond_mask_testdata() -> gpd.GeoDataFrame:
+    bbox1 = [11.841, 45.807, 12.209, 45.975]
+    gdf = gpd.GeoDataFrame(geometry=[box(*bbox1)], crs="EPSG:4326")
+    return gdf
+
+
+@pytest.fixture
 def rivers1d(example_data_dir: Path) -> gpd.GeoDataFrame:
     # Also for linux the data is in the normal example folder
     return gpd.read_file(example_data_dir / "rivers.geojson")
+
+
+@pytest.fixture
+def nodes1d(rivers1d: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    # The unique ends of the 1d river as nodes with their own ids
+    nodes = rivers1d.boundary.explode(index_parts=False)
+    nodes = nodes[~nodes.duplicated()]
+    ids = 100 + np.arange(len(nodes))
+    return gpd.GeoDataFrame({"node_id": ids}, geometry=nodes.values, crs=nodes.crs)
 
 
 @pytest.fixture

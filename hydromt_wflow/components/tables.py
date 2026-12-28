@@ -62,7 +62,7 @@ class WflowTablesComponent(TablesComponent):
         """Read a rating curve table from a CSV file."""
         # For HQ table, the first line should be skipped and manually added after
         df = pd.read_csv(filepath, skiprows=1, header=None)
-        df.rename(columns={0: "H"}, inplace=True)
+        df = df.rename(columns={0: "H"})
 
         if len(df.columns) != 366:
             raise ValueError(

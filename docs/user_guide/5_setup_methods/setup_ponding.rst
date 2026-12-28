@@ -3,12 +3,14 @@
 Setup Ponding
 =============
 
-.. note::
+.. warning::
 
-   The methods ``setup_ponding_from_map`` and ``setup_ponding_from_threshold``
-   will be added in a future release when wflow.jl supports it. The
-   documentation for these methods is already included here in anticipation
-   of that support.
+   Adding ponds to the model will have a very limited effect if reinfiltration of overland
+   flow is not active in the model configuration (``model.land_surface_water_reinfiltration__flag: true``).
+   Because activating reinfiltration may significantly impact model results, the setup_ponding
+   methods will only check if reinfiltration is active without enforcing it. We strongly advise
+   that users ensure reinfiltration is active in their reference model configuration before setting up
+   ponding.
 
 Description
 -----------
@@ -45,6 +47,8 @@ As a start, two methods have been implemented to set up ponding level in hydromt
   criteria are based on the elevation, slope and hand maps, and the landuse criteria are
   based on the landuse map. For each criterion, a range of suitable values can be defined,
   and the final ponding suitability is determined by the intersection of all criteria.
+  The suitability map can be applied to the whole basin or to a specific subarea within
+  the basin by providing a polygon layer in ``mask_fn``.
 
 In ``setup_ponding_from_thresholds``, the suitability map is derived by combining landuse
 classes with elevation criteria. Elevation criteria including ranges in elevation, slope and

@@ -21,13 +21,6 @@ from hydromt_wflow.wflow_sbm import WflowSbmModel
 pytestmark = pytest.mark.integration  # all tests in this module are integration tests
 
 try:
-    import gwwapi  # noqa: F401
-
-    HAS_GWW_API = True
-except ImportError:
-    HAS_GWW_API = False
-
-try:
     import hydroengine  # noqa: F401
 
     HAS_HYDROENGINE = True
@@ -209,10 +202,7 @@ def test_setup_reservoirs_no_control(
 
 
 test_reservoirs_simple_control_sources = [
-    pytest.param(
-        "gww",
-        marks=pytest.mark.skipif(not HAS_GWW_API, reason="gwwapi not installed"),
-    ),
+    pytest.param("gww"),
     pytest.param(
         "jrc",
         marks=pytest.mark.skipif(
@@ -542,8 +532,46 @@ def test_setup_rootzoneclim(example_wflow_model: WflowSbmModel, test_data_dir: P
     ] == pytest.approx(107.12276256619255, abs=0.5)
 
 
+@pytest.mark.parametrize(
+    ("river_routing", "expected_states", "absent_states"),
+    [
+        pytest.param(
+            "local_inertial",
+            {
+                "state.variables.floodplain_water__instantaneous_volume_flow_rate": "floodplain_instantaneous_q",
+                "state.variables.floodplain_water__depth": "floodplain_h",
+            },
+            ["state.variables.floodplain_water__volume"],
+            id="local_inertial",
+        ),
+        pytest.param(
+            "manning_staggered",
+            {
+                "state.variables.floodplain_water__instantaneous_volume_flow_rate": "floodplain_instantaneous_q",
+                "state.variables.floodplain_water__depth": "floodplain_h",
+            },
+            ["state.variables.floodplain_water__volume"],
+            id="manning_staggered",
+        ),
+        pytest.param(
+            "kinematic_wave",
+            {
+                "state.variables.floodplain_water__volume": "floodplain_water_volume",
+            },
+            [
+                "state.variables.floodplain_water__instantaneous_volume_flow_rate",
+                "state.variables.floodplain_water__depth",
+            ],
+            id="kinematic_wave",
+        ),
+    ],
+)
 def test_setup_floodplains_1d(
-    example_wflow_model: WflowSbmModel, floodplain1d_testdata
+    river_routing: str,
+    expected_states: dict[str, str],
+    absent_states: list[str],
+    example_wflow_model: WflowSbmModel,
+    floodplain1d_testdata,
 ):
     flood_depths = [0.5, 1.0, 1.5, 2.0, 2.5]
 
@@ -556,7 +584,7 @@ def test_setup_floodplains_1d(
         min_rivwth=30,
         slope_len=2000,
         smooth_len=5000,
-        river_routing="local_inertial",
+        river_routing=river_routing,
         elevtn_map="land_elevation",
     )
 
@@ -578,6 +606,12 @@ def test_setup_floodplains_1d(
         )
         == "floodplain_volume"
     )
+    assert (
+        example_wflow_model.config.get_value(
+            "input.static.floodplain_bottom_surface__slope"
+        )
+        == example_wflow_model._MAPS["rivslp"]
+    )
     name = example_wflow_model._MAPS["floodplain_volume"]
     assert np.all(
         example_wflow_model.staticmaps.data[name].flood_depth.values == flood_depths
@@ -588,17 +622,10 @@ def test_setup_floodplains_1d(
     )
 
     # Check states in config
-    assert (
-        example_wflow_model.config.get_value(
-            "state.variables.floodplain_water__instantaneous_volume_flow_rate"
-        )
-        == "floodplain_instantaneous_q"
-    )
-
-    assert (
-        example_wflow_model.config.get_value("state.variables.floodplain_water__depth")
-        == "floodplain_h"
-    )
+    for key, expected_val in expected_states.items():
+        assert example_wflow_model.config.get_value(key) == expected_val
+    for key in absent_states:
+        assert example_wflow_model.config.get_value(key) is None
 
     assert (
         example_wflow_model.config.get_value(
@@ -871,6 +898,66 @@ def test_setup_1dmodel_connection_other(
 
     assert len(example_wflow_model.geoms.data["gauges_1dmodel"]) == 1
     assert len(example_wflow_model.geoms.data["subcatchment_1dmodel"]) == 1
+
+
+def test_setup_1dmodel_connection_points(
+    example_wflow_model: WflowSbmModel, nodes1d: gpd.GeoDataFrame
+):
+    """Connect the nodes method to Point geometries with their own ids."""
+    # add the model outlet as a node so that the nodes cover the entire model
+    outlet = example_wflow_model.geoms.get("outlets").to_crs(nodes1d.crs)
+    outlet = outlet.assign(node_id=999)[["node_id", "geometry"]]
+    nodes = pd.concat([nodes1d, outlet], ignore_index=True)
+
+    # test nodes method with points
+    example_wflow_model.setup_1dmodel_connection(
+        river1d_fn=nodes,
+        connection_method="nodes",
+        id_column="node_id",
+        mapname="1dmodel",
+        update_toml=False,
+        max_dist=5000,
+    )
+
+    assert "gauges_1dmodel" in example_wflow_model.geoms.data
+    assert "subcatchment_1dmodel" in example_wflow_model.geoms.data
+    assert "subcatchment_riv_1dmodel" in example_wflow_model.geoms.data
+
+    assert len(example_wflow_model.geoms.get("gauges_1dmodel")) == 7
+    assert len(example_wflow_model.geoms.get("subcatchment_1dmodel")) == 7
+    # the node ids are used as gauge and subcatchment ids
+    node_ids = set(nodes["node_id"])
+    gauges = example_wflow_model.geoms.get("gauges_1dmodel")
+    subcatch = example_wflow_model.geoms.get("subcatchment_1dmodel")
+    assert set(gauges["value"]) == node_ids
+    assert set(subcatch["value"]) == node_ids
+
+
+def test_setup_1dmodel_connection_points_errors(
+    example_wflow_model: WflowSbmModel,
+    nodes1d: gpd.GeoDataFrame,
+    rivers1d: gpd.GeoDataFrame,
+):
+    """Check the errors for invalid Point geometries or ids in the nodes method."""
+    # (river1d, connection_method, error message)
+    cases = [
+        (nodes1d, "subbasin_area", "require connection_method 'nodes'"),
+        (pd.concat([nodes1d, rivers1d]), "nodes", "cannot be mixed with lines"),
+        (nodes1d.assign(node_id=1), "nodes", "must be unique"),
+        (
+            nodes1d.iloc[[0, 0]].assign(node_id=[1, 2]),
+            "nodes",
+            "snapped to the same wflow river cell",
+        ),
+    ]
+    for river1d, connection_method, message in cases:
+        with pytest.raises(ValueError, match=message):
+            example_wflow_model.setup_1dmodel_connection(
+                river1d_fn=river1d,
+                connection_method=connection_method,
+                id_column="node_id",
+                mapname="1dmodel",
+            )
 
 
 def test_skip_nodata_reservoir(clipped_wflow_model: WflowSbmModel):
@@ -1432,91 +1519,177 @@ def test_setup_agroforestry_exceptions(
         )
 
 
-# def test_setup_ponding_from_map(
-#     example_wflow_model: WflowSbmModel,
-#     agroforestry_testdata: gpd.GeoDataFrame,
-# ):
-#     # Using vector data directly
-#     example_wflow_model.setup_ponding_from_map(
-#         pond_fn=agroforestry_testdata,
-#         pond_level=0.2,
-#         output_name="ponding_level_local_inertial",
-#     )
+def test_setup_ponding_from_map(
+    example_wflow_model: WflowSbmModel,
+    agroforestry_testdata: gpd.GeoDataFrame,
+):
+    # Assume model where reinfiltration is on
+    example_wflow_model.config.set(
+        "model.land_surface_water_reinfiltration__flag", True
+    )
 
-#     assert "ponding_level_local_inertial" in example_wflow_model.staticmaps.data
-#     pond_map = example_wflow_model.staticmaps.data["ponding_level_local_inertial"]
-#     assert pond_map.raster.mask_nodata().max().values == 0.2
-#     assert pond_map.raster.mask_nodata().min().values == 0.000
+    # Using vector data directly
+    example_wflow_model.setup_ponding_from_map(
+        pond_fn=agroforestry_testdata,
+        pond_level=0.2,
+        output_name="ponding_level_local_inertial",
+    )
 
-#     # check number of cells with ponding level > min_pond_level
-#     num_pond_cells = np.sum(pond_map.raster.mask_nodata().values > 0.000)
-#     assert num_pond_cells > 0  # 15
+    assert "ponding_level_local_inertial" in example_wflow_model.staticmaps.data
+    pond_map = example_wflow_model.staticmaps.data["ponding_level_local_inertial"]
+    assert pond_map.raster.mask_nodata().max().item() == 0.2
+    assert pond_map.raster.mask_nodata().min().item() == 0.000
 
-#     assert (
-#         example_wflow_model.config.get_value(
-#             "input.static.land_surface_water_flow_threshold__depth"
-#         )
-#         == "ponding_level_local_inertial"
-#     )
-#     assert (
-#         example_wflow_model.config.get_value("model.reinfiltration_surfacewater__flag")
-#         == True
-#     )
+    # Check for high res vector resampling
+    # In this test case, not all cells are fully covered by ponds so values can vary
+    # between 0 and 0.2 (and nan)
+    assert np.unique(pond_map.raster.mask_nodata().values).size > 3
 
-#     # Using raster directly
-#     pop = example_wflow_model.data_catalog.get_rasterdataset("ghs_pop_2015")
-#     pop = pop.where(pop > 0, pop.raster.nodata)
+    # check number of cells with ponding level > min_pond_level
+    num_pond_cells = np.sum(pond_map.raster.mask_nodata().values > 0.000)
+    assert num_pond_cells > 0  # 15
 
-#     example_wflow_model.setup_ponding_from_map(
-#         pond_fn=pop,
-#         pond_level=0.1,
-#         output_name="ponding_level_pop",
-#     )
+    assert (
+        example_wflow_model.config.get_value(
+            "input.static.land_surface_depression__max_depth"
+        )
+        == "ponding_level_local_inertial"
+    )
+    # Flag for reinfiltration should still be True
+    assert (
+        example_wflow_model.config.get_value(
+            "model.land_surface_water_reinfiltration__flag"
+        )
+        == True
+    )
 
-#     assert "ponding_level_pop" in example_wflow_model.staticmaps.data
-#     pond_map = example_wflow_model.staticmaps.data["ponding_level_pop"]
-#     assert pond_map.raster.mask_nodata().max().values == 0.1
-#     assert pond_map.raster.mask_nodata().min().values == 0
+    # Using raster directly
+    pop = example_wflow_model.data_catalog.get_rasterdataset("ghs_pop_2015")
+    pop = pop.where(pop > 0, pop.raster.nodata)
 
-#     num_pond_cells = np.sum(pond_map.raster.mask_nodata().values > 0)
-#     assert num_pond_cells > 0  # 1012
+    example_wflow_model.setup_ponding_from_map(
+        pond_fn=pop,
+        pond_level=0.1,
+        output_name="ponding_level_pop",
+    )
 
+    assert "ponding_level_pop" in example_wflow_model.staticmaps.data
+    pond_map = example_wflow_model.staticmaps.data["ponding_level_pop"]
+    assert pond_map.raster.mask_nodata().max().values == 0.1
+    assert pond_map.raster.mask_nodata().min().values == 0
 
-# def test_setup_ponding_from_thresholds(example_wflow_model: WflowSbmModel):
-#     # landuse + hydrography
-#     # cropland in flat wetlands
-#     example_wflow_model.setup_ponding_from_thresholds(
-#         lulc_fn="vito_2015",
-#         hydrography_fn="merit_hydro_ihu",
-#         lulc_classes=[40],  # cropland
-#         elevtn_range=(0, 2000),
-#         slope_range=(0, 0.129),
-#         hand_range=(0, 5.9),
-#         pond_level=0.2,
-#         output_name="ponding_level_flat_wetlands",
-#     )
-
-#     assert "ponding_level_flat_wetlands" in example_wflow_model.staticmaps.data
-#     pond_map = example_wflow_model.staticmaps.data["ponding_level_flat_wetlands"]
-#     assert pond_map.raster.mask_nodata().max().values <= 0.2
-#     assert pond_map.raster.mask_nodata().min().values == 0.0
-
-#     num_pond_cells = np.sum(pond_map.raster.mask_nodata().values > 0.0)
-#     assert num_pond_cells > 0  # 39
-
-#     assert (
-#         example_wflow_model.config.get_value(
-#             "input.static.land_surface_water_flow_threshold__depth"
-#         )
-#         == "ponding_level_flat_wetlands"
-#     )
-#     assert (
-#         example_wflow_model.config.get_value("model.reinfiltration_surfacewater__flag")
-#         == True
-#     )
+    num_pond_cells = np.sum(pond_map.raster.mask_nodata().values > 0)
+    assert num_pond_cells > 0  # 1012
 
 
-def test_setup_cold_states(example_wflow_model: WflowSbmModel, tmp_path: Path):
+def test_setup_ponding_from_thresholds(example_wflow_model: WflowSbmModel):
+    # landuse + hydrography
+    # cropland in flat wetlands
+    example_wflow_model.setup_ponding_from_thresholds(
+        lulc_fn="vito_2015",
+        hydrography_fn="merit_hydro_ihu",
+        lulc_classes=[40],  # cropland
+        elevtn_range=(0, 2000),
+        slope_range=(0, 0.129),
+        hand_range=(0, 5.9),
+        pond_level=0.2,
+        output_name="ponding_level_flat_wetlands",
+    )
+
+    assert "ponding_level_flat_wetlands" in example_wflow_model.staticmaps.data
+    pond_map = example_wflow_model.staticmaps.data["ponding_level_flat_wetlands"]
+    assert pond_map.raster.mask_nodata().max().values <= 0.2
+    assert pond_map.raster.mask_nodata().min().values == 0.0
+
+    num_pond_cells = np.sum(pond_map.raster.mask_nodata().values > 0.0)
+    assert num_pond_cells > 0  # 39
+
+    assert (
+        example_wflow_model.config.get_value(
+            "input.static.land_surface_depression__max_depth"
+        )
+        == "ponding_level_flat_wetlands"
+    )
+    assert (
+        example_wflow_model.config.get_value(
+            "model.land_surface_water_reinfiltration__flag", False
+        )
+        == False
+    )
+
+
+def test_setup_ponding_from_thresholds_with_mask(
+    example_wflow_model: WflowSbmModel,
+    pond_mask_testdata: gpd.GeoDataFrame,
+):
+    # landuse only
+    # cropland in downstream region with mask
+    example_wflow_model.setup_ponding_from_thresholds(
+        lulc_fn="vito_2015",
+        mask_fn=pond_mask_testdata,
+        lulc_classes=[40],  # cropland
+        pond_level=0.2,
+        output_name="ponding_level_downstream",
+    )
+
+    assert "ponding_level_downstream" in example_wflow_model.staticmaps.data
+    pond_map = example_wflow_model.staticmaps.data["ponding_level_downstream"]
+    assert pond_map.raster.mask_nodata().max().values <= 0.2
+    assert pond_map.raster.mask_nodata().min().values == 0.0
+
+    num_pond_cells = np.sum(pond_map.raster.mask_nodata().values > 0.0)
+    assert num_pond_cells > 0  # 146
+
+
+@pytest.mark.parametrize(
+    ("river_routing", "expected_states", "absent_vars"),
+    [
+        pytest.param(
+            "kinematic_wave",
+            {"state.variables.floodplain_water__volume": "floodplain_water_volume"},
+            ["floodplain_instantaneous_q", "floodplain_h"],
+            id="kinematic_wave",
+        ),
+        pytest.param(
+            "manning_staggered",
+            {
+                "state.variables.floodplain_water__instantaneous_volume_flow_rate": "floodplain_instantaneous_q",
+                "state.variables.floodplain_water__depth": "floodplain_h",
+            },
+            ["floodplain_water_volume"],
+            id="manning_staggered",
+        ),
+        pytest.param(
+            "local_inertial",
+            {
+                "state.variables.floodplain_water__instantaneous_volume_flow_rate": "floodplain_instantaneous_q",
+                "state.variables.floodplain_water__depth": "floodplain_h",
+            },
+            ["floodplain_water_volume"],
+            id="local_inertial",
+        ),
+    ],
+)
+def test_setup_cold_states_floodplain_1d(
+    river_routing: str,
+    expected_states: dict[str, str],
+    absent_vars: list[str],
+    example_wflow_model: WflowSbmModel,
+):
+    example_wflow_model.config.set("model.floodplain_1d__flag", True)
+    example_wflow_model.config.set("model.river_routing", river_routing)
+
+    example_wflow_model.setup_cold_states()
+
+    for config_key, var_name in expected_states.items():
+        assert var_name in example_wflow_model.states.data
+        assert example_wflow_model.config.get_value(config_key) == var_name
+    for var_name in absent_vars:
+        assert var_name not in example_wflow_model.states.data
+
+
+def test_setup_cold_states_sbm(example_wflow_model: WflowSbmModel, tmp_path: Path):
+    """Test setup_cold_states for the SBM model, without floodplain 1D."""
     # Create states
     example_wflow_model.setup_cold_states()
     states = example_wflow_model.states.data.copy()
