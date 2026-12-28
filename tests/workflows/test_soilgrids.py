@@ -3,7 +3,6 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 import xarray as xr
-
 from hydromt.gis.raster_utils import full_from_transform
 from rasterio.transform import from_origin
 
