@@ -11,6 +11,7 @@ Unreleased
 
 Added
 -----
+- **setup_soilmaps**: optionally derive spatially varying soil air-entry pressure from SoilGrids using the Rawls and Brakensiek or Clapp and Hornberger pedotransfer function.
 - **setup_agroforestry**: possibility to convert only selected landuse classes to agroforestry within polygons.
 - **setup_ponding_from_map** and **setup_ponding_from_thresholds**: methods to prepare ponding level based on a raster/vector
   location map or based on landuse/hydrography thresholds. PR #846
