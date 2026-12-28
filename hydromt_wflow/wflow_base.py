@@ -1901,11 +1901,24 @@ one variable and variables list is not provided."
         logger.info(f"Setting up map sum for '{output_name}' from maps: {maps}.")
         # Compute the sum
         ds = xr.Dataset()
+        map_dims = {}
         # apply .raster/mask_nodata() to each map before summing
         for m in maps:
             if m not in self.staticmaps.data:
                 raise ValueError(f"Map '{m}' not found in staticmaps.")
-            ds[m] = self.staticmaps.data.get(m).raster.mask_nodata()
+            da = self.staticmaps.data.get(m).raster.mask_nodata()
+            ds[m] = da
+            map_dims[m] = da.dims
+        if len({frozenset(dims) for dims in map_dims.values()}) > 1:
+            dims_str = ", ".join(
+                f"'{name}': {tuple(dims)}" for name, dims in map_dims.items()
+            )
+            logger.warning(
+                "Input maps have different dimensions (%s). Xarray will broadcast "
+                "them to the union of dimensions when summing; verify this is "
+                "intended.",
+                dims_str,
+            )
         da_sum = ds.to_dataarray().sum(dim="variable", skipna=True, min_count=1)
         da_sum = da_sum.fillna(nodata)
         da_sum.raster.set_nodata(nodata)
