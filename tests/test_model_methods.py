@@ -731,6 +731,29 @@ def test_setup_map_sum(
     )
 
 
+def test_setup_map_sum_warns_when_input_dimensions_differ(
+    example_wflow_model: WflowSbmModel,
+    caplog: pytest.LogCaptureFixture,
+):
+    base_map = example_wflow_model.staticmaps.data.get("glacier_fraction")
+    map_time = base_map.expand_dims(time=np.arange(12)).rename("map_time")
+    layer_coords = example_wflow_model.staticmaps.data.coords["layer"].values
+    map_layer = base_map.expand_dims(layer=layer_coords).rename("map_layer")
+    example_wflow_model.staticmaps.set(map_time)
+    example_wflow_model.staticmaps.set(map_layer)
+
+    with caplog.at_level("WARNING"):
+        example_wflow_model.setup_map_sum(
+            maps=["map_time", "map_layer"],
+            output_name="sum_map_with_broadcast",
+        )
+
+    assert "different dimensions" in caplog.text
+    result = example_wflow_model.staticmaps.data["sum_map_with_broadcast"]
+    assert "layer" in result.dims
+    assert any(dim.startswith("time") for dim in result.dims)
+
+
 def test_setup_map_sum_errors(
     example_wflow_model: WflowSbmModel,
 ):

@@ -44,7 +44,8 @@ As a start, two methods have been implemented to set up ponding level in hydromt
   or all features for a vector).
 - ``setup_ponding_from_thresholds``: creates pond level based on a user specified ``pond_level``
   and a suitability map derived from landuse and/or hydrography criteria. The topographic
-  criteria are based on the elevation, slope and hand maps, and the landuse criteria are
+  criteria are based on the elevation, slope and HAND (Height Above Nearest Drainage) maps,
+  and the landuse criteria are
   based on the landuse map. For each criterion, a range of suitable values can be defined,
   and the final ponding suitability is determined by the intersection of all criteria.
   The suitability map can be applied to the whole basin or to a specific subarea within
@@ -52,7 +53,8 @@ As a start, two methods have been implemented to set up ponding level in hydromt
 
 In ``setup_ponding_from_thresholds``, the suitability map is derived by combining landuse
 classes with elevation criteria. Elevation criteria including ranges in elevation, slope and
-hand as used in `Gharari et al. (2011) <https://hess.copernicus.org/articles/15/3275/2011/hess-15-3275-2011.pdf>`_
+HAND as used in
+`Gharari et al. (2011) <https://hess.copernicus.org/articles/15/3275/2011/hess-15-3275-2011.pdf>`_
 which defines a hydrological landscape classification than can be useful for NBS:
 
 - Wetland (flat): HAND < 5.9m & slope < 0.129
